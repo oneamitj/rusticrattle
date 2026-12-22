@@ -1,0 +1,23 @@
+-- A first proof. Press Check: all three declarations
+-- should be admitted.
+from std.Bool use Bool, false, true
+from std.Path use refl, ◌≡◌
+
+-- A function, defined by cases.
+abbrev flip : Bool → Bool
+flip true = false
+flip false = true
+
+-- A claim is a type, and a proof is a term of that type.
+-- `refl` proves an equation whose two sides compute
+-- to the same value.
+flip_true : flip true ≡ false
+flip_true = refl
+
+-- For every b: split into the two cases, and each one computes.
+flip_twice : (b : Bool) → flip (flip b) ≡ b
+flip_twice true = refl
+flip_twice false = refl
+
+-- Try it: change `false` to `true` on the line of flip_true,
+-- and check again.

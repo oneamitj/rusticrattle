@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proof playground | Rustic Rattle, a Rattle crash course</title>
+<meta name="description" content="Try Rattle&#x27;s proof checker in your browser: write a claim and a proof in AnTT, the language of Rattle&#x27;s contracts, and see whether it holds. Nothing to install.">
+<meta name="author" content="oneamitj">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://amitj.me/rusticrattle/play/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rustic Rattle">
+<meta property="og:title" content="Proof playground | Rustic Rattle, a Rattle crash course">
+<meta property="og:description" content="Try Rattle&#x27;s proof checker in your browser: write a claim and a proof in AnTT, the language of Rattle&#x27;s contracts, and see whether it holds. Nothing to install.">
+<meta property="og:url" content="https://amitj.me/rusticrattle/play/">
+<meta property="og:image" content="https://amitj.me/rusticrattle/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#e6d8b8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#18120c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://amitj.me/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://amitj.me/rusticrattle/course.json">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link crossorigin href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebApplication","@id":"https://amitj.me/rusticrattle/play/#app","name":"Rustic Rattle proof playground","description":"Try Rattle's proof checker in your browser: write a claim and a proof in AnTT, the language of Rattle's contracts, and see whether it holds. Nothing to install.","url":"https://amitj.me/rusticrattle/play/","isPartOf":{"@id":"https://amitj.me/rusticrattle/#course"},"applicationCategory":"DeveloperApplication","operatingSystem":"Any","browserRequirements":"Requires WebAssembly threads","isAccessibleForFree":true,"inLanguage":"en","author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"}}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="../"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="var(--act)"/><path d="M12.5 10v12M12.5 16h9" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
+  <nav aria-label="Site"><a href="../#path">Learning path</a><a href="../lab.html">Lab</a><a href="./" aria-current="page">Playground</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <button id="theme" type="button">Dark</button>
+</div></header>
+
+<main id="main">
+
+<article class="view on" id="play">
+<div class="wrap">
+  <div class="ep-head">
+    <a class="back" href="../">All episodes</a>
+    <p class="where">Runs in your browser. Your text is not sent anywhere.</p>
+    <h1>Proof playground</h1>
+    <p class="one">Write a claim and its proof. Rattle's own proof checker says whether it holds.</p>
+  </div>
+  <p class="notice"><strong>This checks proofs, not Rattle programs.</strong> The language here is AnTT, in which Rattle's contracts and proofs are written. The Rattle compiler itself runs only on x86-64 Linux, and <a href="../lab.html">the lab page</a> shows how to set that up.</p>
+
+  <div class="pg">
+    <div class="pg-bar">
+      <label>Example <select id="pg-example"><option value="" hidden>Your own text</option></select></label>
+      <button class="btn" id="pg-check" type="button">Check</button>
+      <button class="mark" id="pg-stop" type="button" hidden>Stop</button>
+      <kbd>Ctrl or ⌘ + Enter</kbd>
+    </div>
+    <div class="pg-keys" role="group" aria-label="Insert a symbol"><button type="button" title="Insert → (arrow)" aria-label="Insert arrow">→</button><button type="button" title="Insert λ (lambda)" aria-label="Insert lambda">λ</button><button type="button" title="Insert ≡ (equals)" aria-label="Insert equals">≡</button><button type="button" title="Insert ◌ (operator place)" aria-label="Insert operator place">◌</button><button type="button" title="Insert ℕ (natural numbers)" aria-label="Insert natural numbers">ℕ</button><button type="button" title="Insert ≤ (at most)" aria-label="Insert at most">≤</button><button type="button" title="Insert ≢ (not equal)" aria-label="Insert not equal">≢</button><button type="button" title="Insert × (pair)" aria-label="Insert pair">×</button><button type="button" title="Insert ↦ (case arrow)" aria-label="Insert case arrow">↦</button><button type="button" title="Insert ∙ (then)" aria-label="Insert then">∙</button><button type="button" title="Insert ¬ (not)" aria-label="Insert not">¬</button><button type="button" title="Insert ⊎ (either)" aria-label="Insert either">⊎</button></div>
+    <div class="pg-panes">
+      <textarea id="pg-source" aria-label="AnTT source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>
+      <div class="pg-out">
+        <p id="pg-status" role="status" data-state="idle">Press Check to run the proof checker.</p>
+        <pre id="pg-output" aria-label="The checker's messages"></pre>
+      </div>
+    </div>
+  </div>
+
+  <div class="ep-main">
+  <section class="sec"><h2>Using it</h2><ul>
+    <li>The first check downloads the checker, about 19 MB. After that the browser keeps it.</li>
+    <li>AnTT is written with symbols such as <code>→</code> and <code>≡</code>, and has no plain-text spellings for them. The row of buttons inserts them.</li>
+    <li>Write <code>?</code> where a proof is missing. The checker prints the goal at that point and what is known there.</li>
+    <li>A message starts with its line. Press it to go there.</li>
+    <li>You can import from AnTT's standard library, such as <code>std.Bool</code>, <code>std.Nat</code>, <code>std.List</code> and <code>std.Path</code>, and from <code>native</code> and <code>Prim.Native.Nat</code> for numbers that <code>omega</code> reads.</li>
+  </ul></section>
+
+  <section class="sec"><h2>What it is</h2>
+    <p>This is AnTT, the proof checker that verifies Rattle programs, built for WebAssembly from the Rattle repository with a small patch. It gave the same verdicts as the ordinary build on every library we tried, at a few times the run time. It is a research preview: not maintained, not security audited, and known to have holes. Anthropic did not produce or endorse this page.</p>
+    <p>It needs a current desktop browser and up to 1.5 GB of free memory. It was tested in Chrome only.</p>
+  </section>
+
+  <section class="sec src"><h2>Sources</h2><ul>
+    <li><a href="https://github.com/anthropics/rattle/blob/main/antt/README.md">AnTT's README</a> and <a href="https://github.com/anthropics/rattle/blob/main/antt/docs/primer.md">its primer</a>, which teaches the language</li>
+    <li><a href="https://github.com/oneamitj/rusticrattle/tree/main/research/wasm-compiler">How this build was made</a>, with the patch</li>
+    <li><a href="NOTICE.txt">Licenses</a> of what this page runs</li>
+  </ul></section>
+  </div>
+</div>
+</article>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
+  <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://amitj.me/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://amitj.me/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://amitj.me/rusticrattle/course.json">outline as JSON</a>.</p>
+</div></footer>
+
+<script defer src="../assets/site.js"></script>
+<script defer src="play.js"></script>
+</body>
+</html>

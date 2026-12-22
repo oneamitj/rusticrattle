@@ -1,0 +1,25 @@
+Rustic Rattle proof playground: what this page runs
+
+antt.wasm.gz
+  AnTT, the proof checker of Rattle. Copyright 2026 Anthropic PBC. Apache License 2.0.
+  Source: https://github.com/anthropics/rattle (folder antt/, commit 3237c14)
+  Modified to build for WebAssembly. The changes are in
+  https://github.com/oneamitj/rusticrattle/blob/main/research/wasm-compiler/spike/antt-wasm.patch
+  The notices of what AnTT builds on are in
+  https://github.com/anthropics/rattle/blob/main/antt/NOTICE.md and
+  https://github.com/anthropics/rattle/blob/main/NOTICE
+  It also holds the Rust standard library (MIT or Apache License 2.0) and num-bigint, num-integer and
+  num-traits (MIT or Apache License 2.0).
+
+std.json
+  AnTT's standard library and its library of native numbers (antt/lib/src and antt/lib/native),
+  unchanged apart from each project file's paths. Copyright 2026 Anthropic PBC. Apache License 2.0.
+
+libs.js
+  @tybys/wasm-util (MIT), @emnapi/wasi-threads (MIT), memfs-browser (Unlicense, a build of memfs),
+  buffer (MIT), base64-js (MIT), ieee754 (BSD 3-Clause) and what they depend on, bundled with esbuild.
+
+The Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0
+
+Anthropic did not produce or endorse this page. AnTT is a research preview: not maintained and not
+security audited.

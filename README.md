@@ -19,9 +19,10 @@ Three ways through: read (about 13 minutes), study (about 2 hours with the notes
 ## What is here
 
 ```
-src/     what you edit: transcripts, lab guide, YouTube ids, sharing card
-tools/   the scripts that build and publish the site (course text is in here too)
-site/    the finished site; generated, so don't edit it by hand
+src/       what you edit: transcripts, lab guide, YouTube ids, sharing card, the playground's scripts and examples
+tools/     the scripts that build and publish the site (course text is in here too)
+site/      the finished site; generated, so don't edit it by hand
+research/  notes behind the site's decisions, such as running Rattle's proof checker in a browser
 ```
 
 | To change | Edit |
@@ -32,6 +33,9 @@ site/    the finished site; generated, so don't edit it by hand
 | Episode narration as text | `src/transcripts.json` |
 | Which video belongs to which episode | `src/youtube.json` |
 | Sharing card | `src/og.png`, a 1200 by 630 screenshot of `src/og_card.html` |
+| The playground's text and layout | `tools/build_site.py` (look for `play`) |
+| The playground's examples | `src/play/examples/`, and their titles in `tools/build_site.py` |
+| How the playground runs the checker | `src/play/play.js`, `worker.js` and `sw.js` |
 
 Besides the pages, `site/` holds each episode as Markdown (`episodes/`), and `llms.txt`, `llms-full.txt` and `course.json` for AI agents.
 
@@ -47,6 +51,15 @@ tools/publish.sh                # puts site/ online
 GitHub Pages serves the `gh-pages` branch. `tools/publish.sh` makes the committed `site/` folder the content of that branch, so keep Pages set to `gh-pages`, not `main`.
 
 The address `https://amitj.me/rusticrattle/` is written into every page (`oneamitj.github.io/rusticrattle/` redirects there). If it changes, change `SITE_URL` at the top of `tools/build_site.py` and rebuild.
+
+## The playground
+
+`site/play/` runs AnTT, the proof checker of Rattle, in the reader's browser. It checks proofs and contracts written in AnTT. It does not compile Rattle programs: [the research note](research/wasm-compiler/README.md) says why that is not possible today.
+
+- **Three files there are built, not written:** `antt.wasm.gz` (the checker, 19 MB), `libs.js` and `std.json`. `tools/build_play.sh /path/to/rattle` rebuilds them from a clone of the Rattle repository. It needs rustup and Node and takes about 15 minutes, and you only need it when Rattle or the patch changes.
+- **The page isolates itself.** WebAssembly threads need two response headers that GitHub Pages cannot send, so `sw.js`, a service worker, adds them. It controls only `/play/`. The first visit reloads once.
+- **Keep videos off that page.** An isolated page cannot embed a YouTube player.
+- **To check it locally,** serve `site/` over HTTP on `localhost`. Opened from disk, the page cannot start the service worker.
 
 ## Videos
 

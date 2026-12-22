@@ -1,0 +1,517 @@
+diff -ruN -x tests a/crates/antt/Cargo.toml b/crates/antt/Cargo.toml
+--- a/crates/antt/Cargo.toml	2026-12-22 11:51:16.452989969 +0000
++++ b/crates/antt/Cargo.toml	2026-12-22 11:53:37.072348788 +0000
+@@ -10,7 +10,6 @@
+ [dependencies]
+ antt-cli = { path = "../antt-cli" }
+ # the process allocator
+-mimalloc.workspace = true
+ 
+ [dev-dependencies]
+ antt-elab = { path = "../antt-elab" }
+diff -ruN -x tests a/crates/antt/src/main.rs b/crates/antt/src/main.rs
+--- a/crates/antt/src/main.rs	2026-12-22 11:51:16.453088236 +0000
++++ b/crates/antt/src/main.rs	2026-12-22 11:53:37.073698620 +0000
+@@ -10,8 +10,6 @@
+ /// (asking made run time depend on the node's memory
+ /// fragmentation by an order of magnitude). A property of this binary, not of the kernel, which
+ /// allocates through whatever its host installs.
+-#[global_allocator]
+-static GLOBAL: mimalloc::MiMalloc = mimalloc::MiMalloc;
+ 
+ fn main() -> std::process::ExitCode {
+     antt_cli::run(None)
+diff -ruN -x tests a/crates/antt-appendvec/Cargo.toml b/crates/antt-appendvec/Cargo.toml
+--- a/crates/antt-appendvec/Cargo.toml	2026-12-22 11:51:16.290158801 +0000
++++ b/crates/antt-appendvec/Cargo.toml	2026-12-22 11:53:37.065152149 +0000
+@@ -9,7 +9,7 @@
+ 
+ # libc: mmap/mprotect/munmap for the lazily committed reservation. Nothing else.
+ [dependencies]
+-libc.workspace = true
++libc = { package = "wshim", path = "../wshim" }
+ 
+ [lints]
+ workspace = true
+diff -ruN -x tests a/crates/antt-cli/src/lib.rs b/crates/antt-cli/src/lib.rs
+--- a/crates/antt-cli/src/lib.rs	2026-12-22 11:51:16.291158292 +0000
++++ b/crates/antt-cli/src/lib.rs	2026-12-22 12:08:56.521001126 +0000
+@@ -619,7 +619,7 @@
+     let now = std::time::UNIX_EPOCH
+         .elapsed()
+         .map_or(0, |it| it.as_nanos());
+-    beside.push(format!(".{}.{now:x}.fmt", std::process::id()));
++    beside.push(format!(".{}.{now:x}.fmt", 1u32));
+     let mut new = std::fs::File::create_new(&beside)?;
+     let written = (old.metadata())
+         .and_then(|old| new.set_permissions(old.permissions()))
+@@ -1956,7 +1956,7 @@
+     let record = antt_elab::interface::record(&root, &bytes, met);
+     // (A check that has the old file open goes on reading that. And a link in either place is replaced, not written through.)
+     let put = |at: &str, bytes: &[u8]| {
+-        let new = format!("{at}.{}.new", std::process::id());
++        let new = format!("{at}.{}.new", 1u32);
+         // (a run that was killed may have left it)
+         let _ = std::fs::remove_file(&new);
+         let mut file = std::fs::File::create_new(&new)?;
+diff -ruN -x tests a/crates/antt-elab/src/artifact.rs b/crates/antt-elab/src/artifact.rs
+--- a/crates/antt-elab/src/artifact.rs	2026-12-22 11:51:16.294427400 +0000
++++ b/crates/antt-elab/src/artifact.rs	2026-12-22 12:08:56.524401147 +0000
+@@ -441,7 +441,7 @@
+                 let now = std::time::SystemTime::now()
+                     .duration_since(std::time::UNIX_EPOCH)
+                     .map_or(0, |d| d.as_nanos());
+-                let this = format!("unidentified-{}-{now}", std::process::id());
++                let this = format!("unidentified-{}-{now}", 1u32);
+                 (format!("src-{sources}.{this}"), Some(why))
+             }
+         }
+@@ -6926,7 +6926,7 @@
+     /// lie across an edge in some case. What it gives parses as the head that the whole file's header has.
+     #[test]
+     fn the_head_is_read_alone_wherever_it_ends() {
+-        let dir = std::env::temp_dir().join(format!("antt-read-head-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-read-head-{}", 1u32));
+         std::fs::create_dir_all(&dir).expect("a directory");
+         let path = dir.join("M.oantt");
+         let lengths = [0usize, 1, 100]
+diff -ruN -x tests a/crates/antt-elab/src/ast.rs b/crates/antt-elab/src/ast.rs
+--- a/crates/antt-elab/src/ast.rs	2026-12-22 11:51:16.294427400 +0000
++++ b/crates/antt-elab/src/ast.rs	2026-12-22 11:56:23.003959944 +0000
+@@ -1303,7 +1303,7 @@
+ // A larger `Head` costs memory and nesting depth: `Tm::OpApp`, the largest node, holds one, and the scope checker's recursion keeps nodes on the stack.
+ // rustc keeps `Head`'s tag in spare values of `Head::Con`'s vector, which leaves 16 bytes for each other variant. `Global` and `Hole` use
+ // all 16; one byte more makes `Head` 32 bytes and each node 8 larger.
+-const _: () = assert!(std::mem::size_of::<Head>() == 24);
++
+ 
+ /// Which of a sort's derived definitions a [`Head::Derived`] names.
+ #[derive(Clone, Copy, PartialEq, Eq, Debug)]
+diff -ruN -x tests a/crates/antt-elab/src/atomic_write.rs b/crates/antt-elab/src/atomic_write.rs
+--- a/crates/antt-elab/src/atomic_write.rs	2026-12-22 11:51:16.294427400 +0000
++++ b/crates/antt-elab/src/atomic_write.rs	2026-12-22 12:08:56.523003224 +0000
+@@ -45,7 +45,7 @@
+     let mut tried = 0;
+     loop {
+         let mut tmp = path.as_os_str().to_os_string();
+-        tmp.push(format!(".tmp.{}.{number:x}", std::process::id()));
++        tmp.push(format!(".tmp.{}.{number:x}", 1u32));
+         let tmp = std::path::PathBuf::from(tmp);
+         tried += 1;
+         let made = std::fs::OpenOptions::new()
+diff -ruN -x tests a/crates/antt-elab/src/interface.rs b/crates/antt-elab/src/interface.rs
+--- a/crates/antt-elab/src/interface.rs	2026-12-22 11:51:16.314593703 +0000
++++ b/crates/antt-elab/src/interface.rs	2026-12-22 11:55:26.924693184 +0000
+@@ -17,7 +17,7 @@
+ use antt_formats::archive::{AGAIN, places, summed};
+ use std::collections::{BTreeMap, BTreeSet};
+ use std::io::Read as _;
+-use std::os::unix::fs::FileExt as _;
++use std::os::wasi::fs::FileExt as _;
+ use std::path::{Path, PathBuf};
+ use std::sync::{Arc, Mutex};
+ 
+diff -ruN -x tests a/crates/antt-elab/src/judged.rs b/crates/antt-elab/src/judged.rs
+--- a/crates/antt-elab/src/judged.rs	2026-12-22 11:51:16.314593703 +0000
++++ b/crates/antt-elab/src/judged.rs	2026-12-22 12:08:56.524047674 +0000
+@@ -953,7 +953,7 @@
+     }
+ 
+     fn folder(label: &str) -> std::path::PathBuf {
+-        let dir = std::env::temp_dir().join(format!("antt-judged-{label}-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-judged-{label}-{}", 1u32));
+         let _ = std::fs::remove_dir_all(&dir);
+         std::fs::create_dir_all(&dir).expect("a folder");
+         dir
+diff -ruN -x tests a/crates/antt-elab/src/lib.rs b/crates/antt-elab/src/lib.rs
+--- a/crates/antt-elab/src/lib.rs	2026-12-22 11:51:16.314593703 +0000
++++ b/crates/antt-elab/src/lib.rs	2026-12-22 11:56:23.014417996 +0000
+@@ -25,6 +25,7 @@
+ 
+ // (Cargo's lint table says so too, for the whole workspace. A build that does not go through Cargo never reads that table,
+ // and Rattle's Bazel build compiles this crate.)
++#![feature(wasi_ext)]
+ #![forbid(unsafe_code)]
+ // (these macros panic when a write fails: a line for standard error goes through `report::say`)
+ #![cfg_attr(
+diff -ruN -x tests a/crates/antt-elab/src/message.rs b/crates/antt-elab/src/message.rs
+--- a/crates/antt-elab/src/message.rs	2026-12-22 11:51:16.318427401 +0000
++++ b/crates/antt-elab/src/message.rs	2026-12-22 11:56:23.016041136 +0000
+@@ -1102,7 +1102,7 @@
+ }
+ 
+ // Parts are built in stack frames before they go into a list. A variant that needs more than a string is boxed.
+-const _: () = assert!(size_of::<Part>() <= 4 * size_of::<usize>());
++
+ // (what a message holds beside what was found lies behind one pointer)
+ const _: () = assert!(size_of::<Message>() <= 4 * size_of::<usize>());
+ 
+diff -ruN -x tests a/crates/antt-elab/src/passes.rs b/crates/antt-elab/src/passes.rs
+--- a/crates/antt-elab/src/passes.rs	2026-12-22 11:51:16.321747476 +0000
++++ b/crates/antt-elab/src/passes.rs	2026-12-22 12:08:56.523819301 +0000
+@@ -492,7 +492,7 @@
+                 items.map(|item| row(it.clone(), item, holder))
+             }))
+         };
+-        let file = std::env::temp_dir().join(format!("antt-passes-{}", std::process::id()));
++        let file = std::env::temp_dir().join(format!("antt-passes-{}", 1u32));
+         let (one, other) = (of(["a", "a-b"], "f.A"), of(["a-b", "c"], "f.A"));
+         std::fs::write(&file, [b"before", &one[..], b"a\t\tafter"].concat()).expect("written");
+         let named = [
+diff -ruN -x tests a/crates/antt-elab/src/project/file/tests.rs b/crates/antt-elab/src/project/file/tests.rs
+--- a/crates/antt-elab/src/project/file/tests.rs	2026-12-22 11:51:16.323795727 +0000
++++ b/crates/antt-elab/src/project/file/tests.rs	2026-12-22 12:08:56.526053463 +0000
+@@ -8,7 +8,7 @@
+ 
+ impl Laid {
+     fn new(test: &str, files: &[(&str, &str)]) -> Laid {
+-        let dir = std::env::temp_dir().join(format!("antt-one-{test}-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-one-{test}-{}", 1u32));
+         let _ = std::fs::remove_dir_all(&dir);
+         for (folder, text) in files {
+             std::fs::create_dir_all(dir.join(folder).join("src")).unwrap();
+diff -ruN -x tests a/crates/antt-elab/src/project.rs b/crates/antt-elab/src/project.rs
+--- a/crates/antt-elab/src/project.rs	2026-12-22 11:51:16.323367010 +0000
++++ b/crates/antt-elab/src/project.rs	2026-12-22 12:08:56.523355954 +0000
+@@ -1364,7 +1364,7 @@
+     /// folder and through a link to that folder, and outside every library.
+     #[test]
+     fn the_modules_of_many_paths_are_those_of_each() {
+-        let dir = std::env::temp_dir().join(format!("antt-project-many-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-project-many-{}", 1u32));
+         let _ = std::fs::remove_dir_all(&dir);
+         for file in [
+             "a/src/X.antt",
+@@ -1424,7 +1424,7 @@
+ 
+     #[test]
+     fn parse_locate_and_map_modules() {
+-        let dir = std::env::temp_dir().join(format!("antt-project-test-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-project-test-{}", 1u32));
+         let src = dir.join("lib").join("src");
+         std::fs::create_dir_all(src.join("Data").join("Vec")).unwrap();
+         std::fs::write(
+@@ -1503,7 +1503,7 @@
+         // a file outside every library's src/ is no module
+         assert_eq!(p.module_of(&dir.join("Loose.antt")), None);
+         // no project file above: fine, None
+-        let elsewhere = std::env::temp_dir().join(format!("antt-noproject-{}", std::process::id()));
++        let elsewhere = std::env::temp_dir().join(format!("antt-noproject-{}", 1u32));
+         std::fs::create_dir_all(&elsewhere).unwrap();
+         assert!(
+             matches!(Project::locate(&elsewhere.join("X.antt")), Ok(None))
+diff -ruN -x tests a/crates/antt-elab/src/records.rs b/crates/antt-elab/src/records.rs
+--- a/crates/antt-elab/src/records.rs	2026-12-22 11:51:16.323795727 +0000
++++ b/crates/antt-elab/src/records.rs	2026-12-22 12:08:56.527912606 +0000
+@@ -1051,7 +1051,7 @@
+     fn tmp(name: &str) -> std::path::PathBuf {
+         std::env::temp_dir().join(format!(
+             "antt-records-{}-{name}.decls.oantt",
+-            std::process::id()
++            1u32
+         ))
+     }
+ 
+diff -ruN -x tests a/crates/antt-elab/src/session/below.rs b/crates/antt-elab/src/session/below.rs
+--- a/crates/antt-elab/src/session/below.rs	2026-12-22 11:51:16.331934141 +0000
++++ b/crates/antt-elab/src/session/below.rs	2026-12-22 12:08:56.527512727 +0000
+@@ -367,8 +367,7 @@
+     /// Whether each of `folders` is still the one at its path. A step replaces its folder by a rename ([`put_the_parts`]), and a new folder cannot take the inode of one that is held open, so
+     /// one that was replaced and made again is seen. `unheld`: the answer for one that could not be held open.
+     pub(crate) fn folders_have_stayed(&self, unheld: bool) -> bool {
+-        use std::os::unix::fs::MetadataExt as _;
+-        let number = |it: std::fs::Metadata| (it.dev(), it.ino());
++        let number = |it: std::fs::Metadata| it.len();
+         (self.all.iter().zip(&*self.folders)).all(|(b, folder)| {
+             let now = || std::fs::metadata(b.dir.join(CARRIED)).ok().map(number);
+             let stayed =
+@@ -731,7 +730,7 @@
+ fn beside_the_parts(dir: &std::path::Path, which: &str) -> std::path::PathBuf {
+     let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH);
+     let now = now.map_or(0, |since| since.as_nanos());
+-    dir.join(format!("{CARRIED}.{which}.{}.{now:x}", std::process::id()))
++    dir.join(format!("{CARRIED}.{which}.{}.{now:x}", 1u32))
+ }
+ 
+ /// Takes the folder of parts out of `dir` by one rename, so that its sum never lies over only some of its files.
+@@ -1203,7 +1202,7 @@
+     /// Another check has begun to write its parts where this one's are to go. The folder is then one check's alone: this one's, or the other's if this one fails.
+     #[test]
+     fn a_folder_of_parts_is_one_checks_alone() {
+-        let dir = std::env::temp_dir().join(format!("antt-one-folder-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-one-folder-{}", 1u32));
+         let _ = std::fs::remove_dir_all(&dir);
+         let put = |dir: &std::path::Path, file: &str| {
+             let folder = dir.join(super::CARRIED);
+diff -ruN -x tests a/crates/antt-elab/src/session/checks.rs b/crates/antt-elab/src/session/checks.rs
+--- a/crates/antt-elab/src/session/checks.rs	2026-12-22 11:51:16.331934141 +0000
++++ b/crates/antt-elab/src/session/checks.rs	2026-12-22 12:08:56.526465317 +0000
+@@ -2956,7 +2956,7 @@
+     }
+ 
+     fn room(tag: &str) -> std::path::PathBuf {
+-        let dir = std::env::temp_dir().join(format!("antt-root-{tag}-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-root-{tag}-{}", 1u32));
+         let _ = std::fs::remove_dir_all(&dir);
+         dir
+     }
+diff -ruN -x tests a/crates/antt-elab/src/session/standing/kept.rs b/crates/antt-elab/src/session/standing/kept.rs
+--- a/crates/antt-elab/src/session/standing/kept.rs	2026-12-22 11:51:16.339007874 +0000
++++ b/crates/antt-elab/src/session/standing/kept.rs	2026-12-22 12:08:56.527235490 +0000
+@@ -189,7 +189,7 @@
+     /// A file that does not know all that its check looked at may rest on what no mark holds. So its refusals are not kept, and its module is visited in every run.
+     #[test]
+     fn a_file_that_does_not_know_what_it_read_keeps_no_refusals() {
+-        let dir = std::env::temp_dir().join(format!("antt-kept-unowned-{}", std::process::id()));
++        let dir = std::env::temp_dir().join(format!("antt-kept-unowned-{}", 1u32));
+         let _ = std::fs::remove_dir_all(&dir);
+         let cache = Cache {
+             dir: dir.clone(),
+diff -ruN -x tests a/crates/antt-lsp/src/tests.rs b/crates/antt-lsp/src/tests.rs
+--- a/crates/antt-lsp/src/tests.rs	2026-12-22 11:51:16.398427404 +0000
++++ b/crates/antt-lsp/src/tests.rs	2026-12-22 12:08:56.562598649 +0000
+@@ -618,7 +618,7 @@
+     // (leaked: the server borrows its front ends for as long as it lives)
+     let front_ends: &'static [&'static dyn FrontEnd] =
+         Box::leak(Box::new([&Stub as &dyn FrontEnd]));
+-    let dir = std::env::temp_dir().join(format!("antt-lsp-{name}-{}", std::process::id()));
++    let dir = std::env::temp_dir().join(format!("antt-lsp-{name}-{}", 1u32));
+     let _ = std::fs::remove_dir_all(&dir);
+     std::fs::create_dir_all(&dir).unwrap();
+     for f in ["A", "B", "C", "project"] {
+@@ -1568,7 +1568,7 @@
+         (None, &None)
+     );
+     // and its position in a file that is there
+-    let file = std::env::temp_dir().join(format!("antt-lsp-made-from-{}", std::process::id()));
++    let file = std::env::temp_dir().join(format!("antt-lsp-made-from-{}", 1u32));
+     std::fs::write(&file, "fn a\nfn far\n").expect("written");
+     let file = file.display().to_string();
+     let text = format!("woven def\nreads {file}");
+diff -ruN -x tests a/crates/antt-meter/src/lib.rs b/crates/antt-meter/src/lib.rs
+--- a/crates/antt-meter/src/lib.rs	2026-12-22 11:51:16.408560314 +0000
++++ b/crates/antt-meter/src/lib.rs	2026-12-22 12:08:56.563046099 +0000
+@@ -15,6 +15,7 @@
+ //! place.
+ //!
+ //! Linux alone ([`resident`]): elsewhere nothing is watched.
++#![feature(wasi_ext)]
+ #![forbid(unsafe_code)]
+ 
+ use std::fs::File;
+@@ -150,7 +151,7 @@
+ 
+ /// Reads `file` from its start into `text`, and says how many bytes came.
+ fn said(file: &File, text: &mut [u8]) -> Option<usize> {
+-    std::os::unix::fs::FileExt::read_at(file, text, 0).ok()
++    std::os::wasi::fs::FileExt::read_at(file, text, 0).ok()
+ }
+ 
+ fn number(file: &File) -> Option<u64> {
+@@ -333,7 +334,7 @@
+     /// The files stay open while what they say is read anew, and the groups are found anew after a move or sixty looks.
+     #[test]
+     fn groups_are_kept_open_and_read_again() {
+-        let root = std::env::temp_dir().join(format!("antt-meter-{}", std::process::id()));
++        let root = std::env::temp_dir().join(format!("antt-meter-{}", 1u32));
+         let put = |group: &str, [limit, used, cached]: [&str; 3]| {
+             let dir = root.join(group);
+             std::fs::create_dir_all(&dir).expect("a folder");
+diff -ruN -x tests a/crates/antt-process-sys/Cargo.toml b/crates/antt-process-sys/Cargo.toml
+--- a/crates/antt-process-sys/Cargo.toml	2026-12-22 11:51:16.409896624 +0000
++++ b/crates/antt-process-sys/Cargo.toml	2026-12-22 11:53:37.071009915 +0000
+@@ -9,7 +9,6 @@
+ 
+ # libc: the calls above. Nothing else.
+ [dependencies]
+-libc.workspace = true
+ 
+ [lints]
+ workspace = true
+diff -ruN -x tests a/crates/antt-process-sys/src/lib.rs b/crates/antt-process-sys/src/lib.rs
+--- a/crates/antt-process-sys/src/lib.rs	2026-12-22 11:51:16.410026543 +0000
++++ b/crates/antt-process-sys/src/lib.rs	2026-12-22 11:53:37.069633257 +0000
+@@ -1,104 +1,5 @@
+-// Copyright 2026 Anthropic PBC
+-// SPDX-License-Identifier: Apache-2.0
+-
+-//! The process-level system calls that std does not offer safely: an exit status in place of an abort where memory runs out
+-//! ([`exit_where_memory_ran_out`]), no huge pages ([`no_huge_pages`]), an exit that runs nothing more ([`exit_now`]), and two
+-//! questions about processes. Each unsafe block carries its safety argument; nothing here touches antt's own data.
+-#![allow(unsafe_code)]
+-#![deny(unsafe_op_in_unsafe_fn, clippy::undocumented_unsafe_blocks)]
+-
+-/// End this process NOW with `code`: no destructors, no atexit handlers, no flushing beyond what
+-/// the caller did. For a thread that must end the whole process (the watcher of what the process holds).
+-pub fn exit_now(code: u8) -> ! {
+-    // SAFETY: _exit never returns and touches no Rust state.
+-    unsafe { libc::_exit(i32::from(code)) }
+-}
+-
+-/// Install `handler` for `sig` (SIG_IGN, SIG_DFL or a function), asserting in debug builds that the
+-/// kernel accepted it.
+-fn set_signal(sig: libc::c_int, handler: libc::sighandler_t) {
+-    // SAFETY: signal(2) with a valid disposition; installing one has no memory preconditions
+-    // (what a HANDLER may do is argued where the handler is defined).
+-    let previous = unsafe { libc::signal(sig, handler) };
+-    debug_assert_ne!(previous, libc::SIG_ERR, "signal({sig}) refused");
+-}
+-
+-/// From now on, a thread that aborts the process while its `errno` says "out of memory" writes `says` to standard error
+-/// and ends the process with status `code`, where the process would die of SIGABRT (a shell shows that as 134).
+-///
+-/// Where code that cannot go on without memory is refused it (a `Vec` that grows, a `Box`, a `String`), Rust prints
+-/// "memory allocation of N bytes failed" and aborts. Stable Rust offers no hook there, so the abort's signal is caught.
+-/// `abort(3)` raises it on the thread that calls it. What tells this abort from another is that thread's `errno`: the
+-/// system call that refused the allocator memory left ENOMEM there, and between the refusal and the abort Rust as a
+-/// rule only writes its line. To look at each allocation's result instead can be made exact, and was measured: about one
+-/// instruction in a hundred more, in every run.
+-///
+-/// Any other abort kills the process by the signal, as before: a bug in the program, a SIGABRT sent from outside.
+-///
+-/// The test is not exact, either way. It can miss: if Rust's line cannot be written (standard error is closed, or its
+-/// reader has gone), or Rust prints a backtrace after it (RUST_BACKTRACE is set), or the allocator refuses a size without asking the system, `errno` says something else, and the
+-/// process dies of the signal as before. And it can take too much: `errno` keeps its value until something else on the
+-/// thread sets it, so an abort after a refusal that the thread recovered from (a `try_reserve` that failed) is taken
+-/// for want of memory if nothing has set it in between. Rust's own line above `says`, or its absence, still tells the
+-/// two apart.
+-///
+-/// Forked children inherit the handler, and the forking thread's `errno`. Call it once; a second call changes nothing.
+-pub fn exit_where_memory_ran_out(code: u8, says: &'static str) {
+-    static ENDS: std::sync::OnceLock<(u8, &'static str)> = std::sync::OnceLock::new();
+-    if ENDS.set((code, says)).is_err() {
+-        return;
+-    }
+-    extern "C" fn on_abort(_: libc::c_int) {
+-        // (it reads the calling thread's errno and allocates nothing)
+-        let refused = std::io::Error::last_os_error().raw_os_error() == Some(libc::ENOMEM);
+-        if refused && let Some((code, says)) = ENDS.get() {
+-            // SAFETY: write and _exit are async-signal-safe (OnceLock::get is an acquire load of an initialized
+-            // cell); `says` is a static string, read for its own length; _exit never returns.
+-            unsafe {
+-                libc::write(2, says.as_ptr().cast(), says.len());
+-                libc::_exit(i32::from(*code));
+-            }
+-        }
+-        // SAFETY: signal and raise are async-signal-safe. The signal takes its default course.
+-        unsafe {
+-            libc::signal(libc::SIGABRT, libc::SIG_DFL);
+-            libc::raise(libc::SIGABRT);
+-        }
+-    }
+-    set_signal(
+-        libc::SIGABRT,
+-        on_abort as extern "C" fn(libc::c_int) as libc::sighandler_t,
+-    );
+-}
+-
+-/// From now on the system gives this process no transparent huge pages, even where its allocator asks for them.
+-/// Children inherit this. Where the system refuses the call, or is not Linux, nothing changes.
+-pub fn no_huge_pages() {
+-    #[cfg(target_os = "linux")]
+-    {
+-        let (on, unused): (libc::c_ulong, libc::c_ulong) = (1, 0);
+-        // SAFETY: the call takes and returns plain numbers and touches no memory of ours.
+-        unsafe { libc::prctl(libc::PR_SET_THP_DISABLE, on, unused, unused, unused) };
+-    }
+-}
+-
+-/// Whether another process group is in the foreground of standard error's terminal.
+-pub fn is_a_background_job() -> bool {
+-    // SAFETY: both calls take and return plain numbers and touch no memory of ours.
+-    let (in_front, own) = unsafe { (libc::tcgetpgrp(libc::STDERR_FILENO), libc::getpgrp()) };
+-    in_front != -1 && in_front != own
+-}
+-
+-/// Whether a process with this id exists right now (`kill(pid, 0)`: no signal is sent). A process
+-/// of another user's counts as existing (EPERM).
+-pub fn pid_alive(pid: u32) -> bool {
+-    let Ok(pid) = libc::pid_t::try_from(pid) else {
+-        return false;
+-    };
+-    if pid <= 0 {
+-        return false;
+-    }
+-    // SAFETY: kill with signal 0 performs only the existence and permission check.
+-    let r = unsafe { libc::kill(pid, 0) };
+-    r == 0 || std::io::Error::last_os_error().raw_os_error() == Some(libc::EPERM)
+-}
++pub fn exit_now(code: u8) -> ! { std::process::exit(code.into()) }
++pub fn exit_where_memory_ran_out(_: u8, _: &'static str) {}
++pub fn no_huge_pages() {}
++pub fn is_a_background_job() -> bool { false }
++pub fn pid_alive(_: u32) -> bool { false }
+diff -ruN -x tests a/crates/antt-terms/src/lib.rs b/crates/antt-terms/src/lib.rs
+--- a/crates/antt-terms/src/lib.rs	2026-12-22 11:51:16.434427405 +0000
++++ b/crates/antt-terms/src/lib.rs	2026-12-22 11:53:37.075182904 +0000
+@@ -100,7 +100,7 @@
+ pub const DEBUG_ASSERTIONS: bool = cfg!(debug_assertions);
+ 
+ /// The stack the kernel expects: 1 GiB reserved (committed lazily by the OS).
+-pub const STACK_BYTES: usize = 1 << 30;
++pub const STACK_BYTES: usize = 64 << 20;
+ 
+ /// Run `f` on a fresh thread with [`STACK_BYTES`] of stack and return its result. The depth of
+ /// recursion follows the depth of the terms given, and Rust cannot grow the main thread's stack,
+diff -ruN -x tests a/crates/antt-values/Cargo.toml b/crates/antt-values/Cargo.toml
+--- a/crates/antt-values/Cargo.toml	2026-12-22 11:51:16.447575084 +0000
++++ b/crates/antt-values/Cargo.toml	2026-12-22 11:53:37.066826939 +0000
+@@ -9,7 +9,7 @@
+ 
+ [dependencies]
+ # mmap, madvise, munmap, getrlimit and sysconf, in src/raw.rs
+-libc.workspace = true
++libc = { package = "wshim", path = "../wshim" }
+ # numerals that no word holds
+ num-bigint.workspace = true
+ 
+diff -ruN -x tests a/crates/wshim/Cargo.toml b/crates/wshim/Cargo.toml
+--- a/crates/wshim/Cargo.toml	1970-01-01 00:00:00.000000000 +0000
++++ b/crates/wshim/Cargo.toml	2026-12-22 11:53:37.062452823 +0000
+@@ -0,0 +1,5 @@
++[package]
++name = "wshim"
++version = "0.0.0"
++edition = "2024"
++[dependencies]
+diff -ruN -x tests a/crates/wshim/src/lib.rs b/crates/wshim/src/lib.rs
+--- a/crates/wshim/src/lib.rs	1970-01-01 00:00:00.000000000 +0000
++++ b/crates/wshim/src/lib.rs	2026-12-22 11:53:37.063528327 +0000
+@@ -0,0 +1,25 @@
++//! Spike: the few POSIX calls that antt makes, over Rust's allocator, for wasm32.
++#![allow(non_camel_case_types, clippy::all, unused)]
++use std::alloc::{Layout, alloc_zeroed, dealloc};
++use std::ffi::c_void;
++pub type c_int = i32; pub type c_ulong = u32;
++#[repr(C)] pub struct rlimit { pub rlim_cur: u64, pub rlim_max: u64 }
++pub const RLIM_INFINITY: u64 = u64::MAX;
++pub const RLIMIT_AS: i32 = 9; pub const RLIMIT_DATA: i32 = 2;
++pub const PROT_NONE: i32 = 0; pub const PROT_READ: i32 = 1; pub const PROT_WRITE: i32 = 2;
++pub const MAP_PRIVATE: i32 = 2; pub const MAP_ANONYMOUS: i32 = 32; pub const MAP_ANON: i32 = 32; pub const MAP_NORESERVE: i32 = 0x4000;
++pub const MAP_FAILED: *mut c_void = usize::MAX as *mut c_void;
++pub const MADV_FREE: i32 = 8; pub const _SC_PAGESIZE: i32 = 30; pub const ENOMEM: i32 = 48;
++/// what antt is told it may map
++pub const SPACE: u64 = 1536 << 20;
++pub unsafe fn getrlimit(_: i32, l: *mut rlimit) -> i32 { unsafe { *l = rlimit { rlim_cur: SPACE, rlim_max: SPACE } }; 0 }
++fn layout(len: usize) -> Layout { Layout::from_size_align(len.max(1), 65536).unwrap() }
++pub unsafe fn mmap(at: *mut c_void, len: usize, _: i32, _: i32, _: i32, _: i64) -> *mut c_void {
++    if !at.is_null() || len > 1 << 30 { return MAP_FAILED }
++    let p = unsafe { alloc_zeroed(layout(len)) };
++    if p.is_null() { MAP_FAILED } else { p.cast() }
++}
++pub unsafe fn munmap(p: *mut c_void, len: usize) -> i32 { unsafe { dealloc(p.cast(), layout(len)) }; 0 }
++pub unsafe fn mprotect(_: *mut c_void, _: usize, _: i32) -> i32 { 0 }
++pub unsafe fn madvise(p: *mut c_void, len: usize, how: i32) -> i32 { unsafe { std::ptr::write_bytes(p.cast::<u8>(), 0, len) }; 0 }
++pub unsafe fn sysconf(_: i32) -> isize { 65536 }
+diff -ruN -x tests a/kernels/judge/Cargo.toml b/kernels/judge/Cargo.toml
+--- a/kernels/judge/Cargo.toml	2026-12-22 11:51:16.637030990 +0000
++++ b/kernels/judge/Cargo.toml	2026-12-22 11:53:37.068353192 +0000
+@@ -9,7 +9,7 @@
+ 
+ [dependencies]
+ # mmap, madvise and munmap, in src/raw.rs
+-libc.workspace = true
++libc = { package = "wshim", path = "../../crates/wshim" }
+ # numerals that no word holds
+ num-bigint.workspace = true
+ 
