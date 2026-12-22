@@ -1,0 +1,40 @@
+# Rustic Rattle
+
+> An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.
+
+Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.
+
+The course has four stages: Orient (episodes 1 and 2); Trust (episodes 3 and 4); Design with contracts (episodes 5 to 9); Decide (episodes 10 to 12). Every episode has key points, deeper notes, exercises on paper and in a lab, a transcript of the narration, and a checkpoint question with a model answer.
+
+## Course
+
+- [Home page and learning path](https://oneamitj.github.io/rusticrattle/): the four stages, what each one teaches and how long it takes
+- [Whole course in one file](https://oneamitj.github.io/rusticrattle/llms-full.txt): every episode and the lab guide as Markdown
+- [Course outline as JSON](https://oneamitj.github.io/rusticrattle/course.json): stages, episodes, durations, key points and links
+
+## Episodes
+
+- [1. Why Rattle exists](https://oneamitj.github.io/rusticrattle/episodes/01-why-rattle-exists.md): Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.
+- [2. The proof chain](https://oneamitj.github.io/rusticrattle/episodes/02-the-proof-chain.md): A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.
+- [3. The guarantee, precisely](https://oneamitj.github.io/rusticrattle/episodes/03-the-guarantee-precisely.md): If the trusted base is sound: no undefined behaviour on any input or thread schedule, and main's contract is met.
+- [4. The trusted base and its holes](https://oneamitj.github.io/rusticrattle/episodes/04-the-trusted-base-and-its-holes.md): The list of things you must trust is short enough to read, and the team documents where it has leaked.
+- [5. Assurance tiers](https://oneamitj.github.io/rusticrattle/episodes/05-assurance-tiers.md): Each function chooses how much it promises, from no contract at all up to #[total].
+- [6. Specs, models and invariants](https://oneamitj.github.io/rusticrattle/episodes/06-specs-models-and-invariants.md): Contracts are written with definitions kept in specs/, and those definitions are what a reviewer ends up trusting.
+- [7. Where the proof work comes from](https://oneamitj.github.io/rusticrattle/episodes/07-where-the-proof-work-comes-from.md): Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.
+- [8. Foreign code, unsafe and axioms](https://oneamitj.github.io/rusticrattle/episodes/08-foreign-code-unsafe-and-axioms.md): The proof stops at every border with code Rattle cannot see. What crosses it is assumed.
+- [9. Threads and async](https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md): The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.
+- [10. Build and the dev loop](https://oneamitj.github.io/rusticrattle/episodes/10-build-and-the-dev-loop.md): Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.
+- [11. Agents and review](https://oneamitj.github.io/rusticrattle/episodes/11-agents-and-review.md): If models write the code and the proofs, people are left reviewing the contracts.
+- [12. Is Rattle a fit?](https://oneamitj.github.io/rusticrattle/episodes/12-is-rattle-a-fit.md): Not for production, narrow for now, and a rich place to learn ideas that will outlast the tool.
+
+## Hands-on
+
+- [Lab setup](https://oneamitj.github.io/rusticrattle/LAB.md): requirements, first commands and how to start a crate of your own
+
+## Optional
+
+- [Rattle repository and README](https://github.com/anthropics/rattle): primary source
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md): primary source
+- [Threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md): primary source
+- [Compiler README (building from source)](https://github.com/anthropics/rattle/blob/main/rattle/README.md): primary source
+- [Course source on GitHub](https://github.com/oneamitj/rusticrattle): the build script and course data

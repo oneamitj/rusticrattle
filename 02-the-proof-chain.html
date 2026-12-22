@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The proof chain (episode 2) | Rustic Rattle, a Rattle crash course</title>
+<meta name="description" content="A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested. Episode 2 of 12 in the Rustic Rattle crash course.">
+<meta name="author" content="oneamitj">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://oneamitj.github.io/rusticrattle/02-the-proof-chain.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rustic Rattle">
+<meta property="og:title" content="The proof chain (episode 2) | Rustic Rattle, a Rattle crash course">
+<meta property="og:description" content="A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested. Episode 2 of 12 in the Rustic Rattle crash course.">
+<meta property="og:url" content="https://oneamitj.github.io/rusticrattle/02-the-proof-chain.html">
+<meta property="og:image" content="https://oneamitj.github.io/rusticrattle/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://oneamitj.github.io/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://oneamitj.github.io/rusticrattle/course.json">
+<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="https://oneamitj.github.io/rusticrattle/episodes/02-the-proof-chain.md">
+<link rel="prev" href="https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html">
+<link rel="next" href="https://oneamitj.github.io/rusticrattle/03-the-guarantee-precisely.html">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/02-the-proof-chain.html#lesson","name":"The proof chain","url":"https://oneamitj.github.io/rusticrattle/02-the-proof-chain.html","position":2,"learningResourceType":"Lesson","timeRequired":"PT1M12S","description":"A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["The front end turns source into MIR. That step is trusted, not proved: the surface language has no formal semantics yet.","Contracts become proof goals over MIR, and the AnTT proof checker checks each one.","The back ends are proved to preserve the program's meaning, down to the x86 bytes of the executable.","Those bytes are proved against a model of the processor and Linux. The model is tested against real hardware, not proved."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/02-the-proof-chain.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Orient","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"The proof chain","item":"https://oneamitj.github.io/rusticrattle/02-the-proof-chain.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
+  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <button id="theme" type="button">Dark</button>
+</div></header>
+
+<main id="main">
+
+<article class="view on" id="episode-2" data-title="Episode 2: The proof chain | Rustic Rattle">
+<div class="wrap">
+<header class="ep-head"><a class="back" href="./#path">All episodes</a>
+  <p class="where">Episode 2 of 12, in Orient. 1 min 12 s, narrated with captions.</p>
+  <h1>The proof chain</h1>
+  <p class="one">A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.</p></header>
+<div class="ep-grid">
+<div class="ep-main">
+<div class="film" data-film="https://claude.ai/artifact/SDqWtRTVY1u36ZDvbxTast" title="Episode 2: The proof chain"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e2-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/SDqWtRTVY1u36ZDvbxTast">watch it in Claude</a>.</span></div></div>
+<div class="under"><button class="mark" type="button" data-mark="2" aria-pressed="false">Mark as watched</button></div>
+
+<section class="sec" id="e2-points"><h2>Key points</h2><ul>
+  <li>The front end turns source into MIR. That step is trusted, not proved: the surface language has no formal semantics yet.</li>
+  <li>Contracts become proof goals over MIR, and the AnTT proof checker checks each one.</li>
+  <li>The back ends are proved to preserve the program's meaning, down to the x86 bytes of the executable.</li>
+  <li>Those bytes are proved against a model of the processor and Linux. The model is tested against real hardware, not proved.</li>
+</ul></section>
+
+<section class="sec" id="e2-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+  <li>The surface language has no defined semantics yet. That is why the front end is trusted: there is nothing formal to prove it against, so the proof describes the MIR it produced.</li>
+  <li>The threat model says the front end is known to miscompile some programs.</li>
+  <li>The borrow checker and the proof generator are not trusted. Whatever they produce is checked by AnTT.</li>
+  <li>AnTT is built on cubical type theory, and its kernel is new.</li>
+  <li>The <code>rattle</code> executable itself is not verified: it statically links AnTT and musl and is built without checking proofs. It does check the proofs of your program, and the back end's proofs can be rechecked with AnTT alone.</li>
+</ul></section>
+
+<section class="sec try" id="e2-try"><h2>Try it</h2>
+  <p class="note">Tick what you finish. The marks stay in this browser.</p>
+  <h3>On paper, no install</h3>
+  <label class="task"><input type="checkbox" data-task="e2-p1"><span>Draw the chain from memory: source, MIR, x86 bytes, hardware. Label each link trusted, proved or tested, then check it against the diagram on the home page.</span></label>
+  <label class="task"><input type="checkbox" data-task="e2-p2"><span>Do the same for the toolchain you ship with today: compiler, linker, operating system, processor. Which links carry a proof?</span></label>
+  <h3>In the lab, with the toolchain</h3>
+  <label class="task"><input type="checkbox" data-task="e2-l1"><span>Run <code>bazel test //tests/runner/stack:stack_test</code> and read what it reports.</span></label>
+  <label class="task"><input type="checkbox" data-task="e2-l2"><span>Open <code>tests/programs/cat</code> and find three things: its source, its contract, and its <code>BUILD.bazel</code>.</span></label>
+  <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
+</section>
+
+<section class="sec script" id="e2-transcript"><h2>Transcript</h2>
+  <p>Last time, our Rattle build went green. So what did that really prove? Let's follow the code.</p>
+  <p>It starts with the front end, which turns your source into a simpler form called MIR.</p>
+  <p>Here's the catch: nobody has proved this first step. We just trust it, because Rattle's source language has no formal meaning yet.</p>
+  <p>MIR is where the proving happens. Each contract becomes proof goals, and the proof checker works through every one.</p>
+  <p>Then the back end lowers MIR to machine code. And here's the good news: that step is proved to keep your program's meaning.</p>
+  <p>So the proof really does reach the bytes of the executable.</p>
+  <p>One more thing. Those bytes are proved against a model of the processor and Linux. The model is tested against the real thing, but not proved.</p>
+  <p>Put it together, and you get a proved middle between two assumed ends.</p>
+  <p>So here's one to think about: if the front end gets your source wrong, what did the proof actually prove?</p>
+</section>
+
+<section class="sec check" id="e2-checkpoint"><h2>If the front end gets your source wrong, what did the proof actually prove?</h2>
+  <details><summary>Show a model answer</summary>
+    <p>It proved a property of the MIR the front end produced, not of the source you wrote. The threat model says the front end is known to miscompile some programs, so a contract can hold for a program that is not quite yours.</p>
+  </details></section>
+
+<section class="sec src" id="e2-sources"><h2>Sources</h2><ul>
+  <li><a href="https://github.com/anthropics/rattle">Rattle repository and README</a></li>
+  <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md">Threat model</a></li>
+  <li><a href="https://oneamitj.github.io/rusticrattle/episodes/02-the-proof-chain.md">This episode as Markdown</a></li>
+</ul></section>
+
+<nav class="pager" aria-label="Episodes"><a class="pv" href="01-why-rattle-exists.html"><small>Previous</small>Why Rattle exists</a><a class="nx" href="03-the-guarantee-precisely.html"><small>Next</small>The guarantee, precisely</a></nav>
+</div>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e2-points">Key points</a></li><li><a href="#e2-deeper">Go deeper</a></li><li><a href="#e2-try">Try it</a></li><li><a href="#e2-transcript">Transcript</a></li><li><a href="#e2-checkpoint">Checkpoint</a></li><li><a href="#e2-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a aria-current="page" href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+</div>
+</div>
+</article>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
+  <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://oneamitj.github.io/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://oneamitj.github.io/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://oneamitj.github.io/rusticrattle/course.json">outline as JSON</a>.</p>
+</div></footer>
+
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

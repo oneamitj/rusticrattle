@@ -1,0 +1,405 @@
+{
+ "name": "Rustic Rattle",
+ "description": "An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.",
+ "url": "https://oneamitj.github.io/rusticrattle/",
+ "language": "en",
+ "updated": "2026-12-22",
+ "note": "Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.",
+ "source": "https://github.com/oneamitj/rusticrattle",
+ "about": {
+  "name": "Rattle",
+  "url": "https://github.com/anthropics/rattle"
+ },
+ "duration_seconds": 760,
+ "stages": [
+  {
+   "id": "A",
+   "name": "Orient",
+   "outcome": "You can say what a green build proves and draw the proof chain from memory.",
+   "time": "Watch 3 min, study 20 min, lab 30 min",
+   "episodes": [
+    1,
+    2
+   ]
+  },
+  {
+   "id": "B",
+   "name": "Trust",
+   "outcome": "You can state the guarantee precisely and list what it rests on, holes included.",
+   "time": "Watch 3 min, study 25 min, lab 45 min",
+   "episodes": [
+    3,
+    4
+   ]
+  },
+  {
+   "id": "C",
+   "name": "Design with contracts",
+   "outcome": "You can choose a tier for a function, read a contract and its specs, estimate proof effort, and count the borders where proof stops.",
+   "time": "Watch 5 min, study 1 hour, lab half a day",
+   "episodes": [
+    5,
+    6,
+    7,
+    8,
+    9
+   ]
+  },
+  {
+   "id": "D",
+   "name": "Decide",
+   "outcome": "You can run the build loop, set a review rule for agent-written proofs, and write a one-page fit note.",
+   "time": "Watch 3 min, study 30 min, lab half a day",
+   "episodes": [
+    10,
+    11,
+    12
+   ]
+  }
+ ],
+ "episodes": [
+  {
+   "number": 1,
+   "title": "Why Rattle exists",
+   "stage": "Orient",
+   "duration_seconds": 79,
+   "summary": "Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.",
+   "url": "https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/01-why-rattle-exists.md",
+   "has_video_file": false,
+   "key_points": [
+    "Tests check the inputs someone thought of. A proof covers every input, and a machine checks the proof.",
+    "Rattle looks like Rust. A function can carry a contract, written in a proof assistant called AnTT.",
+    "The compiler turns each contract into proof obligations. A failed proof fails the build. Opting out with `--unproved` removes every guarantee.",
+    "The project states three goals: correctness, fast compilation and fast binaries. Its README bets that smarter models can help write the proofs.",
+    "It is a research preview, released on 17 December 2026 under Apache 2.0, for x86-64 Linux only."
+   ],
+   "checkpoint": {
+    "question": "When a Rattle build goes green, what exactly has been proved?",
+    "answer": "**Proved:** every obligation the compiler generated from your contracts was checked by AnTT. If the trusted base is sound, no run of the binary has undefined behaviour and `main`'s contract is met. **Not proved:** that the contracts say what you meant, that the front end translated your source faithfully, or anything about time, memory use or side channels. And none of it holds for code built with proofs switched off."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md"
+   ]
+  },
+  {
+   "number": 2,
+   "title": "The proof chain",
+   "stage": "Orient",
+   "duration_seconds": 72,
+   "summary": "A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.",
+   "url": "https://oneamitj.github.io/rusticrattle/02-the-proof-chain.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/02-the-proof-chain.md",
+   "has_video_file": false,
+   "key_points": [
+    "The front end turns source into MIR. That step is trusted, not proved: the surface language has no formal semantics yet.",
+    "Contracts become proof goals over MIR, and the AnTT proof checker checks each one.",
+    "The back ends are proved to preserve the program's meaning, down to the x86 bytes of the executable.",
+    "Those bytes are proved against a model of the processor and Linux. The model is tested against real hardware, not proved."
+   ],
+   "checkpoint": {
+    "question": "If the front end gets your source wrong, what did the proof actually prove?",
+    "answer": "It proved a property of the MIR the front end produced, not of the source you wrote. The threat model says the front end is known to miscompile some programs, so a contract can hold for a program that is not quite yours."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 2
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md"
+   ]
+  },
+  {
+   "number": 3,
+   "title": "The guarantee, precisely",
+   "stage": "Trust",
+   "duration_seconds": 70,
+   "summary": "If the trusted base is sound: no undefined behaviour on any input or thread schedule, and main's contract is met.",
+   "url": "https://oneamitj.github.io/rusticrattle/03-the-guarantee-precisely.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/03-the-guarantee-precisely.md",
+   "has_video_file": false,
+   "key_points": [
+    "No undefined behaviour, for every input and every thread schedule.",
+    "`main`'s contract is met. If `main` is total, the program terminates, provided no thread is starved and Linux answers its calls.",
+    "Out of scope: running time, memory use and side channels.",
+    "It may still abort when stack, heap or threads run out, and a program that overflows its stack satisfies any contract."
+   ],
+   "checkpoint": {
+    "question": "What is in the trusted base?",
+    "answer": "AnTT (its kernel, elaborator and caches), the front end, the definitions (MIR semantics, theorem statements, standard-library contracts), the machine model, the driver and the `rattle` executable, and the build system. The borrow checker and the proof generator are not on the list: their output is checked."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md"
+   ]
+  },
+  {
+   "number": 4,
+   "title": "The trusted base and its holes",
+   "stage": "Trust",
+   "duration_seconds": 72,
+   "summary": "The list of things you must trust is short enough to read, and the team documents where it has leaked.",
+   "url": "https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/04-the-trusted-base-and-its-holes.md",
+   "has_video_file": false,
+   "key_points": [
+    "Trusted: the proof checker, whose kernel is new and has not been read line by line; the front end; the definitions; the machine model, build tools and compiler executable.",
+    "A known hole: stale cache files have accepted false statements, so clean and rebuild after changing a library.",
+    "A contract can say less than it appears to. The proof only covers what is written.",
+    "An audit by AI agents found no wrong output from the proved back end when no foreign code was involved, and dozens of bugs in the front end, foreign-function handling and contracts."
+   ],
+   "checkpoint": {
+    "question": "Where would you look first, the proofs or the contracts?",
+    "answer": "The contracts. A machine checks the proofs; nothing checks that a contract says what you meant. The audit points the same way: its findings were in the front end, foreign-function handling and contracts, not in the proved back end."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md"
+   ]
+  },
+  {
+   "number": 5,
+   "title": "Assurance tiers",
+   "stage": "Design with contracts",
+   "duration_seconds": 58,
+   "summary": "Each function chooses how much it promises, from no contract at all up to #[total].",
+   "url": "https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/05-assurance-tiers.md",
+   "has_video_file": false,
+   "key_points": [
+    "No contract: no undefined behaviour, and no IO except through arguments or a static. It may panic or never return.",
+    "`requires { P }`: every verified caller proves P, and nothing checks it at run time. `ensures { Q }`: Q holds if the function returns.",
+    "`#[never_panics]`: it does not panic. `#[total]`: it does not panic and terminates if no thread is starved, so total code does no IO.",
+    "`#[unconfined]` allows exit and any IO, and Rust-dialect crates generally default to it. A crate-wide `#![total]` or `#![never_panics]` sets a default, and `#[partial]` opts one function out.",
+    "Rust-dialect code is proved safe with no contracts or handwritten proofs. It can still panic, run forever or print the wrong answer."
+   ],
+   "checkpoint": {
+    "question": "Which parts of your system deserve `#[total]`, and which are fine with just safe?",
+    "answer": "One reasonable split: pure core logic such as parsers, codecs, state machines and arithmetic is where total pays off, because total code does no IO anyway. Code that talks to the outside world has to be unconfined, so aim there for memory safety and clear `ensures` clauses."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 2
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md"
+   ]
+  },
+  {
+   "number": 6,
+   "title": "Specs, models and invariants",
+   "stage": "Design with contracts",
+   "duration_seconds": 66,
+   "summary": "Contracts are written with definitions kept in specs/, and those definitions are what a reviewer ends up trusting.",
+   "url": "https://oneamitj.github.io/rusticrattle/06-specs-models-and-invariants.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/06-specs-models-and-invariants.md",
+   "has_video_file": false,
+   "key_points": [
+    "Crate layout: `src/` holds code and contracts, `specs/` the definitions contracts use, `proofs/` the proofs, and `lemmas/` proofs other crates can import. Specs and proofs are written in AnTT.",
+    "For `&mut`, `.old` is the value before the call and `.new` the value when the borrow ends. For `&`, `.now` is the value pointed to.",
+    "The `Model` trait says what contracts see a type as: one mathematical value computed from its fields.",
+    "A `ghost` field exists only in proofs. Code that creates or changes the value proves the invariant, and code that holds the value may assume it."
+   ],
+   "checkpoint": {
+    "question": "Who on your team would read the contracts and specs?",
+    "answer": "Someone has to: they are the part no machine validates. Plan for a reviewer who can read AnTT, and note that the README lists contract legibility, for readers unfamiliar with AnTT, as an open question."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md",
+    "https://github.com/anthropics/rattle"
+   ]
+  },
+  {
+   "number": 7,
+   "title": "Where the proof work comes from",
+   "stage": "Design with contracts",
+   "duration_seconds": 60,
+   "summary": "Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.",
+   "url": "https://oneamitj.github.io/rusticrattle/07-where-the-proof-work-comes-from.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/07-where-the-proof-work-comes-from.md",
+   "has_video_file": false,
+   "key_points": [
+    "Arithmetic must not overflow, division and remainder need a nonzero divisor, indexing and slicing must be in bounds, and `as` casts must fit.",
+    "The compiler handles memory and borrow reasoning. A default tactic is opt-in, set in `proofs/Lib.antt`, and tries every goal you have not proved yourself.",
+    "`prove! { ... }` adds a named goal that later goals can use. It never runs and is not part of the contract.",
+    "Loops need an invariant and a decreasing measure, kept in `proofs/Invariants.antt`. Raw pointers need a handwritten separation-logic proof."
+   ],
+   "checkpoint": {
+    "question": "How much of your code is arithmetic and loops, and how much is pointers?",
+    "answer": "Treat it as a rough cost estimate. Arithmetic, indexing and loops produce many small goals that automation can often close. Raw pointers mean separation-logic proofs by hand, which is where the effort concentrates."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 2
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md"
+   ]
+  },
+  {
+   "number": 8,
+   "title": "Foreign code, unsafe and axioms",
+   "stage": "Design with contracts",
+   "duration_seconds": 61,
+   "summary": "The proof stops at every border with code Rattle cannot see. What crosses it is assumed.",
+   "url": "https://oneamitj.github.io/rusticrattle/08-foreign-code-unsafe-and-axioms.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/08-foreign-code-unsafe-and-axioms.md",
+   "has_video_file": false,
+   "key_points": [
+    "Calling a foreign function takes its contract as an axiom, and one false axiom voids every guarantee.",
+    "The axioms a build relies on are written out by name, so they can be reviewed.",
+    "`unsafe` marks where the borrow checker is not enough and a handwritten proof is owed. An `asm fn` is different: its machine code is verified against its contract.",
+    "Proofs use no logical axioms by default. Excluded middle (`Prim.Axiom.lem`) and choice (`Prim.Axiom.ac`) are listed in the Bazel rule, and every dependent crate must list the same ones.",
+    "A program that foreign code calls into needs `proved = False`."
+   ],
+   "checkpoint": {
+    "question": "How many borders does your system have?",
+    "answer": "Count every foreign call, every unsafe block and every axiom. Each is a place where review has to do the work a proof does elsewhere, so fewer and narrower borders mean less to trust."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md"
+   ]
+  },
+  {
+   "number": 9,
+   "title": "Threads and async",
+   "stage": "Design with contracts",
+   "duration_seconds": 52,
+   "summary": "The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.",
+   "url": "https://oneamitj.github.io/rusticrattle/09-threads-and-async.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md",
+   "has_video_file": false,
+   "key_points": [
+    "A plain `Mutex` needs no proofs but may deadlock.",
+    "`Mutex` gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.",
+    "Rattle proves deadlock freedom only if `main` is `#[total]`.",
+    "Pinning is part of the language: futures are polled through `&pin mut`. `async fn` and `async` blocks can carry contract clauses; `async` closures cannot yet.",
+    "A program is a single process, and the library cannot start another."
+   ],
+   "checkpoint": {
+    "question": "Where would deadlock freedom matter most in your system?",
+    "answer": "Wherever a hang is worse than a crash: long-running services, control loops, anything that holds several locks at once. Those are the places where leveled locks and a total `main` earn their cost."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md",
+    "https://github.com/anthropics/rattle"
+   ]
+  },
+  {
+   "number": 10,
+   "title": "Build and the dev loop",
+   "stage": "Decide",
+   "duration_seconds": 58,
+   "summary": "Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.",
+   "url": "https://oneamitj.github.io/rusticrattle/10-build-and-the-dev-loop.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/10-build-and-the-dev-loop.md",
+   "has_video_file": false,
+   "key_points": [
+    "Getting started needs x86-64 Linux with AVX2, 16 GiB of memory and Bazel. A first build of the logic and standard library takes about 5 minutes on 12 cores.",
+    "A full bootstrap from source takes 4 to 6 hours on 12 cores with 32 GiB of memory.",
+    "A normal build verifies the whole crate and fails unless every proof checks, apart from modules the Bazel file lists as unproved.",
+    "`bazel run //PACKAGE:NAME.dev` rechecks only what changed. `rattle build --unproved` skips proofs and carries no guarantees.",
+    "Missing today: a package manager, procedural macros, build scripts and debug line information."
+   ],
+   "checkpoint": {
+    "question": "Could your team work inside that loop today?",
+    "answer": "Check three things: Linux x86-64 build machines with enough memory; a codebase that needs no macros, build scripts or external packages; and a tolerance for debugging without line information."
+   },
+   "exercises": {
+    "on_paper": 1,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle/blob/main/rattle/README.md",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md"
+   ]
+  },
+  {
+   "number": 11,
+   "title": "Agents and review",
+   "stage": "Decide",
+   "duration_seconds": 54,
+   "summary": "If models write the code and the proofs, people are left reviewing the contracts.",
+   "url": "https://oneamitj.github.io/rusticrattle/11-agents-and-review.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/11-agents-and-review.md",
+   "has_video_file": false,
+   "key_points": [
+    "The README's premise: LLMs will write most code, so formal verification is needed to make it correct and secure, and smarter models can help mechanise the proofs.",
+    "The repository ships two skills in the Agent Skills format, to copy into a tool's skills folder.",
+    "A proof shows that code meets its contract. If the contract says too little, the proof still passes.",
+    "The README lists contract legibility, for readers unfamiliar with AnTT, as an open question."
+   ],
+   "checkpoint": {
+    "question": "When an agent writes the proof, who reviews the contract?",
+    "answer": "A person who owns the requirement. One workable rule: treat any change to a contract or spec as a design change that needs human review, and let agents iterate freely on the code and proofs underneath it."
+   },
+   "exercises": {
+    "on_paper": 2,
+    "in_the_lab": 1
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md"
+   ]
+  },
+  {
+   "number": 12,
+   "title": "Is Rattle a fit?",
+   "stage": "Decide",
+   "duration_seconds": 58,
+   "summary": "Not for production, narrow for now, and a rich place to learn ideas that will outlast the tool.",
+   "url": "https://oneamitj.github.io/rusticrattle/12-is-rattle-a-fit.html",
+   "markdown": "https://oneamitj.github.io/rusticrattle/episodes/12-is-rattle-a-fit.md",
+   "has_video_file": false,
+   "key_points": [
+    "Research preview: not maintained, not security audited, not accepting contributions, not for production.",
+    "Narrow: x86-64 Linux only, a single process, no package manager.",
+    "Good for study: small, self-contained components. The team's own examples are a zlib implementation and a ray tracer, with benchmark figures the README calls preliminary.",
+    "Ideas worth keeping: contracts as the interface, a documented trusted base, and proofs that reach the executable's bytes."
+   ],
+   "checkpoint": {
+    "question": "What is the smallest thing you could prove this month?",
+    "answer": "Pick one pure function you trust least: a parser, a checksum, a bounds calculation. Write its contract first, then see how far the compiler and a default tactic take you. Most of the lesson is in writing the contract."
+   },
+   "exercises": {
+    "on_paper": 1,
+    "in_the_lab": 2
+   },
+   "sources": [
+    "https://github.com/anthropics/rattle",
+    "https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md"
+   ]
+  }
+ ],
+ "lab": {
+  "url": "https://oneamitj.github.io/rusticrattle/lab.html",
+  "markdown": "https://oneamitj.github.io/rusticrattle/LAB.md"
+ }
+}

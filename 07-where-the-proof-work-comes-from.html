@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where the proof work comes from (episode 7) | Rustic Rattle, a Rattle crash course</title>
+<meta name="description" content="Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest. Episode 7 of 12 in the Rustic Rattle crash course.">
+<meta name="author" content="oneamitj">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://oneamitj.github.io/rusticrattle/07-where-the-proof-work-comes-from.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rustic Rattle">
+<meta property="og:title" content="Where the proof work comes from (episode 7) | Rustic Rattle, a Rattle crash course">
+<meta property="og:description" content="Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest. Episode 7 of 12 in the Rustic Rattle crash course.">
+<meta property="og:url" content="https://oneamitj.github.io/rusticrattle/07-where-the-proof-work-comes-from.html">
+<meta property="og:image" content="https://oneamitj.github.io/rusticrattle/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://oneamitj.github.io/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://oneamitj.github.io/rusticrattle/course.json">
+<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="https://oneamitj.github.io/rusticrattle/episodes/07-where-the-proof-work-comes-from.md">
+<link rel="prev" href="https://oneamitj.github.io/rusticrattle/06-specs-models-and-invariants.html">
+<link rel="next" href="https://oneamitj.github.io/rusticrattle/08-foreign-code-unsafe-and-axioms.html">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/07-where-the-proof-work-comes-from.html#lesson","name":"Where the proof work comes from","url":"https://oneamitj.github.io/rusticrattle/07-where-the-proof-work-comes-from.html","position":7,"learningResourceType":"Lesson","timeRequired":"PT1M0S","description":"Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["Arithmetic must not overflow, division and remainder need a nonzero divisor, indexing and slicing must be in bounds, and as casts must fit.","The compiler handles memory and borrow reasoning. A default tactic is opt-in, set in proofs/Lib.antt, and tries every goal you have not proved yourself.","prove! { ... } adds a named goal that later goals can use. It never runs and is not part of the contract.","Loops need an invariant and a decreasing measure, kept in proofs/Invariants.antt. Raw pointers need a handwritten separation-logic proof."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/07-where-the-proof-work-comes-from.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Where the proof work comes from","item":"https://oneamitj.github.io/rusticrattle/07-where-the-proof-work-comes-from.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
+  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <button id="theme" type="button">Dark</button>
+</div></header>
+
+<main id="main">
+
+<article class="view on" id="episode-7" data-title="Episode 7: Where the proof work comes from | Rustic Rattle">
+<div class="wrap">
+<header class="ep-head"><a class="back" href="./#path">All episodes</a>
+  <p class="where">Episode 7 of 12, in Design with contracts. 1 min, narrated with captions.</p>
+  <h1>Where the proof work comes from</h1>
+  <p class="one">Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.</p></header>
+<div class="ep-grid">
+<div class="ep-main">
+<div class="film" data-film="https://claude.ai/artifact/CToW73R6so6h9RbeEdEgxP" title="Episode 7: Where the proof work comes from"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e7-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/CToW73R6so6h9RbeEdEgxP">watch it in Claude</a>.</span></div></div>
+<div class="under"><button class="mark" type="button" data-mark="7" aria-pressed="false">Mark as watched</button></div>
+
+<section class="sec" id="e7-points"><h2>Key points</h2><ul>
+  <li>Arithmetic must not overflow, division and remainder need a nonzero divisor, indexing and slicing must be in bounds, and <code>as</code> casts must fit.</li>
+  <li>The compiler handles memory and borrow reasoning. A default tactic is opt-in, set in <code>proofs/Lib.antt</code>, and tries every goal you have not proved yourself.</li>
+  <li><code>prove! { ... }</code> adds a named goal that later goals can use. It never runs and is not part of the contract.</li>
+  <li>Loops need an invariant and a decreasing measure, kept in <code>proofs/Invariants.antt</code>. Raw pointers need a handwritten separation-logic proof.</li>
+</ul></section>
+
+<section class="sec" id="e7-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+  <li>The full list from the guide: <code>+</code>, <code>-</code>, <code>*</code> and unary minus must not overflow; <code>/</code> and <code>%</code> need a nonzero divisor and no overflowing quotient; shifts need a valid count; indexing and slices must be in bounds, and string slices must fall on character boundaries; <code>n as u8</code> must fit; float arithmetic must not produce NaN.</li>
+  <li><code>usize</code> may have 32 bits unless the crate says <code>#![targets("x86_64-linux")]</code>. When you mean wrapping arithmetic, say so with <code>wrapping_add</code>.</li>
+  <li>A failed build prints every open goal with what is known at that point. Write <code>?</code> for an unfinished part of a proof and the build prints what it needs there.</li>
+  <li>The goals of a function live in a compiler-generated record, one field per goal. A <code>prove!</code> goal is available to later goals as <code>known.prove</code>.</li>
+  <li>Automation: a default tactic set in <code>proofs/Lib.antt</code> tries every goal you left, and <code>grind_qf</code> handles equalities and arithmetic.</li>
+  <li>A worked loop lives at <code>tests/programs/vec/app/proofs/Invariants.antt</code>, and the guide sends raw-pointer proofs to a separate document, <code>BY_HAND.md</code>.</li>
+</ul></section>
+
+<section class="sec try" id="e7-try"><h2>Try it</h2>
+  <p class="note">Tick what you finish. The marks stay in this browser.</p>
+  <h3>On paper, no install</h3>
+  <label class="task"><input type="checkbox" data-task="e7-p1"><span>Take a 20-line function with arithmetic and indexing. Circle every operator that would create a proof obligation, and count them.</span></label>
+  <label class="task"><input type="checkbox" data-task="e7-p2"><span>For one loop in it, state the invariant and the measure in plain English.</span></label>
+  <h3>In the lab, with the toolchain</h3>
+  <label class="task"><input type="checkbox" data-task="e7-l1"><span>In your crate, write a function that adds two <code>u8</code> values, build, and read the open goal.</span></label><figure class="sketch"><pre><code>// sketch, not from the repository
+<span class="k">fn</span> add(a: u8, b: u8) -&gt; u8 { a + b }</code></pre><figcaption>A sketch to start from. The addition can overflow, so the build should ask you for a proof.</figcaption></figure>
+  <label class="task"><input type="checkbox" data-task="e7-l2"><span>Close that goal three ways: a <code>requires</code>, <code>wrapping_add</code>, or a wider return type. Which contract would your callers prefer?</span></label>
+  <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
+</section>
+
+<section class="sec script" id="e7-transcript"><h2>Transcript</h2>
+  <p>So where does the proof work actually come from? Mostly from ordinary code, one small operator at a time.</p>
+  <p>Every plus must not overflow. Every division needs a divisor that isn't zero. Every index must be in bounds.</p>
+  <p>The good news is that you don't do it all. The compiler takes care of memory and borrowing, and hands you only the goals that remain.</p>
+  <p>You can switch on a default tactic to try those goals for you. And prove adds a stepping stone: a named fact that later goals can use.</p>
+  <p>Loops ask for two things: an invariant that holds on every pass, and a measure that always goes down.</p>
+  <p>The hard corner is raw pointers. Those need a separation logic proof, written by hand.</p>
+  <p>So before you start, ask yourself: how much of your code is arithmetic and loops, and how much is pointers?</p>
+</section>
+
+<section class="sec check" id="e7-checkpoint"><h2>How much of your code is arithmetic and loops, and how much is pointers?</h2>
+  <details><summary>Show a model answer</summary>
+    <p>Treat it as a rough cost estimate. Arithmetic, indexing and loops produce many small goals that automation can often close. Raw pointers mean separation-logic proofs by hand, which is where the effort concentrates.</p>
+  </details></section>
+
+<section class="sec src" id="e7-sources"><h2>Sources</h2><ul>
+  <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md">Rattle guide</a></li>
+  <li><a href="https://oneamitj.github.io/rusticrattle/episodes/07-where-the-proof-work-comes-from.md">This episode as Markdown</a></li>
+</ul></section>
+
+<nav class="pager" aria-label="Episodes"><a class="pv" href="06-specs-models-and-invariants.html"><small>Previous</small>Specs, models and invariants</a><a class="nx" href="08-foreign-code-unsafe-and-axioms.html"><small>Next</small>Foreign code, unsafe and axioms</a></nav>
+</div>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e7-points">Key points</a></li><li><a href="#e7-deeper">Go deeper</a></li><li><a href="#e7-try">Try it</a></li><li><a href="#e7-transcript">Transcript</a></li><li><a href="#e7-checkpoint">Checkpoint</a></li><li><a href="#e7-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a aria-current="page" href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+</div>
+</div>
+</article>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
+  <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://oneamitj.github.io/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://oneamitj.github.io/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://oneamitj.github.io/rusticrattle/course.json">outline as JSON</a>.</p>
+</div></footer>
+
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

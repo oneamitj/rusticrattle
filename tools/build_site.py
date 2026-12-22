@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""Build the course site (index.html, 404.html) and episodes/*.md from the course data in this file and in
-site_extra.py. Needs Python 3 only.
+"""Build the course site and everything that helps people, search engines and AI agents find and read it.
 
-An episode whose video exists at media/epNN.mp4 gets a video player. The others show a note that points to the
-transcript, and inside Claude show the episode's film live."""
-import html, json, os, re
+Writes, at the repository root:
+  index.html, NN-title.html (one page per episode), lab.html, 404.html   the site
+  assets/site.css, assets/site.js, assets/favicon.svg                    shared by every page
+  episodes/*.md                                                          each episode as Markdown
+  llms.txt, llms-full.txt, course.json                                   for AI agents
+  sitemap.xml, robots.txt, .nojekyll                                     for crawlers and GitHub Pages
+
+Needs Python 3 only. An episode whose video exists at media/epNN.mp4 gets a video player and video metadata.
+`--single PATH` also writes the whole site as one self-contained page (used for the copy kept in Claude)."""
+import datetime, html, json, os, re, sys
 from site_extra import EXTRA, LAB_BODY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 SITE_URL = 'https://oneamitj.github.io/rusticrattle/'      # where GitHub Pages serves this repository
 COURSE_REPO = 'https://github.com/oneamitj/rusticrattle'
+AUTHOR = {'@type': 'Person', 'name': 'oneamitj', 'url': 'https://github.com/oneamitj'}
+TODAY = datetime.date.today().isoformat()
 REPO = 'https://github.com/anthropics/rattle'
 SRC = {
     'readme': (REPO, 'Rattle repository and README'),
@@ -322,32 +330,38 @@ figcaption{font-size:15.5px;color:var(--soft);margin-top:8px}
 MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>'
 FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0a6b4f"/><path d="M11 8v16M11 16h12" stroke="#f3f6f4" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>\n'
 
-def head(title, extra=''):
-    return '''<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>%s</title>
-<meta name="description" content="%s">
-<meta name="claude:search" content="A short video course on Rattle, Anthropic's research-preview programming language that proves code correct down to the executable. It lays out a learning path of twelve episodes for solution architects, with deeper notes, on-paper and hands-on exercises and a lab setup page; each episode has a narrated, captioned video, key points, a transcript, a checkpoint question with a model answer, and source links. An unofficial study guide, also describable as a learning site, tutorial series or explainer course on formal verification.">
-<link rel="canonical" href="%s">
-<meta property="og:type" content="website">
-<meta property="og:title" content="Rustic Rattle: a crash course on Rattle">
-<meta property="og:description" content="%s">
-<meta property="og:url" content="%s">
-<meta property="og:image" content="%sassets/og.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
-<style>%s</style>
-%s</head>
-''' % (title, DESC, SITE_URL, DESC, SITE_URL, SITE_URL, CSS, extra)
+def plain(s): return html.unescape(re.sub(r'<[^>]+>', '', s))
+def attr(s): return html.escape(plain(s), quote=True)
+
+def head(title, desc, path='', jsonld=None, single=False, extra=''):
+    """The <head> of a page. path is the page's address under the site ('' for the home page)."""
+    url = SITE_URL + path
+    h = ['<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n',
+         '<title>%s</title>\n<meta name="description" content="%s">\n' % (attr(title), attr(desc)),
+         '<meta name="author" content="%s">\n<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">\n' % AUTHOR['name'],
+         '<link rel="canonical" href="%s">\n' % url,
+         '<meta property="og:type" content="%s">\n<meta property="og:site_name" content="Rustic Rattle">\n' % ('article' if path else 'website'),
+         '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n' % (attr(title), attr(desc), url),
+         '<meta property="og:image" content="%sassets/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' % SITE_URL,
+         '<meta name="twitter:card" content="summary_large_image">\n',
+         '<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">\n',
+         '<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">\n',
+         # machine-readable twins of the course, for agents
+         '<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="%sllms-full.txt">\n' % SITE_URL,
+         '<link rel="alternate" type="application/json" title="Course outline" href="%scourse.json">\n' % SITE_URL,
+         extra,
+         "<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>\n",
+         '<link rel="preconnect" href="https://fonts.googleapis.com">\n<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n',
+         '<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">\n']
+    if single:
+        h.append('<meta name="claude:search" content="A short video course on Rattle, Anthropic\'s research-preview programming language that proves code correct down to the executable. It lays out a learning path of twelve episodes for solution architects, with deeper notes, on-paper and hands-on exercises and a lab setup page; each episode has a narrated, captioned video, key points, a transcript, a checkpoint question with a model answer, and source links. An unofficial study guide, also describable as a learning site, tutorial series or explainer course on formal verification.">\n')
+        h.append('<style>%s</style>\n<noscript><style>.view{display:block}</style></noscript>\n' % CSS)
+    else:
+        h.append('<link rel="stylesheet" href="assets/site.css">\n')
+    if jsonld:
+        h.append('<script type="application/ld+json">%s</script>\n' % json.dumps({'@context': 'https://schema.org', '@graph': jsonld}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+    h.append('</head>\n')
+    return ''.join(h)
 
 # ---- home ----
 home = ['''<section class="view on" id="home" data-title="Rustic Rattle: a crash course on Rattle">
@@ -421,7 +435,7 @@ for e in EPS:
              '  <p class="note">New to the lab? <a href="#lab">Set it up here</a>.</p>\n</section>\n\n' % (pid, tasks(n, 'p', x['paper']), tasks(n, 'l', x['lab'])))
     p.append('<section class="sec script" id="%s-transcript"><h2>Transcript</h2>\n%s</section>\n\n' % (pid, ''.join('  <p>%s</p>\n' % html.escape(t, quote=False) for t in scripts[n - 1])))
     p.append('<section class="sec check" id="%s-checkpoint"><h2>%s</h2>\n  <details><summary>Show a model answer</summary>\n%s  </details></section>\n\n' % (pid, e['q'], ''.join('    <p>%s</p>\n' % a for a in e['a'])))
-    p.append('<section class="sec src" id="%s-sources"><h2>Sources</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li><a href="%s">%s</a></li>\n' % SRC[s] for s in e['src'])))
+    p.append('<section class="sec src" id="%s-sources"><h2>Sources</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li><a href="%s">%s</a></li>\n' % SRC[s] for s in e['src']) + '  <li><a href="%sepisodes/%s.md">This episode as Markdown</a></li>\n' % (SITE_URL, slug(e))))
     prev = '<a class="pv" href="#episode-%d"><small>Previous</small>%s</a>' % (n - 1, EPS[n - 2]['title']) if n > 1 else ''
     nxt = ('<a class="nx" href="#episode-%d"><small>Next</small>%s</a>' % (n + 1, EPS[n]['title'])) if n < 12 else '<a class="nx" href="#path"><small>That is the course</small>Back to the learning path</a>'
     p.append('<nav class="pager" aria-label="Episodes">%s%s</nav>\n</div>\n' % (prev, nxt))
@@ -435,8 +449,7 @@ lab = ('<article class="view" id="lab" data-title="Set up the lab | Rustic Rattl
        '<div class="ep-main">\n' + LAB_BODY.replace('<div class="sec">', '<section class="sec">').replace('<div class="sec src">', '<section class="sec src">').replace('</ul></div>', '</ul></section>').replace('</ol></div>', '</ol></section>').replace('</p></div>', '</p></section>')
        + '\n</div>\n</div>\n</article>\n\n')
 
-SCRIPT = r'''<script type="module">
-const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+SCRIPT = r'''const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // Progress is a per-browser convenience; the page works without storage.
 const load = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
 const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
@@ -451,7 +464,8 @@ function paint() {
   $('#done').textContent = boxes.filter(b => b.checked).length + ' of ' + boxes.length + ' exercises';
   $('#meter').style.setProperty('--p', (w / 12 * 100) + '%');
   let next = 1; while (next <= 12 && watched[next]) next++;
-  const go = $('#go');
+  const go = $('#go');   // only the home page has it
+  if (!go) return;
   if (w && next <= 12) { go.href = '#episode-' + next; go.textContent = 'Continue with episode ' + next; }
   else if (w) { go.href = '#episode-1'; go.textContent = 'Watch again from episode 1'; }
 }
@@ -486,7 +500,7 @@ async function film(view) {
 }
 function route(first) {
   const id = location.hash.slice(1) || 'home';
-  const target = document.getElementById(id), view = target?.closest('.view');
+  const target = document.getElementById(id), view = target?.closest('.view') || (first ? current : null);
   if (!view) return;
   const changed = view !== current;
   if (changed) {
@@ -496,35 +510,112 @@ function route(first) {
     $$('.dots a, .bar nav a').forEach(a => a.getAttribute('href') === '#' + view.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   }
   if (changed || first) film(view);
-  if (target !== view) target.scrollIntoView();
-  else if (changed || first) scrollTo({ top: 0, behavior: 'instant' });
+  if (target && target !== view && view.contains(target)) target.scrollIntoView();
+  else if (changed || (first && !location.hash)) scrollTo({ top: 0, behavior: 'instant' });
 }
 addEventListener('hashchange', () => route(false));
 route(true);
-</script>
 '''
 
-body = ('<body>\n<a class="skip" href="#main">Skip to content</a>\n<header class="bar"><div class="wrap">\n'
-        '  <a class="brand" href="#home">' + MARK + 'Rustic Rattle</a>\n'
-        '  <nav aria-label="Site"><a href="#path">Learning path</a><a href="#lab">Lab</a><a href="' + COURSE_REPO + '">GitHub</a></nav>\n'
-        '  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>\n'
-        '  <button id="theme" type="button">Dark</button>\n</div></header>\n\n<main id="main">\n\n'
-        + ''.join(home) + ''.join(pages) + lab + '</main>\n\n'
-        '<footer class="foot"><div class="wrap">\n  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>\n'
-        '  <p>Built from the <a href="' + REPO + '">Rattle repository</a> as it stood in December 2026. The course source is on <a href="' + COURSE_REPO + '">GitHub</a>.</p>\n</div></footer>\n\n'
-        + SCRIPT + '</body>\n</html>\n')
-out = head('Rustic Rattle: a crash course on Rattle', '<noscript><style>.view{display:block}</style></noscript>\n') + body
-open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(out)
+def bar(here=''):
+    cur = lambda k: ' aria-current="page"' if k == here else ''
+    return ('<a class="skip" href="#main">Skip to content</a>\n<header class="bar"><div class="wrap">\n'
+            '  <a class="brand" href="#home">' + MARK + 'Rustic Rattle</a>\n'
+            '  <nav aria-label="Site"><a href="#path">Learning path</a><a href="#lab"' + cur('lab') + '>Lab</a><a href="' + COURSE_REPO + '">GitHub</a></nav>\n'
+            '  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>\n'
+            '  <button id="theme" type="button">Dark</button>\n</div></header>\n\n')
+FOOT = ('<footer class="foot"><div class="wrap">\n  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>\n'
+        '  <p>Built from the <a href="' + REPO + '">Rattle repository</a> as it stood in December 2026. The course source is on <a href="' + COURSE_REPO + '">GitHub</a>.</p>\n'
+        '  <p>For AI agents and other readers of plain text: <a href="' + SITE_URL + 'llms.txt">llms.txt</a>, the <a href="' + SITE_URL + 'llms-full.txt">whole course as Markdown</a>, and the <a href="' + SITE_URL + 'course.json">outline as JSON</a>.</p>\n</div></footer>\n\n')
 
-# Small files a deployed site wants.
+def fix_links(block, home=False):
+    """Views link to each other as #episode-3, #lab, #path. On the deployed site each view is a page of its own."""
+    block = re.sub(r'href="#episode-(\d+)"', lambda m: 'href="%s.html"' % slug(EPS[int(m.group(1)) - 1]), block)
+    block = block.replace('href="#lab"', 'href="lab.html"').replace('href="#home"', 'href="./"')
+    return block if home else block.replace('href="#path"', 'href="./#path"')
+
+def page(view, title, desc, path, jsonld, here='', extra=''):
+    body = '<body>\n' + bar(here) + '<main id="main">\n\n' + view.replace('class="view"', 'class="view on"', 1) + '</main>\n\n' + FOOT + '<script type="module" src="assets/site.js"></script>\n</body>\n</html>\n'
+    return head(title, desc, path, jsonld, extra=extra) + fix_links(body, home=not path)
+
+def iso(secs): return 'PT%dM%dS' % (secs // 60, secs % 60)
+COURSE_ID, SITE_ID = SITE_URL + '#course', SITE_URL + '#site'
+HOME_TITLE = "Rustic Rattle: a crash course on Anthropic's Rattle language"
+HOME_DESC = "Unofficial crash course on Rattle, Anthropic's research language that proves code correct: twelve short episodes, a learning path, notes and exercises."
+def ep_url(e): return SITE_URL + slug(e) + '.html'
+def ep_desc(e): return '%s Episode %d of 12 in the Rustic Rattle crash course.' % (plain(e['one']), e['n'])
+def ep_title(e): return '%s (episode %d) | Rustic Rattle, a Rattle crash course' % (e['title'], e['n'])
+
+def lesson(e, full=False):
+    d = {'@type': 'LearningResource', '@id': ep_url(e) + '#lesson', 'name': e['title'], 'url': ep_url(e), 'position': e['n'],
+         'learningResourceType': 'Lesson', 'timeRequired': iso(e['secs']), 'description': plain(e['one'])}
+    if full:
+        d.update({'isPartOf': {'@id': COURSE_ID}, 'inLanguage': 'en', 'isAccessibleForFree': True, 'author': AUTHOR, 'datePublished': '2026-12-22', 'dateModified': TODAY,
+                  'teaches': [plain(t) for t in e['points']], 'educationalLevel': 'Intermediate',
+                  'about': [{'@type': 'ComputerLanguage', 'name': 'Rattle', 'url': REPO}, 'Formal verification'],
+                  'encoding': {'@type': 'MediaObject', 'encodingFormat': 'text/markdown', 'contentUrl': SITE_URL + 'episodes/' + slug(e) + '.md'}})
+    return d
+
 os.makedirs(os.path.join(ROOT, 'assets'), exist_ok=True)
-open(os.path.join(ROOT, 'assets', 'favicon.svg'), 'w').write(FAVICON)
-open(os.path.join(ROOT, '.nojekyll'), 'w').write('')
-open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(
-    head('Page not found | Rustic Rattle').replace('href="assets/', 'href="' + SITE_URL + 'assets/')
-    + '<body>\n<main class="wrap"><div class="hero">\n  <h1>No such page.</h1>\n  <p class="lede">The course lives on one page. Its episodes are sections of it.</p>\n'
-      '  <p class="cta"><a class="btn" href="' + SITE_URL + '">Go to the course</a></p>\n</div></main>\n</body>\n</html>\n')
-print('index.html: %d bytes; %d of 12 episodes have a video file' % (len(out.encode()), sum(has_video(e['n']) for e in EPS)))
+def write(path, text):
+    open(os.path.join(ROOT, path), 'w', encoding='utf-8').write(text)
+
+# home
+home_ld = [
+    {'@type': 'WebSite', '@id': SITE_ID, 'url': SITE_URL, 'name': 'Rustic Rattle', 'description': DESC, 'inLanguage': 'en', 'author': AUTHOR},
+    {'@type': 'Course', '@id': COURSE_ID, 'name': 'Rustic Rattle: a crash course on Rattle', 'description': DESC, 'url': SITE_URL, 'inLanguage': 'en',
+     'isAccessibleForFree': True, 'educationalLevel': 'Intermediate', 'provider': AUTHOR, 'author': AUTHOR, 'datePublished': '2026-12-22', 'dateModified': TODAY,
+     'timeRequired': iso(total), 'numberOfLessons': 12, 'image': SITE_URL + 'assets/og.png',
+     'audience': {'@type': 'Audience', 'audienceType': 'Solution architects and software engineers'},
+     'about': [{'@type': 'ComputerLanguage', 'name': 'Rattle', 'url': REPO}, 'Formal verification', 'Proof-carrying code', 'Software contracts'],
+     'teaches': [can for _, _, can, _, _ in STAGES],
+     'hasCourseInstance': {'@type': 'CourseInstance', 'courseMode': 'Online', 'courseWorkload': 'PT2H'},
+     'syllabusSections': [{'@type': 'Syllabus', 'name': name, 'description': can} for _, name, can, _, _ in STAGES],
+     'hasPart': [lesson(e) for e in EPS]},
+]
+write('index.html', page(''.join(home), HOME_TITLE, HOME_DESC, '', home_ld))
+
+# one page per episode
+for e, view in zip(EPS, pages):
+    n = e['n']
+    view = view.replace('<li><a href="#episode-%d" data-ep="%d"' % (n, n), '<li><a aria-current="page" href="#episode-%d" data-ep="%d"' % (n, n))
+    ld = [lesson(e, full=True),
+          {'@type': 'BreadcrumbList', 'itemListElement': [
+              {'@type': 'ListItem', 'position': 1, 'name': 'Rustic Rattle', 'item': SITE_URL},
+              {'@type': 'ListItem', 'position': 2, 'name': stage_of[n][1], 'item': SITE_URL + '#path'},
+              {'@type': 'ListItem', 'position': 3, 'name': e['title'], 'item': ep_url(e)}]}]
+    if has_video(n):
+        ld.append({'@type': 'VideoObject', 'name': 'Episode %d: %s' % (n, e['title']), 'description': plain(e['one']), 'duration': iso(e['secs']), 'uploadDate': '2026-12-22',
+                   'contentUrl': SITE_URL + 'media/ep%02d.mp4' % n, 'thumbnailUrl': SITE_URL + 'assets/og.png', 'transcript': ' '.join(scripts[n - 1])})
+    extra = '<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="%sepisodes/%s.md">\n' % (SITE_URL, slug(e))
+    if n > 1: extra += '<link rel="prev" href="%s">\n' % ep_url(EPS[n - 2])
+    if n < 12: extra += '<link rel="next" href="%s">\n' % ep_url(EPS[n])
+    write(slug(e) + '.html', page(view, ep_title(e), ep_desc(e), slug(e) + '.html', ld, extra=extra))
+
+LAB_DESC = 'How to set up a machine for the hands-on exercises of the Rustic Rattle course: what Rattle needs, the first commands, and how to start a crate of your own.'
+lab_ld = [{'@type': 'TechArticle', '@id': SITE_URL + 'lab.html#article', 'headline': 'Set up the lab', 'description': LAB_DESC, 'url': SITE_URL + 'lab.html', 'isPartOf': {'@id': COURSE_ID},
+           'inLanguage': 'en', 'author': AUTHOR, 'datePublished': '2026-12-22', 'dateModified': TODAY, 'proficiencyLevel': 'Beginner'}]
+write('lab.html', page(lab, 'Set up the lab | Rustic Rattle, a Rattle crash course', LAB_DESC, 'lab.html', lab_ld, here='lab',
+                       extra='<link rel="alternate" type="text/markdown" title="This page as Markdown" href="%sLAB.md">\n' % SITE_URL))
+
+write('assets/site.css', CSS.lstrip())
+write('assets/site.js', SCRIPT)
+write('assets/favicon.svg', FAVICON)
+write('.nojekyll', '')
+write('404.html', (head('Page not found | Rustic Rattle', 'This page does not exist. The course starts on the home page.', '404.html')
+                   .replace('href="assets/', 'href="' + SITE_URL + 'assets/').replace('content="index, follow, max-snippet:-1, max-image-preview:large"', 'content="noindex"')
+                   + '<body>\n<main class="wrap"><div class="hero">\n  <h1>No such page.</h1>\n  <p class="lede">The course has a home page, twelve episodes and a lab page.</p>\n'
+                     '  <p class="cta"><a class="btn" href="' + SITE_URL + '">Go to the course</a></p>\n</div></main>\n</body>\n</html>\n'))
+html_pages = [''] + [slug(e) + '.html' for e in EPS] + ['lab.html']
+print('site: %d pages; %d of 12 episodes have a video file' % (len(html_pages), sum(has_video(e['n']) for e in EPS)))
+
+# the whole site as one self-contained page, where views are switched by the address after #
+if '--single' in sys.argv:
+    dest = sys.argv[sys.argv.index('--single') + 1]
+    one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar() + '<main id="main">\n\n' + ''.join(home) + ''.join(pages) + lab + '</main>\n\n'
+           + FOOT + '<script type="module">\n' + SCRIPT + '</script>\n</body>\n</html>\n')
+    open(dest, 'w', encoding='utf-8').write(one)
+    print('single page:', dest, len(one.encode()), 'bytes')
 
 # ---- the same course as Markdown, one file per episode, for reading on GitHub ----
 def md(s):
@@ -551,3 +642,45 @@ for e in EPS:
     index.append('%d. [%s](%s.md) (%s): %s' % (n, e['title'], slug(e), mmss(e['secs']), md(e['blurb'])))
 open(os.path.join(ROOT, 'episodes', 'README.md'), 'w', encoding='utf-8').write('\n'.join(index) + '\n')
 print('episodes/: 12 files')
+
+# ---- for crawlers ----
+write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+      + ''.join('  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n' % (SITE_URL, p, TODAY) for p in html_pages) + '</urlset>\n')
+write('robots.txt', '# Crawlers read robots.txt only at the root of a host. Under %s they read the\n# robots.txt of the host itself, so this file takes effect once the site has a domain of its own.\n'
+      'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % (SITE_URL, SITE_URL))
+
+# ---- for AI agents: llms.txt (an index), llms-full.txt (everything), course.json (the outline as data) ----
+NOTE = ('Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. '
+        'Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.')
+llms = ['# Rustic Rattle\n', '> ' + DESC + '\n', NOTE + '\n',
+        'The course has four stages: ' + '; '.join('%s (episodes %d %s %d)' % (name, ns[0], 'and' if len(ns) == 2 else 'to', ns[-1]) for _, name, _, _, ns in STAGES) + '. '
+        'Every episode has key points, deeper notes, exercises on paper and in a lab, a transcript of the narration, and a checkpoint question with a model answer.\n',
+        '## Course\n',
+        '- [Home page and learning path](%s): the four stages, what each one teaches and how long it takes' % SITE_URL,
+        '- [Whole course in one file](%sllms-full.txt): every episode and the lab guide as Markdown' % SITE_URL,
+        '- [Course outline as JSON](%scourse.json): stages, episodes, durations, key points and links' % SITE_URL, '',
+        '## Episodes\n',
+        *['- [%d. %s](%sepisodes/%s.md): %s' % (e['n'], e['title'], SITE_URL, slug(e), plain(e['one'])) for e in EPS], '',
+        '## Hands-on\n',
+        '- [Lab setup](%sLAB.md): requirements, first commands and how to start a crate of your own' % SITE_URL, '',
+        '## Optional\n',
+        *['- [%s](%s): primary source' % (name, url) for url, name in SRC.values()],
+        '- [Course source on GitHub](%s): the build script and course data' % COURSE_REPO, '']
+write('llms.txt', '\n'.join(llms))
+full = ['# Rustic Rattle: the whole course\n', '> ' + DESC + '\n', NOTE + '\n', 'Site: ' + SITE_URL + '\n']
+for e in EPS:
+    doc = open(os.path.join(ROOT, 'episodes', slug(e) + '.md'), encoding='utf-8').read()
+    full.append('---\n\n' + re.sub(r'^(#+) ', r'#\1 ', doc, flags=re.M).replace('](../LAB.md)', '](%sLAB.md)' % SITE_URL))
+full.append('---\n\n' + re.sub(r'^(#+) ', r'#\1 ', open(os.path.join(ROOT, 'LAB.md'), encoding='utf-8').read(), flags=re.M))
+write('llms-full.txt', '\n'.join(full))
+write('course.json', json.dumps({
+    'name': 'Rustic Rattle', 'description': DESC, 'url': SITE_URL, 'language': 'en', 'updated': TODAY, 'note': NOTE, 'source': COURSE_REPO,
+    'about': {'name': 'Rattle', 'url': REPO}, 'duration_seconds': total,
+    'stages': [{'id': k, 'name': name, 'outcome': can, 'time': time, 'episodes': ns} for k, name, can, time, ns in STAGES],
+    'episodes': [{'number': e['n'], 'title': e['title'], 'stage': stage_of[e['n']][1], 'duration_seconds': e['secs'], 'summary': plain(e['one']),
+                  'url': ep_url(e), 'markdown': SITE_URL + 'episodes/' + slug(e) + '.md', 'has_video_file': has_video(e['n']),
+                  'key_points': [md(t) for t in e['points']], 'checkpoint': {'question': md(e['q']), 'answer': ' '.join(md(a) for a in e['a'])},
+                  'exercises': {'on_paper': len(EXTRA[e['n']]['paper']), 'in_the_lab': len(EXTRA[e['n']]['lab'])},
+                  'sources': [SRC[x][0] for x in e['src']]} for e in EPS],
+    'lab': {'url': SITE_URL + 'lab.html', 'markdown': SITE_URL + 'LAB.md'}}, ensure_ascii=False, indent=1) + '\n')
+print('discovery: sitemap.xml, robots.txt, llms.txt, llms-full.txt, course.json')

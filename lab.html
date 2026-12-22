@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up the lab | Rustic Rattle, a Rattle crash course</title>
+<meta name="description" content="How to set up a machine for the hands-on exercises of the Rustic Rattle course: what Rattle needs, the first commands, and how to start a crate of your own.">
+<meta name="author" content="oneamitj">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://oneamitj.github.io/rusticrattle/lab.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rustic Rattle">
+<meta property="og:title" content="Set up the lab | Rustic Rattle, a Rattle crash course">
+<meta property="og:description" content="How to set up a machine for the hands-on exercises of the Rustic Rattle course: what Rattle needs, the first commands, and how to start a crate of your own.">
+<meta property="og:url" content="https://oneamitj.github.io/rusticrattle/lab.html">
+<meta property="og:image" content="https://oneamitj.github.io/rusticrattle/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://oneamitj.github.io/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://oneamitj.github.io/rusticrattle/course.json">
+<link rel="alternate" type="text/markdown" title="This page as Markdown" href="https://oneamitj.github.io/rusticrattle/LAB.md">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","@id":"https://oneamitj.github.io/rusticrattle/lab.html#article","headline":"Set up the lab","description":"How to set up a machine for the hands-on exercises of the Rustic Rattle course: what Rattle needs, the first commands, and how to start a crate of your own.","url":"https://oneamitj.github.io/rusticrattle/lab.html","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","proficiencyLevel":"Beginner"}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
+  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html" aria-current="page">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <button id="theme" type="button">Dark</button>
+</div></header>
+
+<main id="main">
+
+<article class="view on" id="lab" data-title="Set up the lab | Rustic Rattle">
+<div class="wrap">
+<header class="ep-head"><a class="back" href="./#path">All episodes</a>
+  <p class="where">For the lab exercises. From the compiler README and guide, December 2026.</p>
+  <h1>Set up the lab</h1></header>
+<div class="ep-main">
+  <section class="sec"><p class="notice"><strong>Use a throwaway machine.</strong> Rattle is a research preview that is not security audited, and its test suite runs unverified programs. A spare box, a VM or a container is the right place for it. Nothing here is for production.</p></section>
+
+  <section class="sec"><h2>What you need</h2><ul>
+    <li>x86-64 Linux with AVX2. There is no other supported platform.</li>
+    <li>16 GiB of memory and about 10 GB of disk for the basic setup.</li>
+    <li>Network access, gcc, and Bazelisk installed as <code>bazel</code>.</li>
+    <li>No such machine? Every "On paper" exercise works without an install, and a rented cloud VM of that shape is enough for the lab.</li>
+  </ul></section>
+
+  <section class="sec"><h2>First run</h2><ol>
+    <li>Get the repository.<pre><code>git clone https://github.com/anthropics/rattle.git
+cd rattle/rattle</code></pre></li>
+    <li>Prove a program and run it. This one copies its input to its output. The first build also checks the logic and standard library, about 5 minutes on 12 cores.<pre><code>echo hello | bazel run //tests/programs/cat</code></pre></li>
+    <li>Run a crate's test functions.<pre><code>bazel test //tests/runner/stack:stack_test</code></pre></li>
+  </ol></section>
+
+  <section class="sec"><h2>A crate of your own</h2><ul>
+    <li>Make a folder with a <code>BUILD.bazel</code> and a <code>src/</code> folder whose root is <code>src/main.rt</code> (or <code>src/lib.rt</code>). Add <code>specs/</code>, <code>proofs/</code> and <code>lemmas/</code> when you need them.</li>
+    <li>The guide's rule for a binary:<pre><code>load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+rattle_binary(
+    name = "program",
+    deps = ["@rattle//library/std"],
+)</code></pre></li>
+    <li>The guide shows no starter source file. Copy a small program from the repository, such as <code>tests/programs/cat</code> or <code>tests/first_programs/bank</code>, and change it.</li>
+    <li>While you edit, <code>bazel run //PACKAGE:NAME.dev</code> rechecks only what changed; add <code>-- --only PREFIX</code> to narrow it to some functions. A normal build is still what verifies the whole program.</li>
+    <li>When a proof is missing, the build prints each open goal with what is known at that point. Write <code>?</code> for an unfinished part of a proof and the build prints what it needs there.</li>
+  </ul></section>
+
+  <section class="sec"><h2>Worth knowing</h2><ul>
+    <li><code>rattle build --unproved</code> skips every proof and is the quickest way to iterate on code. Those builds carry no guarantees; the README warns that even safe code can corrupt memory in them.</li>
+    <li>Larger examples live in <code>examples/</code>: <code>exprc</code> (a compiler), <code>zlib</code> and <code>ray_tracer</code>, each with its own README.</li>
+    <li>The full test suite wants 32 GiB of memory and 100 GB of disk, and runs for about 90 and 45 minutes on 12 cores. Run it in a sandbox.</li>
+    <li>Building the compiler from source is optional: it needs rustup and 32 GiB, and takes 4 to 6 hours.</li>
+  </ul></section>
+
+  <section class="sec src"><h2>Sources</h2><ul>
+    <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/README.md">Compiler README</a> (requirements, first commands, tests, examples)</li>
+    <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md">Rattle guide</a> (setting up a crate, the dev target, open goals)</li>
+  </ul></section>
+
+</div>
+</div>
+</article>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
+  <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://oneamitj.github.io/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://oneamitj.github.io/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://oneamitj.github.io/rusticrattle/course.json">outline as JSON</a>.</p>
+</div></footer>
+
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

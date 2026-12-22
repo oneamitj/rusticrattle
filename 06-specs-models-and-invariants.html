@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Specs, models and invariants (episode 6) | Rustic Rattle, a Rattle crash course</title>
+<meta name="description" content="Contracts are written with definitions kept in specs/, and those definitions are what a reviewer ends up trusting. Episode 6 of 12 in the Rustic Rattle crash course.">
+<meta name="author" content="oneamitj">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://oneamitj.github.io/rusticrattle/06-specs-models-and-invariants.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rustic Rattle">
+<meta property="og:title" content="Specs, models and invariants (episode 6) | Rustic Rattle, a Rattle crash course">
+<meta property="og:description" content="Contracts are written with definitions kept in specs/, and those definitions are what a reviewer ends up trusting. Episode 6 of 12 in the Rustic Rattle crash course.">
+<meta property="og:url" content="https://oneamitj.github.io/rusticrattle/06-specs-models-and-invariants.html">
+<meta property="og:image" content="https://oneamitj.github.io/rusticrattle/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://oneamitj.github.io/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://oneamitj.github.io/rusticrattle/course.json">
+<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="https://oneamitj.github.io/rusticrattle/episodes/06-specs-models-and-invariants.md">
+<link rel="prev" href="https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html">
+<link rel="next" href="https://oneamitj.github.io/rusticrattle/07-where-the-proof-work-comes-from.html">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/06-specs-models-and-invariants.html#lesson","name":"Specs, models and invariants","url":"https://oneamitj.github.io/rusticrattle/06-specs-models-and-invariants.html","position":6,"learningResourceType":"Lesson","timeRequired":"PT1M6S","description":"Contracts are written with definitions kept in specs/, and those definitions are what a reviewer ends up trusting.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["Crate layout: src/ holds code and contracts, specs/ the definitions contracts use, proofs/ the proofs, and lemmas/ proofs other crates can import. Specs and proofs are written in AnTT.","For &mut, .old is the value before the call and .new the value when the borrow ends. For &, .now is the value pointed to.","The Model trait says what contracts see a type as: one mathematical value computed from its fields.","A ghost field exists only in proofs. Code that creates or changes the value proves the invariant, and code that holds the value may assume it."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/06-specs-models-and-invariants.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Specs, models and invariants","item":"https://oneamitj.github.io/rusticrattle/06-specs-models-and-invariants.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
+  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <button id="theme" type="button">Dark</button>
+</div></header>
+
+<main id="main">
+
+<article class="view on" id="episode-6" data-title="Episode 6: Specs, models and invariants | Rustic Rattle">
+<div class="wrap">
+<header class="ep-head"><a class="back" href="./#path">All episodes</a>
+  <p class="where">Episode 6 of 12, in Design with contracts. 1 min 6 s, narrated with captions.</p>
+  <h1>Specs, models and invariants</h1>
+  <p class="one">Contracts are written with definitions kept in <code>specs/</code>, and those definitions are what a reviewer ends up trusting.</p></header>
+<div class="ep-grid">
+<div class="ep-main">
+<div class="film" data-film="https://claude.ai/artifact/B6kMuPXajxqq1nnVHUYKrL" title="Episode 6: Specs, models and invariants"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e6-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/B6kMuPXajxqq1nnVHUYKrL">watch it in Claude</a>.</span></div></div>
+<div class="under"><button class="mark" type="button" data-mark="6" aria-pressed="false">Mark as watched</button></div>
+
+<section class="sec" id="e6-points"><h2>Key points</h2><ul>
+  <li>Crate layout: <code>src/</code> holds code and contracts, <code>specs/</code> the definitions contracts use, <code>proofs/</code> the proofs, and <code>lemmas/</code> proofs other crates can import. Specs and proofs are written in AnTT.</li>
+  <li>For <code>&amp;mut</code>, <code>.old</code> is the value before the call and <code>.new</code> the value when the borrow ends. For <code>&amp;</code>, <code>.now</code> is the value pointed to.</li>
+  <li>The <code>Model</code> trait says what contracts see a type as: one mathematical value computed from its fields.</li>
+  <li>A <code>ghost</code> field exists only in proofs. Code that creates or changes the value proves the invariant, and code that holds the value may assume it.</li>
+</ul></section>
+
+<section class="sec"><h2>Two lines from the guide</h2>
+<figure><pre><code><span class="p">ensures</span> { self.new ≡ self.old ++ [ value ] }
+
+<span class="k">ghost</span> even: { n % 2 ≡ 0 },</code></pre>
+<figcaption>From the Rattle guide. The first ties the value after a call to the value before it. The second is a field that exists only in proofs.</figcaption></figure></section>
+
+<section class="sec" id="e6-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+  <li>The guide's example is a struct <code>Even</code> with the ghost field shown above, plus <code>impl Model for Even</code>. Its model is a natural number, which lets the constructor promise that its result is 0 without mentioning fields.</li>
+  <li><code>larger</code>, used by the <code>max</code> contract in episode 1, is an ordinary definition in <code>specs/Lib.antt</code>.</li>
+  <li>Nothing proves that a definition in <code>specs/</code> means what you intended. Specs are read, not checked.</li>
+  <li><code>lemmas/</code> holds proofs that other crates can import; <code>proofs/</code> stays private to the crate.</li>
+  <li>The README lists contract legibility, for readers unfamiliar with AnTT, as an open question.</li>
+</ul></section>
+
+<section class="sec try" id="e6-try"><h2>Try it</h2>
+  <p class="note">Tick what you finish. The marks stay in this browser.</p>
+  <h3>On paper, no install</h3>
+  <label class="task"><input type="checkbox" data-task="e6-p1"><span>For a stack or queue type you know well, write two things in English: its model (what a contract should see it as) and one invariant its fields always keep.</span></label>
+  <label class="task"><input type="checkbox" data-task="e6-p2"><span>Write the contract of its push in English using "old" and "new". Compare it with the guide's line above.</span></label>
+  <h3>In the lab, with the toolchain</h3>
+  <label class="task"><input type="checkbox" data-task="e6-l1"><span>The guide points to <code>tests/programs/vec/app</code> for a worked crate. Find one definition in its <code>specs/</code> that a contract in <code>src/</code> uses, and follow it in both directions.</span></label>
+  <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
+</section>
+
+<section class="sec script" id="e6-transcript"><h2>Transcript</h2>
+  <p>A contract is only as good as the words it's written in. So let's see where those words live.</p>
+  <p>A Rattle crate keeps everything in plain sight. Code and contracts live in the source folder.</p>
+  <p>The definitions those contracts use live in specs. Proofs live in proofs, and proofs that other crates can use live in lemmas.</p>
+  <p>Contracts talk about change with two small words. Old is the value before the call. New is the value when the borrow ends.</p>
+  <p>So a push can promise this: the new list is the old list, plus one value.</p>
+  <p>A model says what a type looks like to a contract: a simple mathematical value in place of its fields.</p>
+  <p>And a ghost field carries an invariant that exists only in proofs. Whoever changes the value proves it. Whoever holds the value can rely on it.</p>
+  <p>Contracts and specs are what you end up trusting. So here's my question: who on your team would read them?</p>
+</section>
+
+<section class="sec check" id="e6-checkpoint"><h2>Who on your team would read the contracts and specs?</h2>
+  <details><summary>Show a model answer</summary>
+    <p>Someone has to: they are the part no machine validates. Plan for a reviewer who can read AnTT, and note that the README lists contract legibility, for readers unfamiliar with AnTT, as an open question.</p>
+  </details></section>
+
+<section class="sec src" id="e6-sources"><h2>Sources</h2><ul>
+  <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md">Rattle guide</a></li>
+  <li><a href="https://github.com/anthropics/rattle">Rattle repository and README</a></li>
+  <li><a href="https://oneamitj.github.io/rusticrattle/episodes/06-specs-models-and-invariants.md">This episode as Markdown</a></li>
+</ul></section>
+
+<nav class="pager" aria-label="Episodes"><a class="pv" href="05-assurance-tiers.html"><small>Previous</small>Assurance tiers</a><a class="nx" href="07-where-the-proof-work-comes-from.html"><small>Next</small>Where the proof work comes from</a></nav>
+</div>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e6-points">Key points</a></li><li><a href="#e6-deeper">Go deeper</a></li><li><a href="#e6-try">Try it</a></li><li><a href="#e6-transcript">Transcript</a></li><li><a href="#e6-checkpoint">Checkpoint</a></li><li><a href="#e6-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a aria-current="page" href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+</div>
+</div>
+</article>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
+  <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://oneamitj.github.io/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://oneamitj.github.io/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://oneamitj.github.io/rusticrattle/course.json">outline as JSON</a>.</p>
+</div></footer>
+
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

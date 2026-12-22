@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agents and review (episode 11) | Rustic Rattle, a Rattle crash course</title>
+<meta name="description" content="If models write the code and the proofs, people are left reviewing the contracts. Episode 11 of 12 in the Rustic Rattle crash course.">
+<meta name="author" content="oneamitj">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://oneamitj.github.io/rusticrattle/11-agents-and-review.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rustic Rattle">
+<meta property="og:title" content="Agents and review (episode 11) | Rustic Rattle, a Rattle crash course">
+<meta property="og:description" content="If models write the code and the proofs, people are left reviewing the contracts. Episode 11 of 12 in the Rustic Rattle crash course.">
+<meta property="og:url" content="https://oneamitj.github.io/rusticrattle/11-agents-and-review.html">
+<meta property="og:image" content="https://oneamitj.github.io/rusticrattle/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://oneamitj.github.io/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://oneamitj.github.io/rusticrattle/course.json">
+<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="https://oneamitj.github.io/rusticrattle/episodes/11-agents-and-review.md">
+<link rel="prev" href="https://oneamitj.github.io/rusticrattle/10-build-and-the-dev-loop.html">
+<link rel="next" href="https://oneamitj.github.io/rusticrattle/12-is-rattle-a-fit.html">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/11-agents-and-review.html#lesson","name":"Agents and review","url":"https://oneamitj.github.io/rusticrattle/11-agents-and-review.html","position":11,"learningResourceType":"Lesson","timeRequired":"PT0M54S","description":"If models write the code and the proofs, people are left reviewing the contracts.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["The README's premise: LLMs will write most code, so formal verification is needed to make it correct and secure, and smarter models can help mechanise the proofs.","The repository ships two skills in the Agent Skills format, to copy into a tool's skills folder.","A proof shows that code meets its contract. If the contract says too little, the proof still passes.","The README lists contract legibility, for readers unfamiliar with AnTT, as an open question."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/11-agents-and-review.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Decide","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Agents and review","item":"https://oneamitj.github.io/rusticrattle/11-agents-and-review.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
+  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <button id="theme" type="button">Dark</button>
+</div></header>
+
+<main id="main">
+
+<article class="view on" id="episode-11" data-title="Episode 11: Agents and review | Rustic Rattle">
+<div class="wrap">
+<header class="ep-head"><a class="back" href="./#path">All episodes</a>
+  <p class="where">Episode 11 of 12, in Decide. 54 s, narrated with captions.</p>
+  <h1>Agents and review</h1>
+  <p class="one">If models write the code and the proofs, people are left reviewing the contracts.</p></header>
+<div class="ep-grid">
+<div class="ep-main">
+<div class="film" data-film="https://claude.ai/artifact/8ARnLnc6aWhtt88mSz8CQX" title="Episode 11: Agents and review"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e11-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/8ARnLnc6aWhtt88mSz8CQX">watch it in Claude</a>.</span></div></div>
+<div class="under"><button class="mark" type="button" data-mark="11" aria-pressed="false">Mark as watched</button></div>
+
+<section class="sec" id="e11-points"><h2>Key points</h2><ul>
+  <li>The README's premise: LLMs will write most code, so formal verification is needed to make it correct and secure, and smarter models can help mechanise the proofs.</li>
+  <li>The repository ships two skills in the Agent Skills format, to copy into a tool's skills folder.</li>
+  <li>A proof shows that code meets its contract. If the contract says too little, the proof still passes.</li>
+  <li>The README lists contract legibility, for readers unfamiliar with AnTT, as an open question.</li>
+</ul></section>
+
+<section class="sec" id="e11-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+  <li>The skills are in the repository's <code>skills/</code> folder and follow the Agent Skills format, so they can be copied into the skills folder of a tool that supports it.</li>
+  <li>The guide itself says nothing about agents; the premise is in the README.</li>
+  <li>The threat model lists misleading contracts among its known holes, and the audit by AI agents found bugs in contracts.</li>
+  <li>Contract legibility is listed in the README as an open question, which is the reviewer's problem in one phrase.</li>
+</ul></section>
+
+<section class="sec try" id="e11-try"><h2>Try it</h2>
+  <p class="note">Tick what you finish. The marks stay in this browser.</p>
+  <h3>On paper, no install</h3>
+  <label class="task"><input type="checkbox" data-task="e11-p1"><span>Write a two-line review rule for your team: what an agent may change without review, and what always needs a person.</span></label>
+  <label class="task"><input type="checkbox" data-task="e11-p2"><span>Take the contract of <code>max</code> from episode 1 and weaken it in English so that a wrong implementation would still pass. That is what a reviewer has to catch.</span></label>
+  <h3>In the lab, with the toolchain</h3>
+  <label class="task"><input type="checkbox" data-task="e11-l1"><span>Copy the two skills from <code>skills/</code> into your coding tool and ask the model to add a contract to a small function. Review only the contract. Did it say enough?</span></label>
+  <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
+</section>
+
+<section class="sec script" id="e11-transcript"><h2>Transcript</h2>
+  <p>Here's the bet behind Rattle. If models are going to write most of our code, something has to check that it's correct.</p>
+  <p>So the repo ships two skills, in the Agent Skills format. Copy them into your tool's skills folder, and your model learns to work with Rattle.</p>
+  <p>The division of labour is a nice one. The agent writes the code and the proofs. The checker decides whether they hold.</p>
+  <p>But notice what's left for you. A proof only shows that the code meets its contract. If the contract says too little, the proof still passes.</p>
+  <p>And reading contracts isn't easy yet. The README itself lists contract legibility as an open question.</p>
+  <p>So ask yourself: when an agent writes the proof, who reviews the contract?</p>
+</section>
+
+<section class="sec check" id="e11-checkpoint"><h2>When an agent writes the proof, who reviews the contract?</h2>
+  <details><summary>Show a model answer</summary>
+    <p>A person who owns the requirement. One workable rule: treat any change to a contract or spec as a design change that needs human review, and let agents iterate freely on the code and proofs underneath it.</p>
+  </details></section>
+
+<section class="sec src" id="e11-sources"><h2>Sources</h2><ul>
+  <li><a href="https://github.com/anthropics/rattle">Rattle repository and README</a></li>
+  <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md">Threat model</a></li>
+  <li><a href="https://oneamitj.github.io/rusticrattle/episodes/11-agents-and-review.md">This episode as Markdown</a></li>
+</ul></section>
+
+<nav class="pager" aria-label="Episodes"><a class="pv" href="10-build-and-the-dev-loop.html"><small>Previous</small>Build and the dev loop</a><a class="nx" href="12-is-rattle-a-fit.html"><small>Next</small>Is Rattle a fit?</a></nav>
+</div>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e11-points">Key points</a></li><li><a href="#e11-deeper">Go deeper</a></li><li><a href="#e11-try">Try it</a></li><li><a href="#e11-transcript">Transcript</a></li><li><a href="#e11-checkpoint">Checkpoint</a></li><li><a href="#e11-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a aria-current="page" href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+</div>
+</div>
+</article>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
+  <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://oneamitj.github.io/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://oneamitj.github.io/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://oneamitj.github.io/rusticrattle/course.json">outline as JSON</a>.</p>
+</div></footer>
+
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

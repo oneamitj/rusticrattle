@@ -1,0 +1,871 @@
+# Rustic Rattle: the whole course
+
+> An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.
+
+Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.
+
+Site: https://oneamitj.github.io/rusticrattle/
+
+---
+
+## Episode 1: Why Rattle exists
+
+Stage A, Orient. 1 min 19 s. [Watch the video](https://claude.ai/artifact/LKEcMc4UCbS62rZc7wqbYc) (needs access in Claude).
+
+> Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.
+
+### Key points
+
+- Tests check the inputs someone thought of. A proof covers every input, and a machine checks the proof.
+- Rattle looks like Rust. A function can carry a contract, written in a proof assistant called AnTT.
+- The compiler turns each contract into proof obligations. A failed proof fails the build. Opting out with `--unproved` removes every guarantee.
+- The project states three goals: correctness, fast compilation and fast binaries. Its README bets that smarter models can help write the proofs.
+- It is a research preview, released on 17 December 2026 under Apache 2.0, for x86-64 Linux only.
+
+### Go deeper
+
+- The repository has three parts: `rattle/` (compiler, program logic and standard library), `antt/` (the AnTT proof assistant, in which contracts and proofs are written) and `x86-model/` (a formal model of x86 and Linux).
+- Contract clauses never run. `requires` is not checked at run time; it exists only as something callers must prove.
+- In the `max` example, `larger` is defined in `specs/Lib.antt` as a function on natural numbers, and the function has a single goal: its return value meets the `ensures`.
+- The speed goals are aims, not measurements: debug builds ten times faster than Rust, and under 100 ms from an edit to a binary for incremental builds.
+- Released on 17 December 2026 under Apache 2.0, as a single initial commit.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Pick a function you wrote this month. In one sentence each, write what must be true before it is called and what is true when it returns. That pair is its contract.
+- [ ] List three inputs that your tests for that function never tried.
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] [Set up the lab](https://oneamitj.github.io/rusticrattle/LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
+
+### Transcript
+
+Models now write code faster than any of us can read it. So who's checking it?
+
+We test, of course. But tests only cover the inputs somebody thought of.
+
+A proof is different. It covers every input, and a machine can check it for you.
+
+That's the idea behind Rattle, a research language from Anthropic. If you know Rust, it will feel familiar.
+
+Here's the new part: a function can carry a contract, a promise about its result.
+
+The compiler turns that promise into things it has to prove. And if even one proof fails, the build fails. You get no program at all.
+
+Better still, the proof follows your program all the way down, to the very bytes the processor runs.
+
+The project has 3 goals: correct programs, fast compiling, and fast programs. And its bet is that smarter models can help write the proofs.
+
+One thing to keep in mind. Rattle is a research preview. Nobody maintains it, and it isn't ready for production.
+
+So here's a question to take with you: when a Rattle build goes green, what exactly has been proved?
+
+### Checkpoint
+
+**When a Rattle build goes green, what exactly has been proved?**
+
+<details><summary>A model answer</summary>
+
+**Proved:** every obligation the compiler generated from your contracts was checked by AnTT. If the trusted base is sound, no run of the binary has undefined behaviour and `main`'s contract is met.
+
+**Not proved:** that the contracts say what you meant, that the front end translated your source faithfully, or anything about time, memory use or side channels. And none of it holds for code built with proofs switched off.
+
+</details>
+
+### Sources
+
+- [Rattle repository and README](https://github.com/anthropics/rattle)
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+- [Threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md)
+
+---
+
+## Episode 2: The proof chain
+
+Stage A, Orient. 1 min 12 s. [Watch the video](https://claude.ai/artifact/SDqWtRTVY1u36ZDvbxTast) (needs access in Claude).
+
+> A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.
+
+### Key points
+
+- The front end turns source into MIR. That step is trusted, not proved: the surface language has no formal semantics yet.
+- Contracts become proof goals over MIR, and the AnTT proof checker checks each one.
+- The back ends are proved to preserve the program's meaning, down to the x86 bytes of the executable.
+- Those bytes are proved against a model of the processor and Linux. The model is tested against real hardware, not proved.
+
+### Go deeper
+
+- The surface language has no defined semantics yet. That is why the front end is trusted: there is nothing formal to prove it against, so the proof describes the MIR it produced.
+- The threat model says the front end is known to miscompile some programs.
+- The borrow checker and the proof generator are not trusted. Whatever they produce is checked by AnTT.
+- AnTT is built on cubical type theory, and its kernel is new.
+- The `rattle` executable itself is not verified: it statically links AnTT and musl and is built without checking proofs. It does check the proofs of your program, and the back end's proofs can be rechecked with AnTT alone.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Draw the chain from memory: source, MIR, x86 bytes, hardware. Label each link trusted, proved or tested, then check it against the diagram on the home page.
+- [ ] Do the same for the toolchain you ship with today: compiler, linker, operating system, processor. Which links carry a proof?
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Run `bazel test //tests/runner/stack:stack_test` and read what it reports.
+- [ ] Open `tests/programs/cat` and find three things: its source, its contract, and its `BUILD.bazel`.
+
+### Transcript
+
+Last time, our Rattle build went green. So what did that really prove? Let's follow the code.
+
+It starts with the front end, which turns your source into a simpler form called MIR.
+
+Here's the catch: nobody has proved this first step. We just trust it, because Rattle's source language has no formal meaning yet.
+
+MIR is where the proving happens. Each contract becomes proof goals, and the proof checker works through every one.
+
+Then the back end lowers MIR to machine code. And here's the good news: that step is proved to keep your program's meaning.
+
+So the proof really does reach the bytes of the executable.
+
+One more thing. Those bytes are proved against a model of the processor and Linux. The model is tested against the real thing, but not proved.
+
+Put it together, and you get a proved middle between two assumed ends.
+
+So here's one to think about: if the front end gets your source wrong, what did the proof actually prove?
+
+### Checkpoint
+
+**If the front end gets your source wrong, what did the proof actually prove?**
+
+<details><summary>A model answer</summary>
+
+It proved a property of the MIR the front end produced, not of the source you wrote. The threat model says the front end is known to miscompile some programs, so a contract can hold for a program that is not quite yours.
+
+</details>
+
+### Sources
+
+- [Rattle repository and README](https://github.com/anthropics/rattle)
+- [Threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md)
+
+---
+
+## Episode 3: The guarantee, precisely
+
+Stage B, Trust. 1 min 10 s. [Watch the video](https://claude.ai/artifact/L5FgxYXqm1gKUCLEeuzyU3) (needs access in Claude).
+
+> If the trusted base is sound: no undefined behaviour on any input or thread schedule, and `main`'s contract is met.
+
+### Key points
+
+- No undefined behaviour, for every input and every thread schedule.
+- `main`'s contract is met. If `main` is total, the program terminates, provided no thread is starved and Linux answers its calls.
+- Out of scope: running time, memory use and side channels.
+- It may still abort when stack, heap or threads run out, and a program that overflows its stack satisfies any contract.
+
+### Go deeper
+
+- Panics abort. There is no unwinding: a panic kills the process with `SIGILL` and runs no destructors. A stack overflow gives `SIGTRAP`, and contracts do not rule it out.
+- Termination is promised only when `main` is total, no thread is starved and Linux answers its calls.
+- Nothing is promised about running time, memory use or side channels.
+- The guarantee belongs to verified builds only. `proved = False` and `rattle build --unproved` skip the proofs, and a verified crate cannot depend on a `proved = False` crate.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Take one service you run and its last five production incidents. Sort them: would this guarantee have prevented it (undefined behaviour, a broken contract) or not (slow, out of memory, wrong requirement, a dependency)?
+- [ ] Write, in one sentence, the contract you would want on that service's `main`.
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] In `tests/programs/cat`, find what `main` promises. Is it marked total? Write down why you think so; episode 5 has the answer.
+
+### Transcript
+
+Last time I asked: if the front end gets your source wrong, what did the proof prove? The answer: the code the front end produced, not the code you wrote.
+
+So what does a verified Rattle program promise you? Three things, on every single run.
+
+One. No undefined behaviour, whatever the input, and whatever order the threads run in.
+
+Two. The contract on main is met. If main says it never panics, it never panics.
+
+Three. If main is marked total, the program finishes, as long as no thread is starved and Linux answers its calls.
+
+Now the honest part. It promises nothing about time, memory use, or side channels.
+
+And it can still stop early if it runs out of stack, heap, or threads.
+
+Here's a surprise: a program that overflows its stack satisfies any contract. So you still run it, and watch it make progress.
+
+And all of this assumes the trusted base is right. So what's in that base?
+
+### Checkpoint
+
+**What is in the trusted base?**
+
+<details><summary>A model answer</summary>
+
+AnTT (its kernel, elaborator and caches), the front end, the definitions (MIR semantics, theorem statements, standard-library contracts), the machine model, the driver and the `rattle` executable, and the build system.
+
+The borrow checker and the proof generator are not on the list: their output is checked.
+
+</details>
+
+### Sources
+
+- [Threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md)
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+
+---
+
+## Episode 4: The trusted base and its holes
+
+Stage B, Trust. 1 min 12 s. [Watch the video](https://claude.ai/artifact/6iLBSb25jQBGyn2fck8Ugv) (needs access in Claude).
+
+> The list of things you must trust is short enough to read, and the team documents where it has leaked.
+
+### Key points
+
+- Trusted: the proof checker, whose kernel is new and has not been read line by line; the front end; the definitions; the machine model, build tools and compiler executable.
+- A known hole: stale cache files have accepted false statements, so clean and rebuild after changing a library.
+- A contract can say less than it appears to. The proof only covers what is written.
+- An audit by AI agents found no wrong output from the proved back end when no foreign code was involved, and dozens of bugs in the front end, foreign-function handling and contracts.
+
+### Go deeper
+
+- The full list in the threat model: AnTT's kernel, elaborator and cache; the front end; the definitions (MIR semantics, the theorem statements, standard-library contracts); the machine model; the driver; the `rattle` executable; and Bazel, the build and its caches.
+- Known holes it names: stale AnTT caches that accepted false statements, custom axioms, editing files while a build runs, contracts that mislead, and foreign-function contracts taken as axioms.
+- Not trusted: the borrow checker and the proof generator.
+- The README adds that Rattle should not be used to verify untrusted or malicious code.
+- You can run the compiler's own proofs with `bazel test //compiler:proved //compiler:verdicts`. Allow 32 GiB of memory and the better part of an hour.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Write the trusted base of one system you ship: compiler, libraries, CI, cloud. Mark the items anyone on your team has actually read.
+- [ ] From the known holes, pick the two your build process is most exposed to. Write the habit that closes each, such as clean builds in CI.
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole the video did not mention.
+
+### Transcript
+
+Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.
+
+First, the proof checker itself. Its core is new, and nobody has read it line by line yet.
+
+Second, the front end, which turns your source into MIR and reads your contracts. It's known to get some programs wrong.
+
+Third, the definitions: what MIR means, what the theorems claim, and the standard library's own contracts.
+
+And fourth, the machine model, the build tools, and the compiler program itself.
+
+The team is refreshingly open about the holes. Stale cache files have let false statements through, so after changing a library you clean everything and rebuild.
+
+And a contract can say less than it seems to.
+
+They also tested it hard. AI agents attacked the code and found no wrong output from the proved back end, but dozens of bugs in the front end and in contracts.
+
+So here's a thought: where would you look first, the proofs or the contracts?
+
+### Checkpoint
+
+**Where would you look first, the proofs or the contracts?**
+
+<details><summary>A model answer</summary>
+
+The contracts. A machine checks the proofs; nothing checks that a contract says what you meant. The audit points the same way: its findings were in the front end, foreign-function handling and contracts, not in the proved back end.
+
+</details>
+
+### Sources
+
+- [Threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md)
+
+---
+
+## Episode 5: Assurance tiers
+
+Stage C, Design with contracts. 58 s. [Watch the video](https://claude.ai/artifact/AEhhgbpWoF3WzV2yJhNAKk) (needs access in Claude).
+
+> Each function chooses how much it promises, from no contract at all up to `#[total]`.
+
+### Key points
+
+- No contract: no undefined behaviour, and no IO except through arguments or a static. It may panic or never return.
+- `requires { P }`: every verified caller proves P, and nothing checks it at run time. `ensures { Q }`: Q holds if the function returns.
+- `#[never_panics]`: it does not panic. `#[total]`: it does not panic and terminates if no thread is starved, so total code does no IO.
+- `#[unconfined]` allows exit and any IO, and Rust-dialect crates generally default to it. A crate-wide `#![total]` or `#![never_panics]` sets a default, and `#[partial]` opts one function out.
+- Rust-dialect code is proved safe with no contracts or handwritten proofs. It can still panic, run forever or print the wrong answer.
+
+### Go deeper
+
+- A crate-wide `#![total]` or `#![never_panics]` sets the default, and `#[partial]` opts a single function out of a crate-wide total.
+- Total code does no IO because a system call may block, which would break the promise to terminate.
+- The Rust dialect is chosen with `#![dialect(Rust)]` or a `.rs` file. There, overflow and out-of-bounds indexing panic instead of creating proof obligations, floats can be NaN, and every type you declare can be dropped.
+- The two dialects can call each other, so a crate can start in the Rust dialect and tighten one module at a time.
+- The guide calls the Rust dialect the easiest place to start.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Take five functions from one module. Give each a tier (no contract, requires and ensures, never panics, total, unconfined) and a one-line reason.
+- [ ] For one of them, write the `requires` in plain English. Which callers would now have to prove it, and could they?
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](https://oneamitj.github.io/rusticrattle/LAB.md)) and build it.
+- [ ] Add an `ensures` to one function and build again. Read what the build now asks you to prove.
+
+### Transcript
+
+You don't have to prove everything at once. Rattle lets you choose how much each function promises, one step at a time.
+
+With no contract at all, a function still has no undefined behaviour. It may panic, or never return.
+
+Add requires, and every caller must prove your condition. Nothing checks it while the program runs.
+
+Add ensures, and you promise what is true when the function returns.
+
+Never panics is the next step up. And total means it never panics and it finishes, so total code does no input or output.
+
+And here's a gentle way in. Code in the Rust dialect is proved safe with no contracts and no proofs by hand. It can still panic, or print the wrong answer.
+
+So think about your own system: which parts deserve total, and which are fine with just safe?
+
+### Checkpoint
+
+**Which parts of your system deserve `#[total]`, and which are fine with just safe?**
+
+<details><summary>A model answer</summary>
+
+One reasonable split: pure core logic such as parsers, codecs, state machines and arithmetic is where total pays off, because total code does no IO anyway. Code that talks to the outside world has to be unconfined, so aim there for memory safety and clear `ensures` clauses.
+
+</details>
+
+### Sources
+
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+
+---
+
+## Episode 6: Specs, models and invariants
+
+Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://claude.ai/artifact/B6kMuPXajxqq1nnVHUYKrL) (needs access in Claude).
+
+> Contracts are written with definitions kept in `specs/`, and those definitions are what a reviewer ends up trusting.
+
+### Key points
+
+- Crate layout: `src/` holds code and contracts, `specs/` the definitions contracts use, `proofs/` the proofs, and `lemmas/` proofs other crates can import. Specs and proofs are written in AnTT.
+- For `&mut`, `.old` is the value before the call and `.new` the value when the borrow ends. For `&`, `.now` is the value pointed to.
+- The `Model` trait says what contracts see a type as: one mathematical value computed from its fields.
+- A `ghost` field exists only in proofs. Code that creates or changes the value proves the invariant, and code that holds the value may assume it.
+
+### Go deeper
+
+- The guide's example is a struct `Even` with the ghost field shown above, plus `impl Model for Even`. Its model is a natural number, which lets the constructor promise that its result is 0 without mentioning fields.
+- `larger`, used by the `max` contract in episode 1, is an ordinary definition in `specs/Lib.antt`.
+- Nothing proves that a definition in `specs/` means what you intended. Specs are read, not checked.
+- `lemmas/` holds proofs that other crates can import; `proofs/` stays private to the crate.
+- The README lists contract legibility, for readers unfamiliar with AnTT, as an open question.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] For a stack or queue type you know well, write two things in English: its model (what a contract should see it as) and one invariant its fields always keep.
+- [ ] Write the contract of its push in English using "old" and "new". Compare it with the guide's line above.
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] The guide points to `tests/programs/vec/app` for a worked crate. Find one definition in its `specs/` that a contract in `src/` uses, and follow it in both directions.
+
+### Transcript
+
+A contract is only as good as the words it's written in. So let's see where those words live.
+
+A Rattle crate keeps everything in plain sight. Code and contracts live in the source folder.
+
+The definitions those contracts use live in specs. Proofs live in proofs, and proofs that other crates can use live in lemmas.
+
+Contracts talk about change with two small words. Old is the value before the call. New is the value when the borrow ends.
+
+So a push can promise this: the new list is the old list, plus one value.
+
+A model says what a type looks like to a contract: a simple mathematical value in place of its fields.
+
+And a ghost field carries an invariant that exists only in proofs. Whoever changes the value proves it. Whoever holds the value can rely on it.
+
+Contracts and specs are what you end up trusting. So here's my question: who on your team would read them?
+
+### Checkpoint
+
+**Who on your team would read the contracts and specs?**
+
+<details><summary>A model answer</summary>
+
+Someone has to: they are the part no machine validates. Plan for a reviewer who can read AnTT, and note that the README lists contract legibility, for readers unfamiliar with AnTT, as an open question.
+
+</details>
+
+### Sources
+
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+- [Rattle repository and README](https://github.com/anthropics/rattle)
+
+---
+
+## Episode 7: Where the proof work comes from
+
+Stage C, Design with contracts. 1 min. [Watch the video](https://claude.ai/artifact/CToW73R6so6h9RbeEdEgxP) (needs access in Claude).
+
+> Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.
+
+### Key points
+
+- Arithmetic must not overflow, division and remainder need a nonzero divisor, indexing and slicing must be in bounds, and `as` casts must fit.
+- The compiler handles memory and borrow reasoning. A default tactic is opt-in, set in `proofs/Lib.antt`, and tries every goal you have not proved yourself.
+- `prove! { ... }` adds a named goal that later goals can use. It never runs and is not part of the contract.
+- Loops need an invariant and a decreasing measure, kept in `proofs/Invariants.antt`. Raw pointers need a handwritten separation-logic proof.
+
+### Go deeper
+
+- The full list from the guide: `+`, `-`, `*` and unary minus must not overflow; `/` and `%` need a nonzero divisor and no overflowing quotient; shifts need a valid count; indexing and slices must be in bounds, and string slices must fall on character boundaries; `n as u8` must fit; float arithmetic must not produce NaN.
+- `usize` may have 32 bits unless the crate says `#![targets("x86_64-linux")]`. When you mean wrapping arithmetic, say so with `wrapping_add`.
+- A failed build prints every open goal with what is known at that point. Write `?` for an unfinished part of a proof and the build prints what it needs there.
+- The goals of a function live in a compiler-generated record, one field per goal. A `prove!` goal is available to later goals as `known.prove`.
+- Automation: a default tactic set in `proofs/Lib.antt` tries every goal you left, and `grind_qf` handles equalities and arithmetic.
+- A worked loop lives at `tests/programs/vec/app/proofs/Invariants.antt`, and the guide sends raw-pointer proofs to a separate document, `BY_HAND.md`.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Take a 20-line function with arithmetic and indexing. Circle every operator that would create a proof obligation, and count them.
+- [ ] For one loop in it, state the invariant and the measure in plain English.
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] In your crate, write a function that adds two `u8` values, build, and read the open goal.
+- [ ] Close that goal three ways: a `requires`, `wrapping_add`, or a wider return type. Which contract would your callers prefer?
+
+### Transcript
+
+So where does the proof work actually come from? Mostly from ordinary code, one small operator at a time.
+
+Every plus must not overflow. Every division needs a divisor that isn't zero. Every index must be in bounds.
+
+The good news is that you don't do it all. The compiler takes care of memory and borrowing, and hands you only the goals that remain.
+
+You can switch on a default tactic to try those goals for you. And prove adds a stepping stone: a named fact that later goals can use.
+
+Loops ask for two things: an invariant that holds on every pass, and a measure that always goes down.
+
+The hard corner is raw pointers. Those need a separation logic proof, written by hand.
+
+So before you start, ask yourself: how much of your code is arithmetic and loops, and how much is pointers?
+
+### Checkpoint
+
+**How much of your code is arithmetic and loops, and how much is pointers?**
+
+<details><summary>A model answer</summary>
+
+Treat it as a rough cost estimate. Arithmetic, indexing and loops produce many small goals that automation can often close. Raw pointers mean separation-logic proofs by hand, which is where the effort concentrates.
+
+</details>
+
+### Sources
+
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+
+---
+
+## Episode 8: Foreign code, unsafe and axioms
+
+Stage C, Design with contracts. 1 min 1 s. [Watch the video](https://claude.ai/artifact/NcNtUWYsj4UsNSnBYsikQ1) (needs access in Claude).
+
+> The proof stops at every border with code Rattle cannot see. What crosses it is assumed.
+
+### Key points
+
+- Calling a foreign function takes its contract as an axiom, and one false axiom voids every guarantee.
+- The axioms a build relies on are written out by name, so they can be reviewed.
+- `unsafe` marks where the borrow checker is not enough and a handwritten proof is owed. An `asm fn` is different: its machine code is verified against its contract.
+- Proofs use no logical axioms by default. Excluded middle (`Prim.Axiom.lem`) and choice (`Prim.Axiom.ac`) are listed in the Bazel rule, and every dependent crate must list the same ones.
+- A program that foreign code calls into needs `proved = False`.
+
+### Go deeper
+
+- A verified crate cannot depend on a `proved = False` crate, so an unproved part cannot hide underneath a proved one.
+- A crate cannot declare axioms of its own. It can use axioms from an AnTT library, and verifying a program prints each axiom's name and type.
+- The threat model describes a file per build that lists the axioms it relied on.
+- In the audit by AI agents, foreign-function handling was one of the three places bugs were found.
+- Some unsafe-adjacent features are missing altogether: `asm!`, `union`, `static mut` and `repr(packed)`.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] List every foreign dependency of one service: C libraries, system-call wrappers, crypto. For each, write the one-sentence contract you are assuming today without proof.
+- [ ] Which of those would you least like to see in a list of axioms with your name on the review?
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Build a program from the repository and look at the axioms the build reports. Is the list empty for `tests/programs/cat`?
+
+### Transcript
+
+Sooner or later, your proved program has to call code that Rattle can't see. So what happens to the proof at that border?
+
+A foreign function's contract is taken as an axiom. It's assumed, never proved. And one false axiom is enough to undo every guarantee.
+
+So Rattle keeps the list honest. Every axiom a build relies on is written out, by name, for you to review.
+
+Unsafe marks the places where the borrow checker isn't enough, and you owe a proof by hand. Assembly functions are different: their machine code is verified against the contract.
+
+Even in logic, axioms are opt-in. Want excluded middle, or choice? You list them in the build rule, and every crate that depends on yours must list them too.
+
+So the proof stops at the border, and your trust begins. How many borders does your system have?
+
+### Checkpoint
+
+**How many borders does your system have?**
+
+<details><summary>A model answer</summary>
+
+Count every foreign call, every unsafe block and every axiom. Each is a place where review has to do the work a proof does elsewhere, so fewer and narrower borders mean less to trust.
+
+</details>
+
+### Sources
+
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+- [Threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md)
+
+---
+
+## Episode 9: Threads and async
+
+Stage C, Design with contracts. 52 s. [Watch the video](https://claude.ai/artifact/VMsVw58Lj2P8egajJfgE4g) (needs access in Claude).
+
+> The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.
+
+### Key points
+
+- A plain `Mutex` needs no proofs but may deadlock.
+- `Mutex` gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.
+- Rattle proves deadlock freedom only if `main` is `#[total]`.
+- Pinning is part of the language: futures are polled through `&pin mut`. `async fn` and `async` blocks can carry contract clauses; `async` closures cannot yet.
+- A program is a single process, and the library cannot start another.
+
+### Go deeper
+
+- `lock()` and `join()` need no `unwrap()`. Dropping a `JoinHandle` detaches its thread.
+- `Relaxed` atomics behave like acquires or releases.
+- `Pin` is an alias for `&pin mut T`, and a struct field marked `pin` is pinned too.
+- `async` closures cannot yet carry clauses or lend out what they capture.
+- A crate that uses `thread_local!`, or a static that calls into the library, needs `const_eval = True` in its Bazel rule.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Draw the locks of one service you know. Give each a level so that every code path takes them from the highest down. Wherever you cannot, you have found a possible deadlock.
+- [ ] Would that service's `main` be total? If not, what does that cost you here?
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Find a threaded program under `tests/` and check which kind of mutex it uses, plain or leveled.
+
+### Transcript
+
+Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.
+
+A plain mutex needs no proof at all. But be careful: it can still deadlock.
+
+A leveled mutex gives every lock a number. You show that locks are taken from the highest level down, and that every guard is released.
+
+Then Rattle proves there is no deadlock. One condition: main has to be total.
+
+Async is built in, too. Pinning is part of the language, and async functions carry contracts just like any other.
+
+And one limit to keep in mind: a Rattle program is a single process. So where would deadlock freedom matter most in your system?
+
+### Checkpoint
+
+**Where would deadlock freedom matter most in your system?**
+
+<details><summary>A model answer</summary>
+
+Wherever a hang is worse than a crash: long-running services, control loops, anything that holds several locks at once. Those are the places where leveled locks and a total `main` earn their cost.
+
+</details>
+
+### Sources
+
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+- [Rattle repository and README](https://github.com/anthropics/rattle)
+
+---
+
+## Episode 10: Build and the dev loop
+
+Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87fzs9hfxnNn) (needs access in Claude).
+
+> Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.
+
+### Key points
+
+- Getting started needs x86-64 Linux with AVX2, 16 GiB of memory and Bazel. A first build of the logic and standard library takes about 5 minutes on 12 cores.
+- A full bootstrap from source takes 4 to 6 hours on 12 cores with 32 GiB of memory.
+- A normal build verifies the whole crate and fails unless every proof checks, apart from modules the Bazel file lists as unproved.
+- `bazel run //PACKAGE:NAME.dev` rechecks only what changed. `rattle build --unproved` skips proofs and carries no guarantees.
+- Missing today: a package manager, procedural macros, build scripts and debug line information.
+
+### Go deeper
+
+- The first commands, from the `rattle/` folder, are on [the lab page](https://oneamitj.github.io/rusticrattle/LAB.md).
+- Useful rule attributes: `proved = False` to skip a crate's proofs, and `o3 = True` for an optimised executable.
+- `rattle build --unproved` works without Bazel and supports `--incremental` and `--watch`.
+- After editing the compiler or the logic, `./bootstrap.sh build/rattle` rebuilds from your existing compiler in about 45 minutes. A healthy source build can be silent for an hour.
+- The tests run unverified programs, so the README says to run them in a sandbox.
+- Also missing, beyond the four in the video: unwind tables, `static mut`, `union`, `repr(packed)`, `asm!` and `include_bytes!`.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Write your team's inner loop today, from edit to feedback, with a time for each step. Which Rattle loop would replace each step, and what does each one give up?
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Time three things on your machine: the first `bazel run //tests/programs/cat`, a second run with no change, and a `.dev` recheck after a one-line edit.
+
+### Transcript
+
+Let's talk about the day to day. What does it actually feel like to build with Rattle?
+
+The README gives two ways in. Getting started with Bazel, a first build takes about five minutes on twelve cores. A full bootstrap from source is the patient one: four to six hours, with thirty-two gigabytes of memory.
+
+After that, Bazel runs the show. A normal build verifies the whole crate, and it fails unless every proof checks.
+
+For quick turns there's a dev target that rechecks only what changed. And an unproved build skips the proofs entirely, with no guarantees at all.
+
+And be ready for gaps. No package manager, no procedural macros, no build scripts, and no debug line information yet.
+
+So here's the practical question: could your team work inside that loop today?
+
+### Checkpoint
+
+**Could your team work inside that loop today?**
+
+<details><summary>A model answer</summary>
+
+Check three things: Linux x86-64 build machines with enough memory; a codebase that needs no macros, build scripts or external packages; and a tolerance for debugging without line information.
+
+</details>
+
+### Sources
+
+- [Compiler README (building from source)](https://github.com/anthropics/rattle/blob/main/rattle/README.md)
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+
+---
+
+## Episode 11: Agents and review
+
+Stage D, Decide. 54 s. [Watch the video](https://claude.ai/artifact/8ARnLnc6aWhtt88mSz8CQX) (needs access in Claude).
+
+> If models write the code and the proofs, people are left reviewing the contracts.
+
+### Key points
+
+- The README's premise: LLMs will write most code, so formal verification is needed to make it correct and secure, and smarter models can help mechanise the proofs.
+- The repository ships two skills in the Agent Skills format, to copy into a tool's skills folder.
+- A proof shows that code meets its contract. If the contract says too little, the proof still passes.
+- The README lists contract legibility, for readers unfamiliar with AnTT, as an open question.
+
+### Go deeper
+
+- The skills are in the repository's `skills/` folder and follow the Agent Skills format, so they can be copied into the skills folder of a tool that supports it.
+- The guide itself says nothing about agents; the premise is in the README.
+- The threat model lists misleading contracts among its known holes, and the audit by AI agents found bugs in contracts.
+- Contract legibility is listed in the README as an open question, which is the reviewer's problem in one phrase.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Write a two-line review rule for your team: what an agent may change without review, and what always needs a person.
+- [ ] Take the contract of `max` from episode 1 and weaken it in English so that a wrong implementation would still pass. That is what a reviewer has to catch.
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Copy the two skills from `skills/` into your coding tool and ask the model to add a contract to a small function. Review only the contract. Did it say enough?
+
+### Transcript
+
+Here's the bet behind Rattle. If models are going to write most of our code, something has to check that it's correct.
+
+So the repo ships two skills, in the Agent Skills format. Copy them into your tool's skills folder, and your model learns to work with Rattle.
+
+The division of labour is a nice one. The agent writes the code and the proofs. The checker decides whether they hold.
+
+But notice what's left for you. A proof only shows that the code meets its contract. If the contract says too little, the proof still passes.
+
+And reading contracts isn't easy yet. The README itself lists contract legibility as an open question.
+
+So ask yourself: when an agent writes the proof, who reviews the contract?
+
+### Checkpoint
+
+**When an agent writes the proof, who reviews the contract?**
+
+<details><summary>A model answer</summary>
+
+A person who owns the requirement. One workable rule: treat any change to a contract or spec as a design change that needs human review, and let agents iterate freely on the code and proofs underneath it.
+
+</details>
+
+### Sources
+
+- [Rattle repository and README](https://github.com/anthropics/rattle)
+- [Threat model](https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md)
+
+---
+
+## Episode 12: Is Rattle a fit?
+
+Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/APgfSp3Gc1smDBih8RmjCh) (needs access in Claude).
+
+> Not for production, narrow for now, and a rich place to learn ideas that will outlast the tool.
+
+### Key points
+
+- Research preview: not maintained, not security audited, not accepting contributions, not for production.
+- Narrow: x86-64 Linux only, a single process, no package manager.
+- Good for study: small, self-contained components. The team's own examples are a zlib implementation and a ray tracer, with benchmark figures the README calls preliminary.
+- Ideas worth keeping: contracts as the interface, a documented trusted base, and proofs that reach the executable's bytes.
+
+### Go deeper
+
+- The README's numbers are its own and marked preliminary: the verified zlib decompresses whole files about 1.5 times as fast as libdeflate, and the ray tracer is described as competitive with industry ray tracers on millions of shapes.
+- The examples in the repository are `examples/exprc` (a compiler), `examples/zlib` and `examples/ray_tracer`.
+- The optimising back end is itself verified, and the README describes it as competitive with LLVM at O3.
+- Status, once more: not maintained, not accepting contributions, not security audited, not for production.
+
+### Try it
+
+**On paper (no install)**
+
+- [ ] Write a one-page fit note for one component: why correctness matters there, whether the platform fits, how many borders it has, who would read its contracts, and what you would stop doing if this worked.
+
+**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+
+- [ ] Read `examples/zlib/README.md` and find the example's top-level contract. Can you explain it to a colleague in two sentences?
+- [ ] The capstone: prove one small pure function of your own from end to end, such as a checksum or a bounds calculation. Write the contract first.
+
+### Transcript
+
+So, twelve episodes later: is Rattle a fit for you? Let's be honest about it together.
+
+Not for production. It's a research preview: not maintained, not security audited, and not accepting contributions.
+
+And it's narrow for now. One platform, x86-64 Linux. One process. No package manager.
+
+But as a place to learn, it's rich. Try a small, self-contained piece, the kind the team built themselves: a decompressor, a ray tracer.
+
+And the ideas travel, whatever happens to the tool. Contracts as the interface. A trusted base short enough to read. Proofs that go all the way down to the bytes.
+
+So here's your last checkpoint: what is the smallest thing you could prove this month? Thank you for learning with me.
+
+### Checkpoint
+
+**What is the smallest thing you could prove this month?**
+
+<details><summary>A model answer</summary>
+
+Pick one pure function you trust least: a parser, a checksum, a bounds calculation. Write its contract first, then see how far the compiler and a default tactic take you. Most of the lesson is in writing the contract.
+
+</details>
+
+### Sources
+
+- [Rattle repository and README](https://github.com/anthropics/rattle)
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)
+
+---
+
+## Set up the lab
+
+For the "In the lab" exercises. Taken from the Rattle compiler README and guide, December 2026.
+
+> **Use a throwaway machine.** Rattle is a research preview that is not security audited, and its test suite runs unverified programs. A spare box, a VM or a container is the right place for it. Nothing here is for production.
+
+### What you need
+
+- x86-64 Linux with AVX2. There is no other supported platform.
+- 16 GiB of memory and about 10 GB of disk for the basic setup.
+- Network access, gcc, and Bazelisk installed as `bazel`.
+- No such machine? Every "On paper" exercise works without an install, and a rented cloud VM of that shape is enough for the lab.
+
+### First run
+
+1. Get the repository.
+
+   ```
+   git clone https://github.com/anthropics/rattle.git
+   cd rattle/rattle
+   ```
+
+2. Prove a program and run it. This one copies its input to its output. The first build also checks the logic and standard library, about 5 minutes on 12 cores.
+
+   ```
+   echo hello | bazel run //tests/programs/cat
+   ```
+
+3. Run a crate's test functions.
+
+   ```
+   bazel test //tests/runner/stack:stack_test
+   ```
+
+### A crate of your own
+
+- Make a folder with a `BUILD.bazel` and a `src/` folder whose root is `src/main.rt` (or `src/lib.rt`). Add `specs/`, `proofs/` and `lemmas/` when you need them.
+- The guide's rule for a binary:
+
+  ```
+  load("@rattle//bazel:rules.bzl", "rattle_binary")
+
+  rattle_binary(
+      name = "program",
+      deps = ["@rattle//library/std"],
+  )
+  ```
+
+- The guide shows no starter source file. Copy a small program from the repository, such as `tests/programs/cat` or `tests/first_programs/bank`, and change it.
+- While you edit, `bazel run //PACKAGE:NAME.dev` rechecks only what changed; add `-- --only PREFIX` to narrow it to some functions. A normal build is still what verifies the whole program.
+- When a proof is missing, the build prints each open goal with what is known at that point. Write `?` for an unfinished part of a proof and the build prints what it needs there.
+
+### Worth knowing
+
+- `rattle build --unproved` skips every proof and is the quickest way to iterate on code. Those builds carry no guarantees; the README warns that even safe code can corrupt memory in them.
+- Larger examples live in `examples/`: `exprc` (a compiler), `zlib` and `ray_tracer`, each with its own README.
+- The full test suite wants 32 GiB of memory and 100 GB of disk, and runs for about 90 and 45 minutes on 12 cores. Run it in a sandbox.
+- Building the compiler from source is optional: it needs rustup and 32 GiB, and takes 4 to 6 hours.
+
+### Sources
+
+- [Compiler README](https://github.com/anthropics/rattle/blob/main/rattle/README.md)
+- [Rattle guide](https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md)

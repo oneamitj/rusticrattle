@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The guarantee, precisely (episode 3) | Rustic Rattle, a Rattle crash course</title>
+<meta name="description" content="If the trusted base is sound: no undefined behaviour on any input or thread schedule, and main&#x27;s contract is met. Episode 3 of 12 in the Rustic Rattle crash course.">
+<meta name="author" content="oneamitj">
+<meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
+<link rel="canonical" href="https://oneamitj.github.io/rusticrattle/03-the-guarantee-precisely.html">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Rustic Rattle">
+<meta property="og:title" content="The guarantee, precisely (episode 3) | Rustic Rattle, a Rattle crash course">
+<meta property="og:description" content="If the trusted base is sound: no undefined behaviour on any input or thread schedule, and main&#x27;s contract is met. Episode 3 of 12 in the Rustic Rattle crash course.">
+<meta property="og:url" content="https://oneamitj.github.io/rusticrattle/03-the-guarantee-precisely.html">
+<meta property="og:image" content="https://oneamitj.github.io/rusticrattle/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://oneamitj.github.io/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://oneamitj.github.io/rusticrattle/course.json">
+<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="https://oneamitj.github.io/rusticrattle/episodes/03-the-guarantee-precisely.md">
+<link rel="prev" href="https://oneamitj.github.io/rusticrattle/02-the-proof-chain.html">
+<link rel="next" href="https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/site.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/03-the-guarantee-precisely.html#lesson","name":"The guarantee, precisely","url":"https://oneamitj.github.io/rusticrattle/03-the-guarantee-precisely.html","position":3,"learningResourceType":"Lesson","timeRequired":"PT1M10S","description":"If the trusted base is sound: no undefined behaviour on any input or thread schedule, and main's contract is met.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["No undefined behaviour, for every input and every thread schedule.","main's contract is met. If main is total, the program terminates, provided no thread is starved and Linux answers its calls.","Out of scope: running time, memory use and side channels.","It may still abort when stack, heap or threads run out, and a program that overflows its stack satisfies any contract."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/03-the-guarantee-precisely.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Trust","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"The guarantee, precisely","item":"https://oneamitj.github.io/rusticrattle/03-the-guarantee-precisely.html"}]}]}</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar"><div class="wrap">
+  <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
+  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <button id="theme" type="button">Dark</button>
+</div></header>
+
+<main id="main">
+
+<article class="view on" id="episode-3" data-title="Episode 3: The guarantee, precisely | Rustic Rattle">
+<div class="wrap">
+<header class="ep-head"><a class="back" href="./#path">All episodes</a>
+  <p class="where">Episode 3 of 12, in Trust. 1 min 10 s, narrated with captions.</p>
+  <h1>The guarantee, precisely</h1>
+  <p class="one">If the trusted base is sound: no undefined behaviour on any input or thread schedule, and <code>main</code>'s contract is met.</p></header>
+<div class="ep-grid">
+<div class="ep-main">
+<div class="film" data-film="https://claude.ai/artifact/L5FgxYXqm1gKUCLEeuzyU3" title="Episode 3: The guarantee, precisely"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e3-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/L5FgxYXqm1gKUCLEeuzyU3">watch it in Claude</a>.</span></div></div>
+<div class="under"><button class="mark" type="button" data-mark="3" aria-pressed="false">Mark as watched</button></div>
+
+<section class="sec" id="e3-points"><h2>Key points</h2><ul>
+  <li>No undefined behaviour, for every input and every thread schedule.</li>
+  <li><code>main</code>'s contract is met. If <code>main</code> is total, the program terminates, provided no thread is starved and Linux answers its calls.</li>
+  <li>Out of scope: running time, memory use and side channels.</li>
+  <li>It may still abort when stack, heap or threads run out, and a program that overflows its stack satisfies any contract.</li>
+</ul></section>
+
+<section class="sec" id="e3-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+  <li>Panics abort. There is no unwinding: a panic kills the process with <code>SIGILL</code> and runs no destructors. A stack overflow gives <code>SIGTRAP</code>, and contracts do not rule it out.</li>
+  <li>Termination is promised only when <code>main</code> is total, no thread is starved and Linux answers its calls.</li>
+  <li>Nothing is promised about running time, memory use or side channels.</li>
+  <li>The guarantee belongs to verified builds only. <code>proved = False</code> and <code>rattle build --unproved</code> skip the proofs, and a verified crate cannot depend on a <code>proved = False</code> crate.</li>
+</ul></section>
+
+<section class="sec try" id="e3-try"><h2>Try it</h2>
+  <p class="note">Tick what you finish. The marks stay in this browser.</p>
+  <h3>On paper, no install</h3>
+  <label class="task"><input type="checkbox" data-task="e3-p1"><span>Take one service you run and its last five production incidents. Sort them: would this guarantee have prevented it (undefined behaviour, a broken contract) or not (slow, out of memory, wrong requirement, a dependency)?</span></label>
+  <label class="task"><input type="checkbox" data-task="e3-p2"><span>Write, in one sentence, the contract you would want on that service's <code>main</code>.</span></label>
+  <h3>In the lab, with the toolchain</h3>
+  <label class="task"><input type="checkbox" data-task="e3-l1"><span>In <code>tests/programs/cat</code>, find what <code>main</code> promises. Is it marked total? Write down why you think so; episode 5 has the answer.</span></label>
+  <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
+</section>
+
+<section class="sec script" id="e3-transcript"><h2>Transcript</h2>
+  <p>Last time I asked: if the front end gets your source wrong, what did the proof prove? The answer: the code the front end produced, not the code you wrote.</p>
+  <p>So what does a verified Rattle program promise you? Three things, on every single run.</p>
+  <p>One. No undefined behaviour, whatever the input, and whatever order the threads run in.</p>
+  <p>Two. The contract on main is met. If main says it never panics, it never panics.</p>
+  <p>Three. If main is marked total, the program finishes, as long as no thread is starved and Linux answers its calls.</p>
+  <p>Now the honest part. It promises nothing about time, memory use, or side channels.</p>
+  <p>And it can still stop early if it runs out of stack, heap, or threads.</p>
+  <p>Here's a surprise: a program that overflows its stack satisfies any contract. So you still run it, and watch it make progress.</p>
+  <p>And all of this assumes the trusted base is right. So what's in that base?</p>
+</section>
+
+<section class="sec check" id="e3-checkpoint"><h2>What is in the trusted base?</h2>
+  <details><summary>Show a model answer</summary>
+    <p>AnTT (its kernel, elaborator and caches), the front end, the definitions (MIR semantics, theorem statements, standard-library contracts), the machine model, the driver and the <code>rattle</code> executable, and the build system.</p>
+    <p>The borrow checker and the proof generator are not on the list: their output is checked.</p>
+  </details></section>
+
+<section class="sec src" id="e3-sources"><h2>Sources</h2><ul>
+  <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/THREAT_MODEL.md">Threat model</a></li>
+  <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md">Rattle guide</a></li>
+  <li><a href="https://oneamitj.github.io/rusticrattle/episodes/03-the-guarantee-precisely.md">This episode as Markdown</a></li>
+</ul></section>
+
+<nav class="pager" aria-label="Episodes"><a class="pv" href="02-the-proof-chain.html"><small>Previous</small>The proof chain</a><a class="nx" href="04-the-trusted-base-and-its-holes.html"><small>Next</small>The trusted base and its holes</a></nav>
+</div>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e3-points">Key points</a></li><li><a href="#e3-deeper">Go deeper</a></li><li><a href="#e3-try">Try it</a></li><li><a href="#e3-transcript">Transcript</a></li><li><a href="#e3-checkpoint">Checkpoint</a></li><li><a href="#e3-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a aria-current="page" href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+</div>
+</div>
+</article>
+
+</main>
+
+<footer class="foot"><div class="wrap">
+  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
+  <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://oneamitj.github.io/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://oneamitj.github.io/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://oneamitj.github.io/rusticrattle/course.json">outline as JSON</a>.</p>
+</div></footer>
+
+<script type="module" src="assets/site.js"></script>
+</body>
+</html>

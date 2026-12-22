@@ -1,0 +1,6 @@
+# Crawlers read robots.txt only at the root of a host. Under https://oneamitj.github.io/rusticrattle/ they read the
+# robots.txt of the host itself, so this file takes effect once the site has a domain of its own.
+User-agent: *
+Allow: /
+
+Sitemap: https://oneamitj.github.io/rusticrattle/sitemap.xml
