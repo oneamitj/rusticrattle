@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
 """Build the course site and everything that helps people, search engines and AI agents find and read it.
 
-Writes, at the repository root:
+Writes, in site/:
   index.html, NN-title.html (one page per episode), lab.html, 404.html   the site
   assets/site.css, assets/site.js, assets/favicon.svg                    shared by every page
   episodes/*.md                                                          each episode as Markdown
   llms.txt, llms-full.txt, course.json                                   for AI agents
   sitemap.xml, robots.txt, .nojekyll                                     for crawlers and GitHub Pages
 
-Needs Python 3 only. Videos are optional: an episode whose video exists at media/epNN.mp4 gets a player and video metadata, and the
+Needs Python 3 only. Videos are optional: an episode listed in src/youtube.json (or saved as site/media/epNN.mp4) gets a player and video metadata, and the
 others are short reads.
 `--single PATH` also writes the whole site as one self-contained page (used for the copy kept in Claude)."""
-import datetime, html, json, os, re, sys
+import datetime, html, json, os, re, shutil, sys
 from site_extra import EXTRA, LAB_BODY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+OUT = os.path.join(ROOT, 'site')      # everything the site serves; tools/publish.sh puts this folder online
 SITE_URL = 'https://amitj.me/rusticrattle/'      # where GitHub Pages serves this repository (oneamitj.github.io redirects here)
 COURSE_REPO = 'https://github.com/oneamitj/rusticrattle'
 AUTHOR = {'@type': 'Person', 'name': 'oneamitj', 'url': 'https://github.com/oneamitj'}
@@ -185,7 +186,7 @@ def slug(e): return '%02d-%s' % (e['n'], re.sub(r'[^a-z0-9]+', '-', e['title'].l
 # YouTube video ids by episode number, from src/youtube.json: {"1": "VIDEO_ID", ...}
 YT_FILE = os.path.join(ROOT, 'src', 'youtube.json')
 YT = {int(k): v for k, v in json.load(open(YT_FILE, encoding='utf-8')).items()} if os.path.exists(YT_FILE) else {}
-def has_file(n): return os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4' % n))
+def has_file(n): return os.path.exists(os.path.join(OUT, 'media', 'ep%02d.mp4' % n))
 def has_video(n): return n in YT or has_file(n)
 def soon(n):
     """Holds the player's place on an episode still waiting for its video, once other episodes have theirs."""
@@ -589,9 +590,11 @@ def lesson(e, full=False):
                   'encoding': {'@type': 'MediaObject', 'encodingFormat': 'text/markdown', 'contentUrl': SITE_URL + 'episodes/' + slug(e) + '.md'}})
     return d
 
-os.makedirs(os.path.join(ROOT, 'assets'), exist_ok=True)
+os.makedirs(os.path.join(OUT, 'assets'), exist_ok=True)
+shutil.copyfile(os.path.join(ROOT, 'src', 'og.png'), os.path.join(OUT, 'assets', 'og.png'))
+shutil.copyfile(os.path.join(ROOT, 'src', 'lab.md'), os.path.join(OUT, 'LAB.md'))
 def write(path, text):
-    open(os.path.join(ROOT, path), 'w', encoding='utf-8').write(text)
+    open(os.path.join(OUT, path), 'w', encoding='utf-8').write(text)
 
 # home
 home_ld = [
@@ -659,7 +662,7 @@ def md(s):
     s = re.sub(r'<a href="#lab">(.*?)</a>', r'[\1](../LAB.md)', s)
     s = re.sub(r'<a href="(.*?)">(.*?)</a>', r'[\2](\1)', s)
     return html.unescape(re.sub(r'<[^>]+>', '', s))
-os.makedirs(os.path.join(ROOT, 'episodes'), exist_ok=True)
+os.makedirs(os.path.join(OUT, 'episodes'), exist_ok=True)
 index = ['# Episodes\n']
 for e in EPS:
     n = e['n']; k, sname = stage_of[n]; x = EXTRA[n]
@@ -672,9 +675,9 @@ for e in EPS:
            '## %s\n' % ('Transcript' if has_video(n) else 'The episode in brief'), *[line + '\n' for line in scripts[n - 1]],
            '## Checkpoint\n', '**' + md(e['q']) + '**\n', '<details><summary>A model answer</summary>\n', *[md(a) + '\n' for a in e['a']], '</details>\n',
            '## Sources\n', *['- [%s](%s)' % (SRC[s][1], SRC[s][0]) for s in e['src']], '']
-    open(os.path.join(ROOT, 'episodes', slug(e) + '.md'), 'w', encoding='utf-8').write('\n'.join(doc))
+    open(os.path.join(OUT, 'episodes', slug(e) + '.md'), 'w', encoding='utf-8').write('\n'.join(doc))
     index.append('%d. [%s](%s.md) (%s): %s' % (n, e['title'], slug(e), length(e), md(e['blurb'])))
-open(os.path.join(ROOT, 'episodes', 'README.md'), 'w', encoding='utf-8').write('\n'.join(index) + '\n')
+open(os.path.join(OUT, 'episodes', 'README.md'), 'w', encoding='utf-8').write('\n'.join(index) + '\n')
 print('episodes/: 12 files')
 
 # ---- for crawlers ----
@@ -703,9 +706,9 @@ llms = ['# Rustic Rattle\n', '> ' + DESC + '\n', NOTE + '\n',
 write('llms.txt', '\n'.join(llms))
 full = ['# Rustic Rattle: the whole course\n', '> ' + DESC + '\n', NOTE + '\n', 'Site: ' + SITE_URL + '\n']
 for e in EPS:
-    doc = open(os.path.join(ROOT, 'episodes', slug(e) + '.md'), encoding='utf-8').read()
+    doc = open(os.path.join(OUT, 'episodes', slug(e) + '.md'), encoding='utf-8').read()
     full.append('---\n\n' + re.sub(r'^(#+) ', r'#\1 ', doc, flags=re.M).replace('](../LAB.md)', '](%sLAB.md)' % SITE_URL))
-full.append('---\n\n' + re.sub(r'^(#+) ', r'#\1 ', open(os.path.join(ROOT, 'LAB.md'), encoding='utf-8').read(), flags=re.M))
+full.append('---\n\n' + re.sub(r'^(#+) ', r'#\1 ', open(os.path.join(ROOT, 'src', 'lab.md'), encoding='utf-8').read(), flags=re.M))
 write('llms-full.txt', '\n'.join(full))
 write('course.json', json.dumps({
     'name': 'Rustic Rattle', 'description': DESC, 'url': SITE_URL, 'language': 'en', 'updated': TODAY, 'note': NOTE, 'source': COURSE_REPO,

@@ -2,7 +2,8 @@
 
 An unofficial crash course on [Rattle](https://github.com/anthropics/rattle), Anthropic's research-preview programming language that proves code correct down to the bytes of the executable. Twelve short episodes for solution architects, with a learning path, deeper notes and exercises.
 
-**Site:** https://amitj.me/rusticrattle/
+**Site:** https://amitj.me/rusticrattle/  
+**Videos:** https://www.youtube.com/playlist?list=PLcAAqcHmDDWA
 
 > Rattle is a research preview: not maintained, not security audited, not for production. This course was built from the public repository in December 2026. Anthropic did not produce or endorse it.
 
@@ -13,47 +14,43 @@ An unofficial crash course on [Rattle](https://github.com/anthropics/rattle), An
 3. **Design with contracts** (episodes 5 to 9): pick a tier, read a contract, estimate proof effort, count the borders.
 4. **Decide** (episodes 10 to 12): run the build loop, set a review rule, write a fit note.
 
-Three ways through: read (about 13 minutes), study (about 2 hours with the notes and on-paper exercises), or build (a weekend, adding the lab exercises). To read it here on GitHub, start at [episodes/](episodes/README.md).
+Three ways through: read (about 13 minutes), study (about 2 hours with the notes and on-paper exercises), or build (a weekend, adding the lab exercises). To read it here on GitHub, start at [site/episodes/](site/episodes/README.md).
 
 ## What is here
 
-| Path | What it is |
+```
+src/     what you edit: transcripts, lab guide, YouTube ids, sharing card
+tools/   the scripts that build and publish the site (course text is in here too)
+site/    the finished site; generated, so don't edit it by hand
+```
+
+| To change | Edit |
 |---|---|
-| `index.html` | Home page: the proof chain and the learning path |
-| `01-why-rattle-exists.html` to `12-is-rattle-a-fit.html` | One page per episode: the episode in brief, key points, deeper notes, exercises, checkpoint, sources |
-| `lab.html`, `LAB.md` | How to set up a machine for the hands-on exercises |
-| `episodes/` | Every episode as Markdown |
-| `llms.txt`, `llms-full.txt`, `course.json` | For AI agents: an index, the whole course in one Markdown file, and the outline as data |
-| `sitemap.xml`, `robots.txt`, `404.html`, `.nojekyll` | For crawlers and GitHub Pages |
-| `assets/` | The stylesheet, page script, icon and sharing card |
-| `media/` | Optional episode videos (`ep01.mp4` to `ep12.mp4`) |
-| `src/`, `tools/` | The transcripts and the script that builds everything above |
+| Design, learning path, episode titles, key points, checkpoints | `tools/build_site.py` |
+| Deeper notes, exercises, the lab page | `tools/site_extra.py` |
+| The lab guide in Markdown | `src/lab.md` |
+| Episode narration as text | `src/transcripts.json` |
+| Which video belongs to which episode | `src/youtube.json` |
+| Sharing card | `src/og.png`, a 1200 by 630 screenshot of `src/og_card.html` |
 
-Everything except `LAB.md`, `README.md`, `media/`, `src/` and `tools/` is generated. Change the course in `tools/`, not in the generated files.
+Besides the pages, `site/` holds each episode as Markdown (`episodes/`), and `llms.txt`, `llms-full.txt` and `course.json` for AI agents.
 
-## Rebuild
+## Build and publish
 
 ```
-python3 tools/build_site.py
+python3 tools/build_site.py     # rebuilds site/, needs Python 3 only
+git commit -am "What changed"
+git push
+tools/publish.sh                # puts site/ online
 ```
 
-It needs Python 3 and nothing else. The design, the learning path and each episode's title, key points and checkpoint are in `tools/build_site.py`. The deeper notes, exercises and lab page are in `tools/site_extra.py`. The sharing card `assets/og.png` is a 1200 by 630 screenshot of `tools/og_card.html`.
+GitHub Pages serves the `gh-pages` branch. `tools/publish.sh` makes the committed `site/` folder the content of that branch, so keep Pages set to `gh-pages`, not `main`.
+
+The address `https://amitj.me/rusticrattle/` is written into every page (`oneamitj.github.io/rusticrattle/` redirects there). If it changes, change `SITE_URL` at the top of `tools/build_site.py` and rebuild.
 
 ## Videos
 
-Videos are optional. Put an episode's YouTube id in `src/youtube.json` (`{"1": "VIDEO_ID"}`), or save the file as `media/ep01.mp4` to `media/ep12.mp4`, and rebuild: that episode gets a video player, a transcript and video metadata for search engines. With all twelve in place the site words itself as a video course.
-
-## Deployment
-
-GitHub Pages serves the `gh-pages` branch from its root folder. To publish what is on `main`:
-
-```
-git push origin main:gh-pages
-```
-
-To publish on every push to `main` instead, set the source to `main` under Settings, Pages; the `gh-pages` branch can then be deleted.
-
-The address `https://amitj.me/rusticrattle/` is written into every page's canonical link, sharing tags, sitemap and `llms.txt` (`oneamitj.github.io/rusticrattle/` redirects there). If the address changes, change `SITE_URL` at the top of `tools/build_site.py` and rebuild.
+Add an episode's YouTube id to `src/youtube.json` and rebuild. The episode then gets a player and video metadata for search engines; until then its page says the video is coming soon and shows the narration as text. With all twelve in place the site words itself as a video course.
 
 ## Being found
 
