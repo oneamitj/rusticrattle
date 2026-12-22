@@ -1,0 +1,22 @@
+-- Lists, and two facts about joining them. Both proofs
+-- follow the shape of `join`: they recurse on the first list.
+from std.Path use ap, refl, ◌≡◌
+
+data List (A : Type 0) : Type 0 where
+  empty : List A
+  add : A → List A → List A
+
+abbrev join : {A : Type 0} → List A → List A → List A
+join empty ys = ys
+join (add x xs) ys = add x (join xs ys)
+
+-- Joining nothing on the right changes nothing.
+join_empty : {A : Type 0} (xs : List A) → join xs empty ≡ xs
+join_empty empty = refl
+join_empty (add x xs) = ap (add x) (join_empty xs)
+
+-- Joining three lists gives the same list either way.
+join_assoc : {A : Type 0} (xs ys zs : List A)
+  → join (join xs ys) zs ≡ join xs (join ys zs)
+join_assoc empty ys zs = refl
+join_assoc (add x xs) ys zs = ap (add x) (join_assoc xs ys zs)

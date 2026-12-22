@@ -12,7 +12,7 @@ Needs Python 3 only. Videos are optional: an episode listed in src/youtube.json 
 others are short reads.
 `--single PATH` also writes the whole site as one self-contained page (used for the copy kept in Claude)."""
 import datetime, html, json, os, re, shutil, sys
-from site_extra import EXTRA, LAB_BODY
+from site_extra import EXTRA, LAB_BODY, PLAY as PLAY_TASKS
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 OUT = os.path.join(ROOT, 'site')      # everything the site serves; tools/publish.sh puts this folder online
@@ -477,8 +477,11 @@ for e in EPS:
     if e.get('extra'): p.append(e['extra'] + '\n\n')
     p.append('<section class="sec" id="%s-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the episode, from the repository\'s own documents.</p><ul>\n%s</ul></section>\n\n'
              % (pid, ''.join('  <li>%s</li>\n' % d for d in x['deep'])))
-    p.append('<section class="sec try" id="%s-try"><h2>Try it</h2>\n  <p class="note">Tick what you finish. The marks stay in this browser.</p>\n  <h3>On paper, no install</h3>\n%s  <h3>In the lab, with the toolchain</h3>\n%s'
-             '  <p class="note">New to the lab? <a href="#lab">Set it up here</a>.</p>\n</section>\n\n' % (pid, tasks(n, 'p', x['paper']), tasks(n, 'l', x['lab'])))
+    p.append('<section class="sec try" id="%s-try"><h2>Try it</h2>\n  <p class="note">Tick what you finish. The marks stay in this browser.</p>\n  <h3>On paper, no install</h3>\n%s%s  <h3>In the lab, with the toolchain</h3>\n%s'
+             '  <p class="note">New to the lab? <a href="#lab">Set it up here</a>.</p>\n</section>\n\n'
+             % (pid, tasks(n, 'p', x['paper']), ('  <h3>In your browser, with the playground</h3>\n' + tasks(n, 'b', PLAY_TASKS[n])
+                + '  <p class="note">The <a href="play/">playground</a> checks proofs written in AnTT, the language of Rattle\'s contracts. It does not run Rattle code.</p>\n') if n in PLAY_TASKS else '',
+                tasks(n, 'l', x['lab'])))
     if has_video(n): p.append(tx)
     p.append('<section class="sec check" id="%s-checkpoint"><h2>%s</h2>\n  <details><summary>Show a model answer</summary>\n%s  </details></section>\n\n' % (pid, e['q'], ''.join('    <p>%s</p>\n' % a for a in e['a'])))
     p.append('<section class="sec src" id="%s-sources"><h2>Sources</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li><a href="%s">%s</a></li>\n' % SRC[s] for s in e['src']) + '  <li><a href="%sepisodes/%s.md">This episode as Markdown</a></li>\n' % (SITE_URL, slug(e))))
@@ -661,7 +664,9 @@ write('lab.html', page(lab, 'Set up the lab | Rustic Rattle, a Rattle crash cour
 # the playground: Rattle's proof checker as WebAssembly. tools/build_play.sh makes the three large files beside this page.
 PLAY = os.path.join(ROOT, 'src', 'play')
 PLAY_EXAMPLES = [('1-first-proof', 'A first proof'), ('2-bounds', 'Index bounds, by arithmetic'), ('3-off-by-one', 'A contract that is off by one'),
-                 ('4-holes', 'A hole: ask what is left to prove'), ('5-induction', 'Induction')]
+                 ('4-holes', 'A hole: ask what is left to prove'), ('5-induction', 'Induction'), ('6-clamp', 'A contract with two parts'),
+                 ('7-unreachable', 'A branch that cannot be reached'), ('8-vectors', 'A length in the type'), ('9-spec', 'Code against its specification'),
+                 ('10-chain', 'A proof as a chain of equations'), ('11-lists', 'Lists')]
 PLAY_KEYS = [('→', 'arrow'), ('λ', 'lambda'), ('≡', 'equals'), ('◌', 'operator place'), ('ℕ', 'natural numbers'), ('≤', 'at most'), ('≢', 'not equal'),
              ('×', 'pair'), ('↦', 'case arrow'), ('∙', 'then'), ('¬', 'not'), ('⊎', 'either')]
 PLAY_DESC = "Try Rattle's proof checker in your browser: write a claim and a proof in AnTT, the language of Rattle's contracts, and see whether it holds. Nothing to install."
@@ -712,7 +717,7 @@ write('play/index.html', play_page)
 for name in ('play.js', 'worker.js', 'sw.js'):
     shutil.copyfile(os.path.join(PLAY, name), os.path.join(OUT, 'play', name))
 shutil.copyfile(os.path.join(PLAY, 'NOTICE.txt'), os.path.join(OUT, 'play', 'NOTICE.txt'))
-write('play/examples.json', json.dumps([{'title': title, 'source': open(os.path.join(PLAY, 'examples', name + '.antt'), encoding='utf-8').read()} for name, title in PLAY_EXAMPLES], ensure_ascii=False) + '\n')
+write('play/examples.json', json.dumps([{'id': name.split('-', 1)[1], 'title': title, 'source': open(os.path.join(PLAY, 'examples', name + '.antt'), encoding='utf-8').read()} for name, title in PLAY_EXAMPLES], ensure_ascii=False) + '\n')
 missing = [f for f in ('antt.wasm.gz', 'libs.js', 'std.json') if not os.path.exists(os.path.join(OUT, 'play', f))]
 if missing: print('playground: site/play/ lacks %s; run tools/build_play.sh' % ', '.join(missing))
 
@@ -731,7 +736,7 @@ print('site: %d pages; %d of 12 episodes have a video' % (len(html_pages), sum(h
 if '--single' in sys.argv:
     dest = sys.argv[sys.argv.index('--single') + 1]
     films = ''.join(re.sub(r'@@FILM(\d+)@@', lambda m: '<div class="film" data-film="%s" title="Episode %s"></div>\n\n' % (EPS[int(m.group(1)) - 1]['film'], m.group(1)), re.sub(r'<div class="player yt" data-yt=.*?</div>\n\n', '@@FILM%d@@' % k, v)) for k, v in enumerate(pages, 1))
-    one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar().replace('href="play/"', 'href="%splay/"' % SITE_URL) + '<main id="main">\n\n' + ''.join(home) + films + lab + '</main>\n\n'
+    one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar().replace('href="play/"', 'href="%splay/"' % SITE_URL) + '<main id="main">\n\n' + (''.join(home) + films + lab).replace('href="play/', 'href="%splay/' % SITE_URL) + '</main>\n\n'
            + FOOT + '<script>\n(async () => {\n' + SCRIPT + '})();\n</script>\n</body>\n</html>\n')
     open(dest, 'w', encoding='utf-8').write(one)
     print('single page:', dest, len(one.encode()), 'bytes')
@@ -742,6 +747,7 @@ def md(s):
     s = re.sub(r'<code>(.*?)</code>', r'`\1`', s)
     s = re.sub(r'</?strong>', '**', s)
     s = re.sub(r'<a href="#lab">(.*?)</a>', r'[\1](../LAB.md)', s)
+    s = s.replace('<a href="play/', '<a href="%splay/' % SITE_URL)
     s = re.sub(r'<a href="(.*?)">(.*?)</a>', r'[\2](\1)', s)
     return html.unescape(re.sub(r'<[^>]+>', '', s))
 os.makedirs(os.path.join(OUT, 'episodes'), exist_ok=True)
@@ -753,6 +759,7 @@ for e in EPS:
            '> ' + md(e['one']) + '\n', '## Key points\n', *['- ' + md(pt) for pt in e['points']], '',
            '## Go deeper\n', *['- ' + md(d) for d in x['deep']], '',
            '## Try it\n', '**On paper (no install)**\n', *['- [ ] ' + t(i) for i in x['paper']], '',
+           *(['**In your browser (the [playground](%splay/) checks AnTT, the language of Rattle\'s contracts)**\n' % SITE_URL, *['- [ ] ' + t(i) for i in PLAY_TASKS[n]], ''] if n in PLAY_TASKS else []),
            '**In the lab (needs the toolchain, see [LAB.md](../LAB.md))**\n', *['- [ ] ' + t(i) for i in x['lab']], '',
            '## %s\n' % ('Transcript' if has_video(n) else 'The episode in brief'), *[line + '\n' for line in scripts[n - 1]],
            '## Checkpoint\n', '**' + md(e['q']) + '**\n', '<details><summary>A model answer</summary>\n', *[md(a) + '\n' for a in e['a']], '</details>\n',
@@ -800,7 +807,7 @@ write('course.json', json.dumps({
     'episodes': [{'number': e['n'], 'title': e['title'], 'stage': stage_of[e['n']][1], 'reading_minutes': read_min(e), **({'video_seconds': e['secs']} if has_video(e['n']) else {}), 'summary': plain(e['one']),
                   'url': ep_url(e), 'markdown': SITE_URL + 'episodes/' + slug(e) + '.md', 'has_video': has_video(e['n']), **({'youtube': 'https://www.youtube.com/watch?v=' + YT[e['n']]} if e['n'] in YT else {}),
                   'key_points': [md(t) for t in e['points']], 'checkpoint': {'question': md(e['q']), 'answer': ' '.join(md(a) for a in e['a'])},
-                  'exercises': {'on_paper': len(EXTRA[e['n']]['paper']), 'in_the_lab': len(EXTRA[e['n']]['lab'])},
+                  'exercises': {'on_paper': len(EXTRA[e['n']]['paper']), 'in_the_browser': len(PLAY_TASKS.get(e['n'], [])), 'in_the_lab': len(EXTRA[e['n']]['lab'])},
                   'sources': [SRC[x][0] for x in e['src']]} for e in EPS],
     'lab': {'url': SITE_URL + 'lab.html', 'markdown': SITE_URL + 'LAB.md'}}, ensure_ascii=False, indent=1) + '\n')
 print('discovery: sitemap.xml, robots.txt, llms.txt, llms-full.txt, course.json')

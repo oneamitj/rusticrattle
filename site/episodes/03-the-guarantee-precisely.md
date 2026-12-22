@@ -25,6 +25,10 @@ Stage B, Trust. 1 min 10 s. [Watch the video](https://www.youtube.com/watch?v=rs
 - [ ] Take one service you run and its last five production incidents. Sort them: would this guarantee have prevented it (undefined behaviour, a broken contract) or not (slow, out of memory, wrong requirement, a dependency)?
 - [ ] Write, in one sentence, the contract you would want on that service's `main`.
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a branch that cannot be reached](https://amitj.me/rusticrattle/play/#unreachable). This is the shape of a proof that code does not panic: the facts on the way to the branch clash. Weaken one as the example suggests, and read the answer.
+
 **In the lab (needs the toolchain, see [LAB.md](../LAB.md))**
 
 - [ ] In `tests/programs/cat`, find what `main` promises. Is it marked total? Write down why you think so; episode 5 has the answer.

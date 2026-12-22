@@ -74,6 +74,10 @@
   <h3>On paper, no install</h3>
   <label class="task"><input type="checkbox" data-task="e5-p1"><span>Take five functions from one module. Give each a tier (no contract, requires and ensures, never panics, total, unconfined) and a one-line reason.</span></label>
   <label class="task"><input type="checkbox" data-task="e5-p2"><span>For one of them, write the <code>requires</code> in plain English. Which callers would now have to prove it, and could they?</span></label>
+  <h3>In your browser, with the playground</h3>
+  <label class="task"><input type="checkbox" data-task="e5-b1"><span>Open <a href="play/#bounds">index bounds</a>. Each claim has the shape of a contract: what stands before the last arrow is a <code>requires</code>, and what stands after it is an <code>ensures</code>. Nothing in the file runs.</span></label>
+  <label class="task"><input type="checkbox" data-task="e5-b2"><span>Open <a href="play/#spec">code against its specification</a>. It proves what the code computes, which is more than proving it safe. Break <code>double</code> as the example suggests, and see what the checker says.</span></label>
+  <p class="note">The <a href="play/">playground</a> checks proofs written in AnTT, the language of Rattle's contracts. It does not run Rattle code.</p>
   <h3>In the lab, with the toolchain</h3>
   <label class="task"><input type="checkbox" data-task="e5-l1"><span>Make a crate of your own in the Rust dialect with no contracts (see <a href="lab.html">the lab page</a>) and build it.</span></label>
   <label class="task"><input type="checkbox" data-task="e5-l2"><span>Add an <code>ensures</code> to one function and build again. Read what the build now asks you to prove.</span></label>

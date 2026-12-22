@@ -1,0 +1,29 @@
+-- A proof written as a chain of equations, each step with
+-- its reason between ⟨ and ⟩. The chain ends with ∎.
+from std.Path use ap, refl, sym, ◌∎, ◌≡◌, ◌≡⟨◌⟩◌
+
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+abbrev plus : Nat → Nat → Nat
+plus zero m = m
+plus (suc n) m = suc (plus n m)
+
+plus_zero : (n : Nat) → plus n zero ≡ n
+plus_zero zero = refl
+plus_zero (suc n) = ap suc (plus_zero n)
+
+plus_suc : (n m : Nat) → plus n (suc m) ≡ suc (plus n m)
+plus_suc zero m = refl
+plus_suc (suc n) m = ap suc (plus_suc n m)
+
+-- Addition does not care about the order of its arguments.
+plus_comm : (n m : Nat) → plus n m ≡ plus m n
+plus_comm zero m = sym (plus_zero m)
+plus_comm (suc n) m =
+  suc (plus n m)
+  ≡⟨ ap suc (plus_comm n m) ⟩ suc (plus m n)
+  ≡⟨ sym (plus_suc m n) ⟩ plus m (suc n) ∎
+
+-- Try it: replace a reason with `?` and read its goal.

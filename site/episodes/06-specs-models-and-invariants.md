@@ -26,6 +26,11 @@ Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://www.youtube
 - [ ] For a stack or queue type you know well, write two things in English: its model (what a contract should see it as) and one invariant its fields always keep.
 - [ ] Write the contract of its push in English using "old" and "new". Compare it with the guide's line above.
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a contract with two parts](https://amitj.me/rusticrattle/play/#clamp). `InRange` is a definition of the kind that a crate keeps in `specs/`, and the two proofs are of the kind that it keeps in `proofs/`.
+- [ ] Open [a length in the type](https://amitj.me/rusticrattle/play/#vectors). Find why `first` needs no check, then add the two lines that the example suggests.
+
 **In the lab (needs the toolchain, see [LAB.md](../LAB.md))**
 
 - [ ] The guide points to `tests/programs/vec/app` for a worked crate. Find one definition in its `specs/` that a contract in `src/` uses, and follow it in both directions.

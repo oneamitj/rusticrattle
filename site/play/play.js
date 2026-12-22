@@ -134,6 +134,16 @@ picker.addEventListener('change', () => {
 fetch('examples.json').then(r => r.json()).then(list => {
   examples = list;
   list.forEach((example, k) => picker.add(new Option(example.title, k)));
+  // An episode links to an example as play/#holes. That wins over the text kept from the last visit.
+  const open = () => {
+    const asked = list.findIndex(e => e.id === location.hash.slice(1));
+    if (asked < 0) return false;
+    picker.value = asked; picker.dispatchEvent(new Event('change'));
+    history.replaceState(null, '', location.pathname);   // so that a reload keeps what the reader then writes
+    return true;
+  };
+  addEventListener('hashchange', open);
+  if (open()) return;
   let kept = null;
   try { kept = localStorage.getItem(KEEP); } catch (e) {}
   if (kept && kept.trim()) { source.value = kept; const same = list.findIndex(e => e.source === kept); picker.value = same < 0 ? '' : same; }

@@ -27,6 +27,11 @@ Stage C, Design with contracts. 1 min. [Watch the video](https://www.youtube.com
 - [ ] Take a 20-line function with arithmetic and indexing. Circle every operator that would create a proof obligation, and count them.
 - [ ] For one loop in it, state the invariant and the measure in plain English.
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [index bounds](https://amitj.me/rusticrattle/play/#bounds). One tactic, `omega`, settles each goal. Then open [induction](https://amitj.me/rusticrattle/play/#induction), where someone had to write the proof. Which of your own functions would be of which kind?
+- [ ] Open [a proof as a chain of equations](https://amitj.me/rusticrattle/play/#chain) and replace one reason with `?`. The goal that the checker prints is the proof work that is left.
+
 **In the lab (needs the toolchain, see [LAB.md](../LAB.md))**
 
 - [ ] In your crate, write a function that adds two `u8` values, build, and read the open goal.

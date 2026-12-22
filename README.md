@@ -35,6 +35,7 @@ research/  notes behind the site's decisions, such as running Rattle's proof che
 | Sharing card | `src/og.png`, a 1200 by 630 screenshot of `src/og_card.html` |
 | The playground's text and layout | `tools/build_site.py` (look for `play`) |
 | The playground's examples | `src/play/examples/`, and their titles in `tools/build_site.py` |
+| Which episodes send the reader to the playground, and what they ask | `PLAY` at the end of `tools/site_extra.py` |
 | How the playground runs the checker | `src/play/play.js`, `worker.js` and `sw.js` |
 
 Besides the pages, `site/` holds each episode as Markdown (`episodes/`), and `llms.txt`, `llms-full.txt` and `course.json` for AI agents.

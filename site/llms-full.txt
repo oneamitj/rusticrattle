@@ -37,6 +37,11 @@ Stage A, Orient. 1 min 19 s. [Watch the video](https://www.youtube.com/watch?v=Q
 - [ ] Pick a function you wrote this month. In one sentence each, write what must be true before it is called and what is true when it returns. That pair is its contract.
 - [ ] List three inputs that your tests for that function never tried.
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a first proof](https://amitj.me/rusticrattle/play/#first-proof) and press Check. Then change `false` to `true` in `flip_true` and check again. A refusal like that one is what fails a Rattle build.
+- [ ] Open [a contract that is off by one](https://amitj.me/rusticrattle/play/#off-by-one) and check it. Nobody wrote a test, and the checker still names an input at which the claim fails.
+
 **In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] [Set up the lab](https://amitj.me/rusticrattle/LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
@@ -180,6 +185,10 @@ Stage B, Trust. 1 min 10 s. [Watch the video](https://www.youtube.com/watch?v=rs
 - [ ] Take one service you run and its last five production incidents. Sort them: would this guarantee have prevented it (undefined behaviour, a broken contract) or not (slow, out of memory, wrong requirement, a dependency)?
 - [ ] Write, in one sentence, the contract you would want on that service's `main`.
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a branch that cannot be reached](https://amitj.me/rusticrattle/play/#unreachable). This is the shape of a proof that code does not panic: the facts on the way to the branch clash. Weaken one as the example suggests, and read the answer.
+
 **In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] In `tests/programs/cat`, find what `main` promises. Is it marked total? Write down why you think so; episode 5 has the answer.
@@ -320,6 +329,11 @@ Stage C, Design with contracts. 58 s. [Watch the video](https://www.youtube.com/
 - [ ] Take five functions from one module. Give each a tier (no contract, requires and ensures, never panics, total, unconfined) and a one-line reason.
 - [ ] For one of them, write the `requires` in plain English. Which callers would now have to prove it, and could they?
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [index bounds](https://amitj.me/rusticrattle/play/#bounds). Each claim has the shape of a contract: what stands before the last arrow is a `requires`, and what stands after it is an `ensures`. Nothing in the file runs.
+- [ ] Open [code against its specification](https://amitj.me/rusticrattle/play/#spec). It proves what the code computes, which is more than proving it safe. Break `double` as the example suggests, and see what the checker says.
+
 **In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](https://amitj.me/rusticrattle/LAB.md)) and build it.
@@ -384,6 +398,11 @@ Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://www.youtube
 
 - [ ] For a stack or queue type you know well, write two things in English: its model (what a contract should see it as) and one invariant its fields always keep.
 - [ ] Write the contract of its push in English using "old" and "new". Compare it with the guide's line above.
+
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a contract with two parts](https://amitj.me/rusticrattle/play/#clamp). `InRange` is a definition of the kind that a crate keeps in `specs/`, and the two proofs are of the kind that it keeps in `proofs/`.
+- [ ] Open [a length in the type](https://amitj.me/rusticrattle/play/#vectors). Find why `first` needs no check, then add the two lines that the example suggests.
 
 **In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
@@ -452,6 +471,11 @@ Stage C, Design with contracts. 1 min. [Watch the video](https://www.youtube.com
 
 - [ ] Take a 20-line function with arithmetic and indexing. Circle every operator that would create a proof obligation, and count them.
 - [ ] For one loop in it, state the invariant and the measure in plain English.
+
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [index bounds](https://amitj.me/rusticrattle/play/#bounds). One tactic, `omega`, settles each goal. Then open [induction](https://amitj.me/rusticrattle/play/#induction), where someone had to write the proof. Which of your own functions would be of which kind?
+- [ ] Open [a proof as a chain of equations](https://amitj.me/rusticrattle/play/#chain) and replace one reason with `?`. The goal that the checker prints is the proof work that is left.
 
 **In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
@@ -646,6 +670,10 @@ Stage D, Decide. 58 s. [Watch the video](https://www.youtube.com/watch?v=nSG-JuO
 **On paper (no install)**
 
 - [ ] Write your team's inner loop today, from edit to feedback, with a time for each step. Which Rattle loop would replace each step, and what does each one give up?
+
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a hole](https://amitj.me/rusticrattle/play/#holes) and check it. The guide says that a build prints what it needs at a `?`. Here you can see that, then fill the hole.
 
 **In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 

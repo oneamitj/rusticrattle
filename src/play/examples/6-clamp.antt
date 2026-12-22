@@ -1,0 +1,25 @@
+-- A contract with two parts, as a record. `omega` proves a
+-- record of bounds field by field, and it reads min and max.
+from Prim.Native.Nat use max, min, ℕ, ◌≤◌
+from std.Path use ◌≡◌
+
+-- The code: force x into the range from lo to hi.
+abbrev clamp : ℕ → ℕ → ℕ → ℕ
+clamp lo hi x = max lo (min hi x)
+
+-- What "in range" means.
+record InRange (lo hi x : ℕ) : Type 0 where
+  above : lo ≤ x
+  below : x ≤ hi
+
+-- requires: lo ≤ hi.  ensures: the result is in range.
+clamp_in_range : (lo hi x : ℕ) → lo ≤ hi
+  → InRange lo hi (clamp lo hi x)
+clamp_in_range lo hi x h = omega
+
+-- ensures: a value that is already in range is not changed.
+clamp_keeps : (lo hi x : ℕ) → InRange lo hi x
+  → clamp lo hi x ≡ x
+clamp_keeps lo hi x r = omega
+
+-- Try it: delete `→ lo ≤ hi` and the `h`, and read the answer.

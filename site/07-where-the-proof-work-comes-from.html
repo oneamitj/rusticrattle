@@ -74,6 +74,10 @@
   <h3>On paper, no install</h3>
   <label class="task"><input type="checkbox" data-task="e7-p1"><span>Take a 20-line function with arithmetic and indexing. Circle every operator that would create a proof obligation, and count them.</span></label>
   <label class="task"><input type="checkbox" data-task="e7-p2"><span>For one loop in it, state the invariant and the measure in plain English.</span></label>
+  <h3>In your browser, with the playground</h3>
+  <label class="task"><input type="checkbox" data-task="e7-b1"><span>Open <a href="play/#bounds">index bounds</a>. One tactic, <code>omega</code>, settles each goal. Then open <a href="play/#induction">induction</a>, where someone had to write the proof. Which of your own functions would be of which kind?</span></label>
+  <label class="task"><input type="checkbox" data-task="e7-b2"><span>Open <a href="play/#chain">a proof as a chain of equations</a> and replace one reason with <code>?</code>. The goal that the checker prints is the proof work that is left.</span></label>
+  <p class="note">The <a href="play/">playground</a> checks proofs written in AnTT, the language of Rattle's contracts. It does not run Rattle code.</p>
   <h3>In the lab, with the toolchain</h3>
   <label class="task"><input type="checkbox" data-task="e7-l1"><span>In your crate, write a function that adds two <code>u8</code> values, build, and read the open goal.</span></label><figure class="sketch"><pre><code>// sketch, not from the repository
 <span class="k">fn</span> add(a: u8, b: u8) -&gt; u8 { a + b }</code></pre><figcaption>A sketch to start from. The addition can overflow, so the build should ask you for a proof.</figcaption></figure>
