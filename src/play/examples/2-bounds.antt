@@ -1,0 +1,16 @@
+-- Contracts about numbers. In Rattle, `requires` and `ensures`
+-- become goals like these, and the tactic `omega` settles
+-- linear arithmetic.
+from Prim.Native.Nat use ℕ, ◌+◌, ◌-◌, ◌/◌, ◌<◌, ◌≤◌
+
+-- requires: i + 1 < n.  ensures: i is a valid index too.
+earlier_index : (i n : ℕ) → i + 1 < n → i < n
+earlier_index i n h = omega
+
+-- The midpoint of a binary search stays inside its range.
+-- Written as lo + (hi - lo) / 2, it cannot overflow either.
+mid_above : (lo hi : ℕ) → lo < hi → lo ≤ lo + (hi - lo) / 2
+mid_above lo hi h = omega
+
+mid_below : (lo hi : ℕ) → lo < hi → lo + (hi - lo) / 2 < hi
+mid_below lo hi h = omega

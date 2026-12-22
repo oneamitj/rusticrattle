@@ -1,0 +1,11 @@
+-- A contract that is wrong by one. The checker refuses it,
+-- and `omega` answers with numbers at which the claim fails.
+from Prim.Native.Nat use ℕ, ◌<◌, ◌≤◌
+
+-- requires: i ≤ n.
+-- claims: i is a valid index of an array of length n.
+valid_index : (i n : ℕ) → i ≤ n → i < n
+valid_index i n h = omega
+
+-- Try it: change `i ≤ n` to `i < n`,
+-- or the claim to `i < n + 1`.

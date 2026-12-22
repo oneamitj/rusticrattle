@@ -62,6 +62,11 @@ Verdicts matched the native build again, and the wrong proof and the holes behav
 - **Threads did not help.** `-j 4` took as long as `-j 1` on the third workload (9.4 s against 9.5 s). I did not look into why.
 - **Browsers.** I tested Chromium only, not Firefox or Safari.
 
+**It is now a page on the site.** [`site/play/`](../../site/play/) is option B below, built: an editor, five examples and the checker in a worker. The top-level README says how it is put together. Two things came up while building it:
+
+- **Do not strip the module.** Linked with `--strip-all`, it crashed Node 22 with a segmentation fault on 12 of 16 runs of one small file. The unstripped module passed 16 of 16. Chromium ran the stripped one without trouble, but the site ships the unstripped one, which is 19 MB compressed against 17.
+- **Lowering the memory the checker is told it has saved little.** At half the figure, the module still held about 830 MiB. The reservations would have to be made lazy in the shim to do better.
+
 ## Finding 2: the compiler itself has no route to WebAssembly
 
 - **It is written in Rattle.** `rustc` cannot compile it. Rattle's syntax is close to Rust's, but the compiler's crates carry contracts and proofs in AnTT.
@@ -102,7 +107,7 @@ These apply to anything that uses WebAssembly threads, including the proof playg
 | Option | What the reader gets | Effort | Verdict |
 |---|---|---|---|
 | **A. Recorded runs** | Real compiler output for the course's exercises: open goals, a failed proof, a green build. Not editable. | Days, plus one rented 32 GiB machine for a day | Best value for this course |
-| **B. AnTT playground** | Edit and check contracts and proofs in the page, with goals for holes. No Rattle code. | 1 to 2 weeks to make the spike a product | Feasible; worth it only if the course grows a proofs track |
+| **B. AnTT playground** | Edit and check contracts and proofs in the page, with goals for holes. No Rattle code. | Built: see `site/play/` | Works in Chromium; untested elsewhere |
 | **C. Compile service** | The real compiler behind an API | A server with 16 GiB or more, sandboxing and upkeep | Works, but it is a running cost, and upstream warns against untrusted input |
 | **D. x86-64 emulator in the page** | The real compiler, client-side | Unknown | Measure first; expect unproved builds at best |
 | **E. WebAssembly back end for Rattle** | A native in-browser compiler | Months, on a fork | Not worth planning |
@@ -113,7 +118,7 @@ On option C: the Rattle README says it "should not be used for deployment or ver
 
 1. **Do not plan a WebAssembly Rattle compiler.** Nothing upstream points that way, and the part that can be ported is not the part that compiles Rattle.
 2. **For the course, record real runs (A).** The audience is solution architects deciding whether Rattle fits. Seeing what the compiler prints for each lab exercise answers that without anyone installing anything. It also produces the measurement that option D needs.
-3. **Keep the AnTT spike (B) in reserve.** It is the only genuinely interactive piece that works today.
+3. **Ship the AnTT playground (B) as an extra.** It is the only genuinely interactive piece that works today, and it is built. Test it in Firefox and Safari before promoting it.
 
 ## What I did not verify
 

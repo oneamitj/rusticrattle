@@ -1,0 +1,15 @@
+-- Ask the checker what is left to prove. A `?` is a hole:
+-- the checker prints its goal and what is known there.
+from std.Bool use Bool, false, true
+from std.Path use refl, ◌≡◌
+
+abbrev both : Bool → Bool → Bool
+both true b = b
+both false b = false
+
+-- The first case is done. The second is a hole.
+both_same : (b : Bool) → both b b ≡ b
+both_same true = refl
+both_same false = ?
+
+-- Try it: read the goal, then replace the `?` with a proof.

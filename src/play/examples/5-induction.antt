@@ -1,0 +1,20 @@
+-- Proof by induction is a recursive function.
+from std.Path use ap, refl, ◌≡◌
+
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+abbrev plus : Nat → Nat → Nat
+plus zero m = m
+plus (suc n) m = suc (plus n m)
+
+-- zero on the left computes away.
+zero_plus : (n : Nat) → plus zero n ≡ n
+zero_plus n = refl
+
+-- zero on the right needs induction: the recursive call is
+-- the hypothesis, and `ap suc` applies suc to both sides.
+plus_zero : (n : Nat) → plus n zero ≡ n
+plus_zero zero = refl
+plus_zero (suc n) = ap suc (plus_zero n)

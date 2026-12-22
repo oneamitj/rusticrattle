@@ -342,6 +342,30 @@ figcaption{font-size:15.5px;color:var(--soft);margin-top:8px}
 .pager{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:22px 0 0;border-top:2px solid var(--ink);font:600 17px/1.3 var(--display)}
 .pager a{text-decoration:none;max-width:48%} .pager small{display:block;font-weight:500;color:var(--soft);font-size:14.5px}
 .pager .nx{text-align:right;margin-left:auto}
+
+/* playground */
+.pg{margin-top:36px}
+.pg-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+.pg-bar label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 15.5px/1 var(--display);color:var(--soft)}
+.pg-bar select{font:500 15.5px/1.2 var(--display);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}
+.pg-bar .btn{cursor:pointer;padding:12px 24px} .pg-bar .btn[disabled]{opacity:.55;cursor:default}
+.pg-bar .mark{padding:11px 18px} .pg-bar kbd{font:400 13.5px/1 var(--code);color:var(--soft)}
+.pg-keys{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 8px}
+.pg-keys button{font:400 17px/1 var(--code);min-width:38px;height:38px;padding:0 8px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;cursor:pointer}
+.pg-keys button:hover{border-color:var(--act)}
+.pg-panes{display:grid;grid-template-columns:minmax(0,11fr) minmax(0,9fr);gap:16px;align-items:stretch}
+.pg-panes textarea{display:block;width:100%;min-height:440px;resize:vertical;padding:16px 18px;font:400 15px/1.6 var(--code);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;white-space:pre;overflow:auto;tab-size:2}
+.pg-out{display:flex;flex-direction:column;min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:8px}
+.pg-out p{margin:0;padding:14px 18px;border-bottom:1px solid var(--line);font:600 16.5px/1.35 var(--display)}
+.pg-out p::before{content:"";display:inline-block;width:11px;height:11px;margin-right:10px;transform:rotate(45deg);border:2px solid var(--soft)}
+.pg-out p[data-state=ok]{color:var(--proved)} .pg-out p[data-state=ok]::before{background:var(--proved);border-color:var(--proved)}
+.pg-out p[data-state=open]{color:var(--trusted)} .pg-out p[data-state=open]::before{border-color:var(--trusted)}
+.pg-out p[data-state=bad]{color:var(--act)} .pg-out p[data-state=bad]::before{border-color:var(--act);border-radius:50%}
+.pg-out p[data-state=busy]::before{border-style:dashed}
+.pg-out pre{flex:1;border:0;border-radius:0 0 8px 8px;background:none;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14.5px}
+.pg-at{font:600 1em/1.6 var(--code);color:var(--act);background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:.16em;cursor:pointer}
+@media (max-width:900px){.pg-panes{grid-template-columns:1fr}.pg-panes textarea{min-height:360px}}
+@media (max-width:560px){.pg-bar kbd{display:none}}
 .foot{margin-top:96px;border-top:1px solid var(--line);padding:28px 0 48px;font-size:16px;color:var(--soft)}
 .foot p{margin:0 0 6px;max-width:74ch}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -555,7 +579,7 @@ def bar(here=''):
     cur = lambda k: ' aria-current="page"' if k == here else ''
     return ('<a class="skip" href="#main">Skip to content</a>\n<header class="bar"><div class="wrap">\n'
             '  <a class="brand" href="#home">' + MARK + 'Rustic Rattle</a>\n'
-            '  <nav aria-label="Site"><a href="#path">Learning path</a><a href="#lab"' + cur('lab') + '>Lab</a><a href="' + COURSE_REPO + '">GitHub</a></nav>\n'
+            '  <nav aria-label="Site"><a href="#path">Learning path</a><a href="#lab"' + cur('lab') + '>Lab</a><a href="play/"' + cur('play') + '>Playground</a><a href="' + COURSE_REPO + '">GitHub</a></nav>\n'
             '  <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>\n'
             '  <button id="theme" type="button">Dark</button>\n</div></header>\n\n')
 FOOT = ('<footer class="foot"><div class="wrap">\n  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>\n'
@@ -634,6 +658,64 @@ lab_ld = [{'@type': 'TechArticle', '@id': SITE_URL + 'lab.html#article', 'headli
 write('lab.html', page(lab, 'Set up the lab | Rustic Rattle, a Rattle crash course', LAB_DESC, 'lab.html', lab_ld, here='lab',
                        extra='<link rel="alternate" type="text/markdown" title="This page as Markdown" href="%sLAB.md">\n' % SITE_URL))
 
+# the playground: Rattle's proof checker as WebAssembly. tools/build_play.sh makes the three large files beside this page.
+PLAY = os.path.join(ROOT, 'src', 'play')
+PLAY_EXAMPLES = [('1-first-proof', 'A first proof'), ('2-bounds', 'Index bounds, by arithmetic'), ('3-off-by-one', 'A contract that is off by one'),
+                 ('4-holes', 'A hole: ask what is left to prove'), ('5-induction', 'Induction')]
+PLAY_KEYS = [('→', 'arrow'), ('λ', 'lambda'), ('≡', 'equals'), ('◌', 'operator place'), ('ℕ', 'natural numbers'), ('≤', 'at most'), ('≢', 'not equal'),
+             ('×', 'pair'), ('↦', 'case arrow'), ('∙', 'then'), ('¬', 'not'), ('⊎', 'either')]
+PLAY_DESC = "Try Rattle's proof checker in your browser: write a claim and a proof in AnTT, the language of Rattle's contracts, and see whether it holds. Nothing to install."
+play = ('<article class="view" id="play">\n<div class="wrap">\n'
+        '  <div class="ep-head">\n    <a class="back" href="./">All episodes</a>\n    <p class="where">Runs in your browser. Your text is not sent anywhere.</p>\n'
+        '    <h1>Proof playground</h1>\n    <p class="one">Write a claim and its proof. Rattle\'s own proof checker says whether it holds.</p>\n  </div>\n'
+        '  <p class="notice"><strong>This checks proofs, not Rattle programs.</strong> The language here is AnTT, in which Rattle\'s contracts and proofs are written. '
+        'The Rattle compiler itself runs only on x86-64 Linux, and <a href="lab.html">the lab page</a> shows how to set that up.</p>\n\n'
+        '  <div class="pg">\n    <div class="pg-bar">\n      <label>Example <select id="pg-example"><option value="" hidden>Your own text</option></select></label>\n'
+        '      <button class="btn" id="pg-check" type="button">Check</button>\n      <button class="mark" id="pg-stop" type="button" hidden>Stop</button>\n'
+        '      <kbd>Ctrl or ⌘ + Enter</kbd>\n    </div>\n'
+        '    <div class="pg-keys" role="group" aria-label="Insert a symbol">'
+        + ''.join('<button type="button" title="Insert %s (%s)" aria-label="Insert %s">%s</button>' % (k, name, name, k) for k, name in PLAY_KEYS) + '</div>\n'
+        '    <div class="pg-panes">\n      <textarea id="pg-source" aria-label="AnTT source" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off"></textarea>\n'
+        '      <div class="pg-out">\n        <p id="pg-status" role="status" data-state="idle">Press Check to run the proof checker.</p>\n'
+        '        <pre id="pg-output" aria-label="The checker\'s messages"></pre>\n      </div>\n    </div>\n  </div>\n\n'
+        '  <div class="ep-main">\n'
+        '  <section class="sec"><h2>Using it</h2><ul>\n'
+        '    <li>The first check downloads the checker, about 19 MB. After that the browser keeps it.</li>\n'
+        '    <li>AnTT is written with symbols such as <code>→</code> and <code>≡</code>, and has no plain-text spellings for them. The row of buttons inserts them.</li>\n'
+        '    <li>Write <code>?</code> where a proof is missing. The checker prints the goal at that point and what is known there.</li>\n'
+        '    <li>A message starts with its line. Press it to go there.</li>\n'
+        '    <li>You can import from AnTT\'s standard library, such as <code>std.Bool</code>, <code>std.Nat</code>, <code>std.List</code> and <code>std.Path</code>, and from <code>native</code> and <code>Prim.Native.Nat</code> for numbers that <code>omega</code> reads.</li>\n'
+        '  </ul></section>\n\n'
+        '  <section class="sec"><h2>What it is</h2>\n'
+        '    <p>This is AnTT, the proof checker that verifies Rattle programs, built for WebAssembly from the Rattle repository with a small patch. '
+        'It gave the same verdicts as the ordinary build on every library we tried, at a few times the run time. '
+        'It is a research preview: not maintained, not security audited, and known to have holes. Anthropic did not produce or endorse this page.</p>\n'
+        '    <p>It needs a current desktop browser and up to 1.5 GB of free memory. It was tested in Chrome only.</p>\n  </section>\n\n'
+        '  <section class="sec src"><h2>Sources</h2><ul>\n'
+        '    <li><a href="' + REPO + '/blob/main/antt/README.md">AnTT\'s README</a> and <a href="' + REPO + '/blob/main/antt/docs/primer.md">its primer</a>, which teaches the language</li>\n'
+        '    <li><a href="' + COURSE_REPO + '/tree/main/research/wasm-compiler">How this build was made</a>, with the patch</li>\n'
+        '    <li><a href="NOTICE.txt">Licenses</a> of what this page runs</li>\n  </ul></section>\n  </div>\n</div>\n</article>\n\n')
+
+def deeper(text):
+    """A page one folder down: its links to the rest of the site go up one."""
+    return re.sub(r'(href|src)="(?!https?:|#|/|data:|mailto:)([^"]*)"', lambda m: '%s="../%s"' % (m.group(1), '' if m.group(2) == './' else m.group(2).replace('./#', '#', 1) if m.group(2).startswith('./#') else m.group(2)), text)
+
+os.makedirs(os.path.join(OUT, 'play'), exist_ok=True)
+play_ld = [{'@type': 'WebApplication', '@id': SITE_URL + 'play/#app', 'name': 'Rustic Rattle proof playground', 'description': PLAY_DESC, 'url': SITE_URL + 'play/', 'isPartOf': {'@id': COURSE_ID},
+            'applicationCategory': 'DeveloperApplication', 'operatingSystem': 'Any', 'browserRequirements': 'Requires WebAssembly threads', 'isAccessibleForFree': True, 'inLanguage': 'en', 'author': AUTHOR}]
+play_page = deeper(page(play, 'Proof playground | Rustic Rattle, a Rattle crash course', PLAY_DESC, 'play/', play_ld, here='play'))
+play_page = play_page.replace('href="../play/"', 'href="./"').replace('href="../NOTICE.txt"', 'href="NOTICE.txt"')
+# The page is cross-origin isolated, so what it takes from another site has to be asked for with CORS.
+play_page = play_page.replace('<link href="https://fonts.googleapis.com/', '<link crossorigin href="https://fonts.googleapis.com/')
+play_page = play_page.replace('</body>', '<script defer src="play.js"></script>\n</body>')
+write('play/index.html', play_page)
+for name in ('play.js', 'worker.js', 'sw.js'):
+    shutil.copyfile(os.path.join(PLAY, name), os.path.join(OUT, 'play', name))
+shutil.copyfile(os.path.join(PLAY, 'NOTICE.txt'), os.path.join(OUT, 'play', 'NOTICE.txt'))
+write('play/examples.json', json.dumps([{'title': title, 'source': open(os.path.join(PLAY, 'examples', name + '.antt'), encoding='utf-8').read()} for name, title in PLAY_EXAMPLES], ensure_ascii=False) + '\n')
+missing = [f for f in ('antt.wasm.gz', 'libs.js', 'std.json') if not os.path.exists(os.path.join(OUT, 'play', f))]
+if missing: print('playground: site/play/ lacks %s; run tools/build_play.sh' % ', '.join(missing))
+
 write('assets/site.css', CSS.lstrip())
 write('assets/site.js', '(async () => {\n' + SCRIPT + '})();\n')   # a plain script, so the pages also work when opened from disk
 write('assets/favicon.svg', FAVICON)
@@ -642,14 +724,14 @@ write('404.html', (head('Page not found | Rustic Rattle', 'This page does not ex
                    .replace('href="assets/', 'href="' + SITE_URL + 'assets/').replace('content="index, follow, max-snippet:-1, max-image-preview:large"', 'content="noindex"')
                    + '<body>\n<main class="wrap"><div class="hero">\n  <h1>No such page.</h1>\n  <p class="lede">The course has a home page, twelve episodes and a lab page.</p>\n'
                      '  <p class="cta"><a class="btn" href="' + SITE_URL + '">Go to the course</a></p>\n</div></main>\n</body>\n</html>\n'))
-html_pages = [''] + [slug(e) + '.html' for e in EPS] + ['lab.html']
+html_pages = [''] + [slug(e) + '.html' for e in EPS] + ['lab.html', 'play/']
 print('site: %d pages; %d of 12 episodes have a video' % (len(html_pages), sum(has_video(e['n']) for e in EPS)))
 
 # the whole site as one self-contained page, where views are switched by the address after #
 if '--single' in sys.argv:
     dest = sys.argv[sys.argv.index('--single') + 1]
     films = ''.join(re.sub(r'@@FILM(\d+)@@', lambda m: '<div class="film" data-film="%s" title="Episode %s"></div>\n\n' % (EPS[int(m.group(1)) - 1]['film'], m.group(1)), re.sub(r'<div class="player yt" data-yt=.*?</div>\n\n', '@@FILM%d@@' % k, v)) for k, v in enumerate(pages, 1))
-    one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar() + '<main id="main">\n\n' + ''.join(home) + films + lab + '</main>\n\n'
+    one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar().replace('href="play/"', 'href="%splay/"' % SITE_URL) + '<main id="main">\n\n' + ''.join(home) + films + lab + '</main>\n\n'
            + FOOT + '<script>\n(async () => {\n' + SCRIPT + '})();\n</script>\n</body>\n</html>\n')
     open(dest, 'w', encoding='utf-8').write(one)
     print('single page:', dest, len(one.encode()), 'bytes')
@@ -699,7 +781,8 @@ llms = ['# Rustic Rattle\n', '> ' + DESC + '\n', NOTE + '\n',
         '## Episodes\n',
         *['- [%d. %s](%sepisodes/%s.md): %s' % (e['n'], e['title'], SITE_URL, slug(e), plain(e['one'])) for e in EPS], '',
         '## Hands-on\n',
-        '- [Lab setup](%sLAB.md): requirements, first commands and how to start a crate of your own' % SITE_URL, '',
+        '- [Lab setup](%sLAB.md): requirements, first commands and how to start a crate of your own' % SITE_URL,
+        '- [Proof playground](%splay/): AnTT, the proof checker of Rattle, running in the browser; it checks proofs, not Rattle programs' % SITE_URL, '',
         '## Optional\n',
         *['- [%s](%s): primary source' % (name, url) for url, name in SRC.values()],
         '- [Course source on GitHub](%s): the build script and course data' % COURSE_REPO, '']
