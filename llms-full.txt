@@ -1,6 +1,6 @@
 # Rustic Rattle: the whole course
 
-> An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.
+> An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short episodes for solution architects, with a learning path, deeper notes and exercises.
 
 Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.
 
@@ -10,7 +10,7 @@ Site: https://oneamitj.github.io/rusticrattle/
 
 ## Episode 1: Why Rattle exists
 
-Stage A, Orient. 1 min 19 s. [Watch the video](https://claude.ai/artifact/LKEcMc4UCbS62rZc7wqbYc) (needs access in Claude).
+Stage A, Orient. A 2 minute read.
 
 > Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.
 
@@ -41,7 +41,7 @@ Stage A, Orient. 1 min 19 s. [Watch the video](https://claude.ai/artifact/LKEcMc
 
 - [ ] [Set up the lab](https://oneamitj.github.io/rusticrattle/LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
 
-### Transcript
+### The episode in brief
 
 Models now write code faster than any of us can read it. So who's checking it?
 
@@ -85,7 +85,7 @@ So here's a question to take with you: when a Rattle build goes green, what exac
 
 ## Episode 2: The proof chain
 
-Stage A, Orient. 1 min 12 s. [Watch the video](https://claude.ai/artifact/SDqWtRTVY1u36ZDvbxTast) (needs access in Claude).
+Stage A, Orient. A 2 minute read.
 
 > A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.
 
@@ -116,7 +116,7 @@ Stage A, Orient. 1 min 12 s. [Watch the video](https://claude.ai/artifact/SDqWtR
 - [ ] Run `bazel test //tests/runner/stack:stack_test` and read what it reports.
 - [ ] Open `tests/programs/cat` and find three things: its source, its contract, and its `BUILD.bazel`.
 
-### Transcript
+### The episode in brief
 
 Last time, our Rattle build went green. So what did that really prove? Let's follow the code.
 
@@ -155,7 +155,7 @@ It proved a property of the MIR the front end produced, not of the source you wr
 
 ## Episode 3: The guarantee, precisely
 
-Stage B, Trust. 1 min 10 s. [Watch the video](https://claude.ai/artifact/L5FgxYXqm1gKUCLEeuzyU3) (needs access in Claude).
+Stage B, Trust. A 2 minute read.
 
 > If the trusted base is sound: no undefined behaviour on any input or thread schedule, and `main`'s contract is met.
 
@@ -184,7 +184,7 @@ Stage B, Trust. 1 min 10 s. [Watch the video](https://claude.ai/artifact/L5FgxYX
 
 - [ ] In `tests/programs/cat`, find what `main` promises. Is it marked total? Write down why you think so; episode 5 has the answer.
 
-### Transcript
+### The episode in brief
 
 Last time I asked: if the front end gets your source wrong, what did the proof prove? The answer: the code the front end produced, not the code you wrote.
 
@@ -225,7 +225,7 @@ The borrow checker and the proof generator are not on the list: their output is 
 
 ## Episode 4: The trusted base and its holes
 
-Stage B, Trust. 1 min 12 s. [Watch the video](https://claude.ai/artifact/6iLBSb25jQBGyn2fck8Ugv) (needs access in Claude).
+Stage B, Trust. A 2 minute read.
 
 > The list of things you must trust is short enough to read, and the team documents where it has leaked.
 
@@ -253,9 +253,9 @@ Stage B, Trust. 1 min 12 s. [Watch the video](https://claude.ai/artifact/6iLBSb2
 
 **In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
 
-- [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole the video did not mention.
+- [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole this episode did not mention.
 
-### Transcript
+### The episode in brief
 
 Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.
 
@@ -293,7 +293,7 @@ The contracts. A machine checks the proofs; nothing checks that a contract says 
 
 ## Episode 5: Assurance tiers
 
-Stage C, Design with contracts. 58 s. [Watch the video](https://claude.ai/artifact/AEhhgbpWoF3WzV2yJhNAKk) (needs access in Claude).
+Stage C, Design with contracts. A 2 minute read.
 
 > Each function chooses how much it promises, from no contract at all up to `#[total]`.
 
@@ -325,7 +325,7 @@ Stage C, Design with contracts. 58 s. [Watch the video](https://claude.ai/artifa
 - [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](https://oneamitj.github.io/rusticrattle/LAB.md)) and build it.
 - [ ] Add an `ensures` to one function and build again. Read what the build now asks you to prove.
 
-### Transcript
+### The episode in brief
 
 You don't have to prove everything at once. Rattle lets you choose how much each function promises, one step at a time.
 
@@ -359,7 +359,7 @@ One reasonable split: pure core logic such as parsers, codecs, state machines an
 
 ## Episode 6: Specs, models and invariants
 
-Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://claude.ai/artifact/B6kMuPXajxqq1nnVHUYKrL) (needs access in Claude).
+Stage C, Design with contracts. A 2 minute read.
 
 > Contracts are written with definitions kept in `specs/`, and those definitions are what a reviewer ends up trusting.
 
@@ -389,7 +389,7 @@ Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://claude.ai/a
 
 - [ ] The guide points to `tests/programs/vec/app` for a worked crate. Find one definition in its `specs/` that a contract in `src/` uses, and follow it in both directions.
 
-### Transcript
+### The episode in brief
 
 A contract is only as good as the words it's written in. So let's see where those words live.
 
@@ -426,7 +426,7 @@ Someone has to: they are the part no machine validates. Plan for a reviewer who 
 
 ## Episode 7: Where the proof work comes from
 
-Stage C, Design with contracts. 1 min. [Watch the video](https://claude.ai/artifact/CToW73R6so6h9RbeEdEgxP) (needs access in Claude).
+Stage C, Design with contracts. A 2 minute read.
 
 > Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.
 
@@ -458,7 +458,7 @@ Stage C, Design with contracts. 1 min. [Watch the video](https://claude.ai/artif
 - [ ] In your crate, write a function that adds two `u8` values, build, and read the open goal.
 - [ ] Close that goal three ways: a `requires`, `wrapping_add`, or a wider return type. Which contract would your callers prefer?
 
-### Transcript
+### The episode in brief
 
 So where does the proof work actually come from? Mostly from ordinary code, one small operator at a time.
 
@@ -492,7 +492,7 @@ Treat it as a rough cost estimate. Arithmetic, indexing and loops produce many s
 
 ## Episode 8: Foreign code, unsafe and axioms
 
-Stage C, Design with contracts. 1 min 1 s. [Watch the video](https://claude.ai/artifact/NcNtUWYsj4UsNSnBYsikQ1) (needs access in Claude).
+Stage C, Design with contracts. A 2 minute read.
 
 > The proof stops at every border with code Rattle cannot see. What crosses it is assumed.
 
@@ -523,7 +523,7 @@ Stage C, Design with contracts. 1 min 1 s. [Watch the video](https://claude.ai/a
 
 - [ ] Build a program from the repository and look at the axioms the build reports. Is the list empty for `tests/programs/cat`?
 
-### Transcript
+### The episode in brief
 
 Sooner or later, your proved program has to call code that Rattle can't see. So what happens to the proof at that border?
 
@@ -556,7 +556,7 @@ Count every foreign call, every unsafe block and every axiom. Each is a place wh
 
 ## Episode 9: Threads and async
 
-Stage C, Design with contracts. 52 s. [Watch the video](https://claude.ai/artifact/VMsVw58Lj2P8egajJfgE4g) (needs access in Claude).
+Stage C, Design with contracts. A 1 minute read.
 
 > The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.
 
@@ -587,7 +587,7 @@ Stage C, Design with contracts. 52 s. [Watch the video](https://claude.ai/artifa
 
 - [ ] Find a threaded program under `tests/` and check which kind of mutex it uses, plain or leveled.
 
-### Transcript
+### The episode in brief
 
 Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.
 
@@ -620,7 +620,7 @@ Wherever a hang is worse than a crash: long-running services, control loops, any
 
 ## Episode 10: Build and the dev loop
 
-Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87fzs9hfxnNn) (needs access in Claude).
+Stage D, Decide. A 2 minute read.
 
 > Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.
 
@@ -639,7 +639,7 @@ Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87
 - `rattle build --unproved` works without Bazel and supports `--incremental` and `--watch`.
 - After editing the compiler or the logic, `./bootstrap.sh build/rattle` rebuilds from your existing compiler in about 45 minutes. A healthy source build can be silent for an hour.
 - The tests run unverified programs, so the README says to run them in a sandbox.
-- Also missing, beyond the four in the video: unwind tables, `static mut`, `union`, `repr(packed)`, `asm!` and `include_bytes!`.
+- Also missing, beyond the four named above: unwind tables, `static mut`, `union`, `repr(packed)`, `asm!` and `include_bytes!`.
 
 ### Try it
 
@@ -651,7 +651,7 @@ Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87
 
 - [ ] Time three things on your machine: the first `bazel run //tests/programs/cat`, a second run with no change, and a `.dev` recheck after a one-line edit.
 
-### Transcript
+### The episode in brief
 
 Let's talk about the day to day. What does it actually feel like to build with Rattle?
 
@@ -684,7 +684,7 @@ Check three things: Linux x86-64 build machines with enough memory; a codebase t
 
 ## Episode 11: Agents and review
 
-Stage D, Decide. 54 s. [Watch the video](https://claude.ai/artifact/8ARnLnc6aWhtt88mSz8CQX) (needs access in Claude).
+Stage D, Decide. A 1 minute read.
 
 > If models write the code and the proofs, people are left reviewing the contracts.
 
@@ -713,7 +713,7 @@ Stage D, Decide. 54 s. [Watch the video](https://claude.ai/artifact/8ARnLnc6aWht
 
 - [ ] Copy the two skills from `skills/` into your coding tool and ask the model to add a contract to a small function. Review only the contract. Did it say enough?
 
-### Transcript
+### The episode in brief
 
 Here's the bet behind Rattle. If models are going to write most of our code, something has to check that it's correct.
 
@@ -746,7 +746,7 @@ A person who owns the requirement. One workable rule: treat any change to a cont
 
 ## Episode 12: Is Rattle a fit?
 
-Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/APgfSp3Gc1smDBih8RmjCh) (needs access in Claude).
+Stage D, Decide. A 1 minute read.
 
 > Not for production, narrow for now, and a rich place to learn ideas that will outlast the tool.
 
@@ -775,7 +775,7 @@ Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/APgfSp3Gc1sm
 - [ ] Read `examples/zlib/README.md` and find the example's top-level contract. Can you explain it to a colleague in two sentences?
 - [ ] The capstone: prove one small pure function of your own from end to end, such as a checksum or a bounds calculation. Write the contract first.
 
-### Transcript
+### The episode in brief
 
 So, twelve episodes later: is Rattle a fit for you? Let's be honest about it together.
 

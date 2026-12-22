@@ -87,7 +87,7 @@ EXTRA = {
     'You can run the compiler\'s own proofs with <code>bazel test //compiler:proved //compiler:verdicts</code>. Allow 32 GiB of memory and the better part of an hour.'],
   paper=['Write the trusted base of one system you ship: compiler, libraries, CI, cloud. Mark the items anyone on your team has actually read.',
          'From the known holes, pick the two your build process is most exposed to. Write the habit that closes each, such as clean builds in CI.'],
-  lab=['Read <code>rattle/docs/THREAT_MODEL.md</code> end to end; it is the primary source for this episode. Note one hole the video did not mention.']),
+  lab=['Read <code>rattle/docs/THREAT_MODEL.md</code> end to end; it is the primary source for this episode. Note one hole this episode did not mention.']),
  5: dict(deep=[
     'A crate-wide <code>#![total]</code> or <code>#![never_panics]</code> sets the default, and <code>#[partial]</code> opts a single function out of a crate-wide total.',
     'Total code does no IO because a system call may block, which would break the promise to terminate.',
@@ -142,7 +142,7 @@ EXTRA = {
     '<code>rattle build --unproved</code> works without Bazel and supports <code>--incremental</code> and <code>--watch</code>.',
     'After editing the compiler or the logic, <code>./bootstrap.sh build/rattle</code> rebuilds from your existing compiler in about 45 minutes. A healthy source build can be silent for an hour.',
     'The tests run unverified programs, so the README says to run them in a sandbox.',
-    'Also missing, beyond the four in the video: unwind tables, <code>static mut</code>, <code>union</code>, <code>repr(packed)</code>, <code>asm!</code> and <code>include_bytes!</code>.'],
+    'Also missing, beyond the four named above: unwind tables, <code>static mut</code>, <code>union</code>, <code>repr(packed)</code>, <code>asm!</code> and <code>include_bytes!</code>.'],
   paper=['Write your team\'s inner loop today, from edit to feedback, with a time for each step. Which Rattle loop would replace each step, and what does each one give up?'],
   lab=['Time three things on your machine: the first <code>bazel run //tests/programs/cat</code>, a second run with no change, and a <code>.dev</code> recheck after a one-line edit.']),
  11: dict(deep=[

@@ -1,6 +1,6 @@
 # Episode 2: The proof chain
 
-Stage A, Orient. 1 min 12 s. [Watch the video](https://claude.ai/artifact/SDqWtRTVY1u36ZDvbxTast) (needs access in Claude).
+Stage A, Orient. A 2 minute read.
 
 > A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.
 
@@ -31,7 +31,7 @@ Stage A, Orient. 1 min 12 s. [Watch the video](https://claude.ai/artifact/SDqWtR
 - [ ] Run `bazel test //tests/runner/stack:stack_test` and read what it reports.
 - [ ] Open `tests/programs/cat` and find three things: its source, its contract, and its `BUILD.bazel`.
 
-## Transcript
+## The episode in brief
 
 Last time, our Rattle build went green. So what did that really prove? Let's follow the code.
 

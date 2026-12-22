@@ -1,6 +1,6 @@
 # Episode 12: Is Rattle a fit?
 
-Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/APgfSp3Gc1smDBih8RmjCh) (needs access in Claude).
+Stage D, Decide. A 1 minute read.
 
 > Not for production, narrow for now, and a rich place to learn ideas that will outlast the tool.
 
@@ -29,7 +29,7 @@ Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/APgfSp3Gc1sm
 - [ ] Read `examples/zlib/README.md` and find the example's top-level contract. Can you explain it to a colleague in two sentences?
 - [ ] The capstone: prove one small pure function of your own from end to end, such as a checksum or a bounds calculation. Write the contract first.
 
-## Transcript
+## The episode in brief
 
 So, twelve episodes later: is Rattle a fit for you? Let's be honest about it together.
 

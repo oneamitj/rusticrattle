@@ -6,18 +6,18 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const watched = load('rattle-course-watched'), done = load('rattle-course-done');
 const boxes = $$('[data-task]');
 function paint() {
-  $$('[data-mark]').forEach(b => { const on = !!watched[b.dataset.mark]; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Watched' : 'Mark as watched'; });
+  $$('[data-mark]').forEach(b => { const on = !!watched[b.dataset.mark]; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Done' : 'Mark as done'; });
   $$('[data-ep]').forEach(el => el.classList.toggle('done', !!watched[el.dataset.ep]));
   boxes.forEach(b => { b.checked = !!done[b.dataset.task]; });
   const w = Object.values(watched).filter(Boolean).length;
-  $('#count').textContent = w + ' of 12 watched';
+  $('#count').textContent = w + ' of 12 done';
   $('#done').textContent = boxes.filter(b => b.checked).length + ' of ' + boxes.length + ' exercises';
   $('#meter').style.setProperty('--p', (w / 12 * 100) + '%');
   let next = 1; while (next <= 12 && watched[next]) next++;
   const go = $('#go');   // only the home page has it
   if (!go) return;
   if (w && next <= 12) { go.href = '#episode-' + next; go.textContent = 'Continue with episode ' + next; }
-  else if (w) { go.href = '#episode-1'; go.textContent = 'Watch again from episode 1'; }
+  else if (w) { go.href = '#episode-1'; go.textContent = 'Start again from episode 1'; }
 }
 $$('[data-mark]').forEach(b => b.addEventListener('click', () => { watched[b.dataset.mark] = !watched[b.dataset.mark]; save('rattle-course-watched', watched); paint(); }));
 boxes.forEach(b => b.addEventListener('change', () => { done[b.dataset.task] = b.checked; save('rattle-course-done', done); paint(); }));

@@ -1,6 +1,6 @@
 # Episode 9: Threads and async
 
-Stage C, Design with contracts. 52 s. [Watch the video](https://claude.ai/artifact/VMsVw58Lj2P8egajJfgE4g) (needs access in Claude).
+Stage C, Design with contracts. A 1 minute read.
 
 > The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.
 
@@ -31,7 +31,7 @@ Stage C, Design with contracts. 52 s. [Watch the video](https://claude.ai/artifa
 
 - [ ] Find a threaded program under `tests/` and check which kind of mutex it uses, plain or leveled.
 
-## Transcript
+## The episode in brief
 
 Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.
 

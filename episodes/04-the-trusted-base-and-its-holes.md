@@ -1,6 +1,6 @@
 # Episode 4: The trusted base and its holes
 
-Stage B, Trust. 1 min 12 s. [Watch the video](https://claude.ai/artifact/6iLBSb25jQBGyn2fck8Ugv) (needs access in Claude).
+Stage B, Trust. A 2 minute read.
 
 > The list of things you must trust is short enough to read, and the team documents where it has leaked.
 
@@ -28,9 +28,9 @@ Stage B, Trust. 1 min 12 s. [Watch the video](https://claude.ai/artifact/6iLBSb2
 
 **In the lab (needs the toolchain, see [LAB.md](../LAB.md))**
 
-- [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole the video did not mention.
+- [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole this episode did not mention.
 
-## Transcript
+## The episode in brief
 
 Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.
 

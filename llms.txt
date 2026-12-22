@@ -1,10 +1,10 @@
 # Rustic Rattle
 
-> An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.
+> An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short episodes for solution architects, with a learning path, deeper notes and exercises.
 
 Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.
 
-The course has four stages: Orient (episodes 1 and 2); Trust (episodes 3 and 4); Design with contracts (episodes 5 to 9); Decide (episodes 10 to 12). Every episode has key points, deeper notes, exercises on paper and in a lab, a transcript of the narration, and a checkpoint question with a model answer.
+The course has four stages: Orient (episodes 1 and 2); Trust (episodes 3 and 4); Design with contracts (episodes 5 to 9); Decide (episodes 10 to 12). Every episode has a short version, key points, deeper notes, exercises on paper and in a lab, and a checkpoint question with a model answer.
 
 ## Course
 

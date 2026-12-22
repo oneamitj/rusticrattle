@@ -8,7 +8,8 @@ Writes, at the repository root:
   llms.txt, llms-full.txt, course.json                                   for AI agents
   sitemap.xml, robots.txt, .nojekyll                                     for crawlers and GitHub Pages
 
-Needs Python 3 only. An episode whose video exists at media/epNN.mp4 gets a video player and video metadata.
+Needs Python 3 only. Videos are optional: an episode whose video exists at media/epNN.mp4 gets a player and video metadata, and the
+others are short reads.
 `--single PATH` also writes the whole site as one self-contained page (used for the copy kept in Claude)."""
 import datetime, html, json, os, re, sys
 from site_extra import EXTRA, LAB_BODY
@@ -25,12 +26,12 @@ SRC = {
     'threat': (REPO + '/blob/main/rattle/docs/THREAT_MODEL.md', 'Threat model'),
     'build': (REPO + '/blob/main/rattle/README.md', 'Compiler README (building from source)'),
 }
-# The learning path: each stage, what you can do after it, rough times, and its episodes.
+# The learning path: each stage, what you can do after it, rough times (watching, unused, the rest; reading time is counted from the words), and its episodes.
 STAGES = [
-    ('A', 'Orient', 'You can say what a green build proves and draw the proof chain from memory.', 'Watch 3 min, study 20 min, lab 30 min', [1, 2]),
-    ('B', 'Trust', 'You can state the guarantee precisely and list what it rests on, holes included.', 'Watch 3 min, study 25 min, lab 45 min', [3, 4]),
-    ('C', 'Design with contracts', 'You can choose a tier for a function, read a contract and its specs, estimate proof effort, and count the borders where proof stops.', 'Watch 5 min, study 1 hour, lab half a day', [5, 6, 7, 8, 9]),
-    ('D', 'Decide', 'You can run the build loop, set a review rule for agent-written proofs, and write a one-page fit note.', 'Watch 3 min, study 30 min, lab half a day', [10, 11, 12]),
+    ('A', 'Orient', 'You can say what a green build proves and draw the proof chain from memory.', ('3 min', '4 min', 'study 20 min, lab 30 min'), [1, 2]),
+    ('B', 'Trust', 'You can state the guarantee precisely and list what it rests on, holes included.', ('3 min', '4 min', 'study 25 min, lab 45 min'), [3, 4]),
+    ('C', 'Design with contracts', 'You can choose a tier for a function, read a contract and its specs, estimate proof effort, and count the borders where proof stops.', ('5 min', '9 min', 'study 1 hour, lab half a day'), [5, 6, 7, 8, 9]),
+    ('D', 'Decide', 'You can run the build loop, set a review rule for agent-written proofs, and write a one-page fit note.', ('3 min', '5 min', 'study 30 min, lab half a day'), [10, 11, 12]),
 ]
 scripts = json.load(open(os.path.join(ROOT, 'src', 'transcripts.json'), encoding='utf-8'))
 
@@ -185,10 +186,16 @@ def has_video(n): return os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4'
 
 total = sum(e['secs'] for e in EPS)
 mins = round(total / 60)
-WORD = {12: 'twelve', 13: 'thirteen', 14: 'fourteen'}.get(mins, str(mins))
+# Videos are optional. Without them an episode is a short read, and the site words itself that way.
+ALL_VIDEO = all(has_video(e['n']) for e in EPS)
+def words(e): return sum(len(re.sub(r'<[^>]+>', '', t).split()) for t in e['points']) + sum(len(t.split()) for t in scripts[e['n'] - 1])
+def read_min(e): return max(1, -(-words(e) // 220))             # rounded up, at 220 words a minute
+READ_TOTAL = round(sum(words(e) for e in EPS) / 220)
+def length(e): return mmss(e['secs']) if has_video(e['n']) else '%d min' % read_min(e)
+def stage_time(t, ns): return ('Watch ' + t[0] if ALL_VIDEO else 'Read %d min' % round(sum(words(EPS[n - 1]) for n in ns) / 220)) + ', ' + t[2]
 stage_of = {n: (k, name) for k, name, _, _, ns in STAGES for n in ns}
 DESC = ('An unofficial crash course on Rattle, Anthropic\'s research-preview language that proves code correct down to the '
-        'executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.')
+        'executable. Twelve short episodes for solution architects, with a learning path, deeper notes and exercises.')
 
 CSS = r'''
 :root{--paper:#e6d8b8;--surface:#f5ecd6;--ink:#261b10;--soft:#6b5a43;--line:#c9b68f;--act:#9d3a10;--proved:#4a2c14;--trusted:#7d5103;--tested:#2f5279;--wash:#dac9a2;
@@ -267,7 +274,7 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .tt strong{display:block;font:800 21px/1.2 var(--display);letter-spacing:-.015em}
 .tt span{display:block;font-size:16.5px;color:var(--soft);margin-top:2px}
 .len{font:500 15px/1 var(--display);color:var(--soft);font-variant-numeric:tabular-nums}
-.stop.done .len::after{content:" watched";color:var(--proved)}
+.stop.done .len::after{content:" \2713";color:var(--proved)}
 @media (max-width:820px){.stage{grid-template-columns:1fr}.stage-h{padding-bottom:16px}.stops{margin-left:11px}}
 
 /* episode and lab pages */
@@ -291,9 +298,7 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .player{background:#000;border-radius:8px;overflow:hidden}
 .player video{display:block;width:100%;height:auto;aspect-ratio:16/9}
 .film{width:100%}.film.live{height:min(72vh,calc((100vw - 48px)*.5625 + 110px));min-height:340px}
-.nofilm{border:2px dashed var(--line);border-radius:8px;padding:22px 24px;display:flex;flex-direction:column;gap:6px}
-.nofilm strong{font:800 20px/1.2 var(--display)} .nofilm span{color:var(--soft);font-size:16.5px}
-.under{display:flex;justify-content:flex-end;margin-top:12px}
+.under{display:flex;justify-content:flex-end;margin-top:40px}
 .mark{font:600 15px/1 var(--display);padding:11px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
 .mark[aria-pressed=true]{border-color:var(--proved);color:var(--proved);background:var(--wash)}
 .mark[aria-pressed=true]::before{content:"\2713\00a0"}
@@ -368,7 +373,7 @@ def head(title, desc, path='', jsonld=None, single=False, extra=''):
 home = ['''<section class="view on" id="home" data-title="Rustic Rattle: a crash course on Rattle">
 <div class="wrap">
 <div class="hero">
-  <h1>Proofs in the build, in %s minutes.</h1>
+  <h1>Proofs in the build, in twelve short lessons.</h1>
   <p class="lede">Rustic Rattle is an unofficial crash course on Rattle, Anthropic's research language where a function carries a contract and the compiler will not produce a binary until the proof checks. Twelve short episodes for solution architects: what that buys you, what it assumes, and where it could fit.</p>
   <p class="cta"><a class="btn" id="go" href="#episode-1">Start with episode 1</a><a class="btn ghost" href="#path">See the learning path</a></p>
   <figure class="chain">
@@ -388,20 +393,22 @@ home = ['''<section class="view on" id="home" data-title="Rustic Rattle: a crash
 
 <div class="path" id="path">
   <h2>The learning path</h2>
-  <p>Twelve episodes in four stages. Every episode page has the video, key points, deeper notes and exercises. Pick how far you go; the order stays the same, and the times are estimates.</p>
+  <p>Twelve episodes in four stages. Every episode page has %s, deeper notes and exercises. Pick how far you go; the order stays the same, and the times are estimates.</p>
   <div class="ways">
-    <div><b>Watch</b><i>about %d minutes</i><p>The twelve videos in order. Enough to hold a conversation about what Rattle proves and what it assumes.</p></div>
+    %s
     <div><b>Study</b><i>about 2 hours</i><p>Add the deeper notes and the on-paper exercises. No install needed: a notebook and your own codebase are enough.</p></div>
     <div><b>Build</b><i>a weekend</i><p>Add the lab exercises. You need an x86-64 Linux machine, so <a href="#lab">set up the lab</a> first.</p></div>
   </div>
   <ol class="rail">
-''' % (WORD, mins)]
+''' % ('the video, key points' if ALL_VIDEO else 'the episode in brief, key points',
+       '<div><b>Watch</b><i>about %d minutes</i><p>The twelve videos in order. Enough to hold a conversation about what Rattle proves and what it assumes.</p></div>' % mins if ALL_VIDEO else
+       '<div><b>Read</b><i>about %d minutes</i><p>The twelve episodes in order, each in brief with its key points. Enough to hold a conversation about what Rattle proves and what it assumes.</p></div>' % READ_TOTAL)]
 for k, name, can, time, ns in STAGES:
-    home.append('    <li class="stage"><div class="stage-h"><h3>%s</h3><p>%s</p><p class="time">%s</p></div>\n      <ol class="stops">\n' % (name, can, time))
+    home.append('    <li class="stage"><div class="stage-h"><h3>%s</h3><p>%s</p><p class="time">%s</p></div>\n      <ol class="stops">\n' % (name, can, stage_time(time, ns)))
     for n in ns:
         e = EPS[n - 1]
         home.append('        <li class="stop" data-ep="%d"><a href="#episode-%d"><span class="node" aria-hidden="true"></span><span class="no">%d</span>'
-                    '<span class="tt"><strong>%s</strong><span>%s</span></span><span class="len">%s</span></a></li>\n' % (n, n, n, e['title'], e['blurb'], mmss(e['secs'])))
+                    '<span class="tt"><strong>%s</strong><span>%s</span></span><span class="len">%s</span></a></li>\n' % (n, n, n, e['title'], e['blurb'], length(e)))
     home.append('      </ol></li>\n')
 home.append('  </ol>\n</div>\n</div>\n</section>\n\n')
 
@@ -418,30 +425,30 @@ pages = []
 for e in EPS:
     n = e['n']; k, sname = stage_of[n]; x = EXTRA[n]; pid = 'e%d' % n
     p = ['<article class="view" id="episode-%d" data-title="Episode %d: %s | Rustic Rattle">\n<div class="wrap">\n' % (n, n, html.escape(e['title']))]
-    p.append('<header class="ep-head"><a class="back" href="#path">All episodes</a>\n  <p class="where">Episode %d of 12, in %s. %s, narrated with captions.</p>\n  <h1>%s</h1>\n  <p class="one">%s</p></header>\n'
-             % (n, sname, spoken(e['secs']), e['title'], e['one']))
+    p.append('<header class="ep-head"><a class="back" href="#path">All episodes</a>\n  <p class="where">Episode %d of 12, in %s. %s.</p>\n  <h1>%s</h1>\n  <p class="one">%s</p></header>\n'
+             % (n, sname, spoken(e['secs']) + ', narrated with captions' if has_video(n) else 'A %d minute read' % read_min(e), e['title'], e['one']))
     p.append('<div class="ep-grid">\n<div class="ep-main">\n')
+    tx = '<section class="sec script" id="%s-transcript"><h2>%s</h2>\n%s</section>\n\n' % (pid, 'Transcript' if has_video(n) else 'The episode in brief', ''.join('  <p>%s</p>\n' % html.escape(t, quote=False) for t in scripts[n - 1]))
     if has_video(n):
-        p.append('<div class="player"><video controls preload="metadata" playsinline src="media/ep%02d.mp4"></video></div>\n' % n)
+        p.append('<div class="player"><video controls preload="metadata" playsinline src="media/ep%02d.mp4"></video></div>\n\n' % n)
     else:
-        p.append('<div class="film" data-film="%s" title="Episode %d: %s"><div class="nofilm"><strong>This episode\'s video isn\'t on this site yet.</strong>'
-                 '<span>The full narration is in the <a href="#%s-transcript">transcript</a> below. If you have been given access, you can <a href="%s">watch it in Claude</a>.</span></div></div>\n'
-                 % (e['film'], n, html.escape(e['title']), pid, e['film']))
-    p.append('<div class="under"><button class="mark" type="button" data-mark="%d" aria-pressed="false">Mark as watched</button></div>\n\n' % n)
+        p.append('@@FILM%d@@' % n + tx)   # no video file: the narration leads the page as text
     p.append('<section class="sec" id="%s-points"><h2>Key points</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li>%s</li>\n' % t for t in e['points'])))
     if e.get('extra'): p.append(e['extra'] + '\n\n')
-    p.append('<section class="sec" id="%s-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository\'s own documents.</p><ul>\n%s</ul></section>\n\n'
+    p.append('<section class="sec" id="%s-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the episode, from the repository\'s own documents.</p><ul>\n%s</ul></section>\n\n'
              % (pid, ''.join('  <li>%s</li>\n' % d for d in x['deep'])))
     p.append('<section class="sec try" id="%s-try"><h2>Try it</h2>\n  <p class="note">Tick what you finish. The marks stay in this browser.</p>\n  <h3>On paper, no install</h3>\n%s  <h3>In the lab, with the toolchain</h3>\n%s'
              '  <p class="note">New to the lab? <a href="#lab">Set it up here</a>.</p>\n</section>\n\n' % (pid, tasks(n, 'p', x['paper']), tasks(n, 'l', x['lab'])))
-    p.append('<section class="sec script" id="%s-transcript"><h2>Transcript</h2>\n%s</section>\n\n' % (pid, ''.join('  <p>%s</p>\n' % html.escape(t, quote=False) for t in scripts[n - 1])))
+    if has_video(n): p.append(tx)
     p.append('<section class="sec check" id="%s-checkpoint"><h2>%s</h2>\n  <details><summary>Show a model answer</summary>\n%s  </details></section>\n\n' % (pid, e['q'], ''.join('    <p>%s</p>\n' % a for a in e['a'])))
     p.append('<section class="sec src" id="%s-sources"><h2>Sources</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li><a href="%s">%s</a></li>\n' % SRC[s] for s in e['src']) + '  <li><a href="%sepisodes/%s.md">This episode as Markdown</a></li>\n' % (SITE_URL, slug(e))))
     prev = '<a class="pv" href="#episode-%d"><small>Previous</small>%s</a>' % (n - 1, EPS[n - 2]['title']) if n > 1 else ''
     nxt = ('<a class="nx" href="#episode-%d"><small>Next</small>%s</a>' % (n + 1, EPS[n]['title'])) if n < 12 else '<a class="nx" href="#path"><small>That is the course</small>Back to the learning path</a>'
+    p.append('<div class="under"><button class="mark" type="button" data-mark="%d" aria-pressed="false">Mark as done</button></div>\n' % n)
     p.append('<nav class="pager" aria-label="Episodes">%s%s</nav>\n</div>\n' % (prev, nxt))
     p.append('<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul>'
-             + ''.join('<li><a href="#%s-%s">%s</a></li>' % (pid, a, b) for a, b in (('points', 'Key points'), ('deeper', 'Go deeper'), ('try', 'Try it'), ('transcript', 'Transcript'), ('checkpoint', 'Checkpoint'), ('sources', 'Sources')))
+             + ''.join('<li><a href="#%s-%s">%s</a></li>' % (pid, a, b) for a, b in ((('points', 'Key points'), ('deeper', 'Go deeper'), ('try', 'Try it'), ('transcript', 'Transcript'), ('checkpoint', 'Checkpoint'), ('sources', 'Sources')) if has_video(n) else
+                                                                                    (('transcript', 'In brief'), ('points', 'Key points'), ('deeper', 'Go deeper'), ('try', 'Try it'), ('checkpoint', 'Checkpoint'), ('sources', 'Sources'))))
              + '</ul><p>Episodes</p><ol class="dots">' + DOTS + '</ol></aside>\n</div>\n</div>\n</article>\n\n')
     pages.append(''.join(p))
 
@@ -457,18 +464,18 @@ const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } cat
 const watched = load('rattle-course-watched'), done = load('rattle-course-done');
 const boxes = $$('[data-task]');
 function paint() {
-  $$('[data-mark]').forEach(b => { const on = !!watched[b.dataset.mark]; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Watched' : 'Mark as watched'; });
+  $$('[data-mark]').forEach(b => { const on = !!watched[b.dataset.mark]; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Done' : 'Mark as done'; });
   $$('[data-ep]').forEach(el => el.classList.toggle('done', !!watched[el.dataset.ep]));
   boxes.forEach(b => { b.checked = !!done[b.dataset.task]; });
   const w = Object.values(watched).filter(Boolean).length;
-  $('#count').textContent = w + ' of 12 watched';
+  $('#count').textContent = w + ' of 12 done';
   $('#done').textContent = boxes.filter(b => b.checked).length + ' of ' + boxes.length + ' exercises';
   $('#meter').style.setProperty('--p', (w / 12 * 100) + '%');
   let next = 1; while (next <= 12 && watched[next]) next++;
   const go = $('#go');   // only the home page has it
   if (!go) return;
   if (w && next <= 12) { go.href = '#episode-' + next; go.textContent = 'Continue with episode ' + next; }
-  else if (w) { go.href = '#episode-1'; go.textContent = 'Watch again from episode 1'; }
+  else if (w) { go.href = '#episode-1'; go.textContent = 'Start again from episode 1'; }
 }
 $$('[data-mark]').forEach(b => b.addEventListener('click', () => { watched[b.dataset.mark] = !watched[b.dataset.mark]; save('rattle-course-watched', watched); paint(); }));
 boxes.forEach(b => b.addEventListener('change', () => { done[b.dataset.task] = b.checked; save('rattle-course-done', done); paint(); }));
@@ -523,7 +530,7 @@ def bar(here=''):
     return ('<a class="skip" href="#main">Skip to content</a>\n<header class="bar"><div class="wrap">\n'
             '  <a class="brand" href="#home">' + MARK + 'Rustic Rattle</a>\n'
             '  <nav aria-label="Site"><a href="#path">Learning path</a><a href="#lab"' + cur('lab') + '>Lab</a><a href="' + COURSE_REPO + '">GitHub</a></nav>\n'
-            '  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>\n'
+            '  <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>\n'
             '  <button id="theme" type="button">Dark</button>\n</div></header>\n\n')
 FOOT = ('<footer class="foot"><div class="wrap">\n  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>\n'
         '  <p>Built from the <a href="' + REPO + '">Rattle repository</a> as it stood in December 2026. The course source is on <a href="' + COURSE_REPO + '">GitHub</a>.</p>\n'
@@ -549,7 +556,7 @@ def ep_title(e): return '%s (episode %d) | Rustic Rattle, a Rattle crash course'
 
 def lesson(e, full=False):
     d = {'@type': 'LearningResource', '@id': ep_url(e) + '#lesson', 'name': e['title'], 'url': ep_url(e), 'position': e['n'],
-         'learningResourceType': 'Lesson', 'timeRequired': iso(e['secs']), 'description': plain(e['one'])}
+         'learningResourceType': 'Lesson', 'timeRequired': iso(e['secs']) if has_video(e['n']) else 'PT%dM' % read_min(e), 'description': plain(e['one'])}
     if full:
         d.update({'isPartOf': {'@id': COURSE_ID}, 'inLanguage': 'en', 'isAccessibleForFree': True, 'author': AUTHOR, 'datePublished': '2026-12-22', 'dateModified': TODAY,
                   'teaches': [plain(t) for t in e['points']], 'educationalLevel': 'Intermediate',
@@ -566,7 +573,7 @@ home_ld = [
     {'@type': 'WebSite', '@id': SITE_ID, 'url': SITE_URL, 'name': 'Rustic Rattle', 'description': DESC, 'inLanguage': 'en', 'author': AUTHOR},
     {'@type': 'Course', '@id': COURSE_ID, 'name': 'Rustic Rattle: a crash course on Rattle', 'description': DESC, 'url': SITE_URL, 'inLanguage': 'en',
      'isAccessibleForFree': True, 'educationalLevel': 'Intermediate', 'provider': AUTHOR, 'author': AUTHOR, 'datePublished': '2026-12-22', 'dateModified': TODAY,
-     'timeRequired': iso(total), 'numberOfLessons': 12, 'image': SITE_URL + 'assets/og.png',
+     'timeRequired': iso(total) if ALL_VIDEO else 'PT%dM' % READ_TOTAL, 'numberOfLessons': 12, 'image': SITE_URL + 'assets/og.png',
      'audience': {'@type': 'Audience', 'audienceType': 'Solution architects and software engineers'},
      'about': [{'@type': 'ComputerLanguage', 'name': 'Rattle', 'url': REPO}, 'Formal verification', 'Proof-carrying code', 'Software contracts'],
      'teaches': [can for _, _, can, _, _ in STAGES],
@@ -579,7 +586,7 @@ write('index.html', page(''.join(home), HOME_TITLE, HOME_DESC, '', home_ld))
 # one page per episode
 for e, view in zip(EPS, pages):
     n = e['n']
-    view = view.replace('<li><a href="#episode-%d" data-ep="%d"' % (n, n), '<li><a aria-current="page" href="#episode-%d" data-ep="%d"' % (n, n))
+    view = view.replace('@@FILM%d@@' % n, '').replace('<li><a href="#episode-%d" data-ep="%d"' % (n, n), '<li><a aria-current="page" href="#episode-%d" data-ep="%d"' % (n, n))
     ld = [lesson(e, full=True),
           {'@type': 'BreadcrumbList', 'itemListElement': [
               {'@type': 'ListItem', 'position': 1, 'name': 'Rustic Rattle', 'item': SITE_URL},
@@ -613,7 +620,8 @@ print('site: %d pages; %d of 12 episodes have a video file' % (len(html_pages), 
 # the whole site as one self-contained page, where views are switched by the address after #
 if '--single' in sys.argv:
     dest = sys.argv[sys.argv.index('--single') + 1]
-    one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar() + '<main id="main">\n\n' + ''.join(home) + ''.join(pages) + lab + '</main>\n\n'
+    films = ''.join(re.sub(r'@@FILM(\d+)@@', lambda m: '<div class="film" data-film="%s" title="Episode %s"></div>\n\n' % (EPS[int(m.group(1)) - 1]['film'], m.group(1)), v) for v in pages)
+    one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar() + '<main id="main">\n\n' + ''.join(home) + films + lab + '</main>\n\n'
            + FOOT + '<script>\n(async () => {\n' + SCRIPT + '})();\n</script>\n</body>\n</html>\n')
     open(dest, 'w', encoding='utf-8').write(one)
     print('single page:', dest, len(one.encode()), 'bytes')
@@ -631,16 +639,16 @@ index = ['# Episodes\n']
 for e in EPS:
     n = e['n']; k, sname = stage_of[n]; x = EXTRA[n]
     t = lambda item: md(item[0] if isinstance(item, tuple) else item)
-    doc = ['# Episode %d: %s\n' % (n, e['title']), 'Stage %s, %s. %s. [Watch the video](%s) (needs access in Claude).\n' % (k, sname, spoken(e['secs']), e['film']),
+    doc = ['# Episode %d: %s\n' % (n, e['title']), 'Stage %s, %s. %s\n' % (k, sname, '%s. [Watch the video](%s).' % (spoken(e['secs']), ep_url(e)) if has_video(n) else 'A %d minute read.' % read_min(e)),
            '> ' + md(e['one']) + '\n', '## Key points\n', *['- ' + md(pt) for pt in e['points']], '',
            '## Go deeper\n', *['- ' + md(d) for d in x['deep']], '',
            '## Try it\n', '**On paper (no install)**\n', *['- [ ] ' + t(i) for i in x['paper']], '',
            '**In the lab (needs the toolchain, see [LAB.md](../LAB.md))**\n', *['- [ ] ' + t(i) for i in x['lab']], '',
-           '## Transcript\n', *[line + '\n' for line in scripts[n - 1]],
+           '## %s\n' % ('Transcript' if has_video(n) else 'The episode in brief'), *[line + '\n' for line in scripts[n - 1]],
            '## Checkpoint\n', '**' + md(e['q']) + '**\n', '<details><summary>A model answer</summary>\n', *[md(a) + '\n' for a in e['a']], '</details>\n',
            '## Sources\n', *['- [%s](%s)' % (SRC[s][1], SRC[s][0]) for s in e['src']], '']
     open(os.path.join(ROOT, 'episodes', slug(e) + '.md'), 'w', encoding='utf-8').write('\n'.join(doc))
-    index.append('%d. [%s](%s.md) (%s): %s' % (n, e['title'], slug(e), mmss(e['secs']), md(e['blurb'])))
+    index.append('%d. [%s](%s.md) (%s): %s' % (n, e['title'], slug(e), length(e), md(e['blurb'])))
 open(os.path.join(ROOT, 'episodes', 'README.md'), 'w', encoding='utf-8').write('\n'.join(index) + '\n')
 print('episodes/: 12 files')
 
@@ -655,7 +663,7 @@ NOTE = ('Rattle is a research preview: not maintained, not security audited, not
         'Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.')
 llms = ['# Rustic Rattle\n', '> ' + DESC + '\n', NOTE + '\n',
         'The course has four stages: ' + '; '.join('%s (episodes %d %s %d)' % (name, ns[0], 'and' if len(ns) == 2 else 'to', ns[-1]) for _, name, _, _, ns in STAGES) + '. '
-        'Every episode has key points, deeper notes, exercises on paper and in a lab, a transcript of the narration, and a checkpoint question with a model answer.\n',
+        'Every episode has a short version, key points, deeper notes, exercises on paper and in a lab, and a checkpoint question with a model answer.\n',
         '## Course\n',
         '- [Home page and learning path](%s): the four stages, what each one teaches and how long it takes' % SITE_URL,
         '- [Whole course in one file](%sllms-full.txt): every episode and the lab guide as Markdown' % SITE_URL,
@@ -676,9 +684,9 @@ full.append('---\n\n' + re.sub(r'^(#+) ', r'#\1 ', open(os.path.join(ROOT, 'LAB.
 write('llms-full.txt', '\n'.join(full))
 write('course.json', json.dumps({
     'name': 'Rustic Rattle', 'description': DESC, 'url': SITE_URL, 'language': 'en', 'updated': TODAY, 'note': NOTE, 'source': COURSE_REPO,
-    'about': {'name': 'Rattle', 'url': REPO}, 'duration_seconds': total,
-    'stages': [{'id': k, 'name': name, 'outcome': can, 'time': time, 'episodes': ns} for k, name, can, time, ns in STAGES],
-    'episodes': [{'number': e['n'], 'title': e['title'], 'stage': stage_of[e['n']][1], 'duration_seconds': e['secs'], 'summary': plain(e['one']),
+    'about': {'name': 'Rattle', 'url': REPO}, 'reading_minutes': READ_TOTAL,
+    'stages': [{'id': k, 'name': name, 'outcome': can, 'time': stage_time(time, ns), 'episodes': ns} for k, name, can, time, ns in STAGES],
+    'episodes': [{'number': e['n'], 'title': e['title'], 'stage': stage_of[e['n']][1], 'reading_minutes': read_min(e), **({'video_seconds': e['secs']} if has_video(e['n']) else {}), 'summary': plain(e['one']),
                   'url': ep_url(e), 'markdown': SITE_URL + 'episodes/' + slug(e) + '.md', 'has_video_file': has_video(e['n']),
                   'key_points': [md(t) for t in e['points']], 'checkpoint': {'question': md(e['q']), 'answer': ' '.join(md(a) for a in e['a'])},
                   'exercises': {'on_paper': len(EXTRA[e['n']]['paper']), 'in_the_lab': len(EXTRA[e['n']]['lab'])},

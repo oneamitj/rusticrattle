@@ -30,14 +30,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html#lesson","name":"The trusted base and its holes","url":"https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html","position":4,"learningResourceType":"Lesson","timeRequired":"PT1M12S","description":"The list of things you must trust is short enough to read, and the team documents where it has leaked.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["Trusted: the proof checker, whose kernel is new and has not been read line by line; the front end; the definitions; the machine model, build tools and compiler executable.","A known hole: stale cache files have accepted false statements, so clean and rebuild after changing a library.","A contract can say less than it appears to. The proof only covers what is written.","An audit by AI agents found no wrong output from the proved back end when no foreign code was involved, and dozens of bugs in the front end, foreign-function handling and contracts."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/04-the-trusted-base-and-its-holes.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Trust","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"The trusted base and its holes","item":"https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html#lesson","name":"The trusted base and its holes","url":"https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html","position":4,"learningResourceType":"Lesson","timeRequired":"PT2M","description":"The list of things you must trust is short enough to read, and the team documents where it has leaked.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["Trusted: the proof checker, whose kernel is new and has not been read line by line; the front end; the definitions; the machine model, build tools and compiler executable.","A known hole: stale cache files have accepted false statements, so clean and rebuild after changing a library.","A contract can say less than it appears to. The proof only covers what is written.","An audit by AI agents found no wrong output from the proved back end when no foreign code was involved, and dozens of bugs in the front end, foreign-function handling and contracts."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/04-the-trusted-base-and-its-holes.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Trust","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"The trusted base and its holes","item":"https://oneamitj.github.io/rusticrattle/04-the-trusted-base-and-its-holes.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="var(--act)"/><path d="M12.5 10v12M12.5 16h9" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
   <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
-  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>
   <button id="theme" type="button">Dark</button>
 </div></header>
 
@@ -46,13 +46,22 @@
 <article class="view on" id="episode-4" data-title="Episode 4: The trusted base and its holes | Rustic Rattle">
 <div class="wrap">
 <header class="ep-head"><a class="back" href="./#path">All episodes</a>
-  <p class="where">Episode 4 of 12, in Trust. 1 min 12 s, narrated with captions.</p>
+  <p class="where">Episode 4 of 12, in Trust. A 2 minute read.</p>
   <h1>The trusted base and its holes</h1>
   <p class="one">The list of things you must trust is short enough to read, and the team documents where it has leaked.</p></header>
 <div class="ep-grid">
 <div class="ep-main">
-<div class="film" data-film="https://claude.ai/artifact/6iLBSb25jQBGyn2fck8Ugv" title="Episode 4: The trusted base and its holes"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e4-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/6iLBSb25jQBGyn2fck8Ugv">watch it in Claude</a>.</span></div></div>
-<div class="under"><button class="mark" type="button" data-mark="4" aria-pressed="false">Mark as watched</button></div>
+<section class="sec script" id="e4-transcript"><h2>The episode in brief</h2>
+  <p>Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.</p>
+  <p>First, the proof checker itself. Its core is new, and nobody has read it line by line yet.</p>
+  <p>Second, the front end, which turns your source into MIR and reads your contracts. It's known to get some programs wrong.</p>
+  <p>Third, the definitions: what MIR means, what the theorems claim, and the standard library's own contracts.</p>
+  <p>And fourth, the machine model, the build tools, and the compiler program itself.</p>
+  <p>The team is refreshingly open about the holes. Stale cache files have let false statements through, so after changing a library you clean everything and rebuild.</p>
+  <p>And a contract can say less than it seems to.</p>
+  <p>They also tested it hard. AI agents attacked the code and found no wrong output from the proved back end, but dozens of bugs in the front end and in contracts.</p>
+  <p>So here's a thought: where would you look first, the proofs or the contracts?</p>
+</section>
 
 <section class="sec" id="e4-points"><h2>Key points</h2><ul>
   <li>Trusted: the proof checker, whose kernel is new and has not been read line by line; the front end; the definitions; the machine model, build tools and compiler executable.</li>
@@ -61,7 +70,7 @@
   <li>An audit by AI agents found no wrong output from the proved back end when no foreign code was involved, and dozens of bugs in the front end, foreign-function handling and contracts.</li>
 </ul></section>
 
-<section class="sec" id="e4-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+<section class="sec" id="e4-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the episode, from the repository's own documents.</p><ul>
   <li>The full list in the threat model: AnTT's kernel, elaborator and cache; the front end; the definitions (MIR semantics, the theorem statements, standard-library contracts); the machine model; the driver; the <code>rattle</code> executable; and Bazel, the build and its caches.</li>
   <li>Known holes it names: stale AnTT caches that accepted false statements, custom axioms, editing files while a build runs, contracts that mislead, and foreign-function contracts taken as axioms.</li>
   <li>Not trusted: the borrow checker and the proof generator.</li>
@@ -75,20 +84,8 @@
   <label class="task"><input type="checkbox" data-task="e4-p1"><span>Write the trusted base of one system you ship: compiler, libraries, CI, cloud. Mark the items anyone on your team has actually read.</span></label>
   <label class="task"><input type="checkbox" data-task="e4-p2"><span>From the known holes, pick the two your build process is most exposed to. Write the habit that closes each, such as clean builds in CI.</span></label>
   <h3>In the lab, with the toolchain</h3>
-  <label class="task"><input type="checkbox" data-task="e4-l1"><span>Read <code>rattle/docs/THREAT_MODEL.md</code> end to end; it is the primary source for this episode. Note one hole the video did not mention.</span></label>
+  <label class="task"><input type="checkbox" data-task="e4-l1"><span>Read <code>rattle/docs/THREAT_MODEL.md</code> end to end; it is the primary source for this episode. Note one hole this episode did not mention.</span></label>
   <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
-</section>
-
-<section class="sec script" id="e4-transcript"><h2>Transcript</h2>
-  <p>Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.</p>
-  <p>First, the proof checker itself. Its core is new, and nobody has read it line by line yet.</p>
-  <p>Second, the front end, which turns your source into MIR and reads your contracts. It's known to get some programs wrong.</p>
-  <p>Third, the definitions: what MIR means, what the theorems claim, and the standard library's own contracts.</p>
-  <p>And fourth, the machine model, the build tools, and the compiler program itself.</p>
-  <p>The team is refreshingly open about the holes. Stale cache files have let false statements through, so after changing a library you clean everything and rebuild.</p>
-  <p>And a contract can say less than it seems to.</p>
-  <p>They also tested it hard. AI agents attacked the code and found no wrong output from the proved back end, but dozens of bugs in the front end and in contracts.</p>
-  <p>So here's a thought: where would you look first, the proofs or the contracts?</p>
 </section>
 
 <section class="sec check" id="e4-checkpoint"><h2>Where would you look first, the proofs or the contracts?</h2>
@@ -101,9 +98,10 @@
   <li><a href="https://oneamitj.github.io/rusticrattle/episodes/04-the-trusted-base-and-its-holes.md">This episode as Markdown</a></li>
 </ul></section>
 
+<div class="under"><button class="mark" type="button" data-mark="4" aria-pressed="false">Mark as done</button></div>
 <nav class="pager" aria-label="Episodes"><a class="pv" href="03-the-guarantee-precisely.html"><small>Previous</small>The guarantee, precisely</a><a class="nx" href="05-assurance-tiers.html"><small>Next</small>Assurance tiers</a></nav>
 </div>
-<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e4-points">Key points</a></li><li><a href="#e4-deeper">Go deeper</a></li><li><a href="#e4-try">Try it</a></li><li><a href="#e4-transcript">Transcript</a></li><li><a href="#e4-checkpoint">Checkpoint</a></li><li><a href="#e4-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a aria-current="page" href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e4-transcript">In brief</a></li><li><a href="#e4-points">Key points</a></li><li><a href="#e4-deeper">Go deeper</a></li><li><a href="#e4-try">Try it</a></li><li><a href="#e4-checkpoint">Checkpoint</a></li><li><a href="#e4-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a aria-current="page" href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
 </div>
 </div>
 </article>

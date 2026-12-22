@@ -1,6 +1,6 @@
 # Episode 10: Build and the dev loop
 
-Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87fzs9hfxnNn) (needs access in Claude).
+Stage D, Decide. A 2 minute read.
 
 > Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.
 
@@ -19,7 +19,7 @@ Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87
 - `rattle build --unproved` works without Bazel and supports `--incremental` and `--watch`.
 - After editing the compiler or the logic, `./bootstrap.sh build/rattle` rebuilds from your existing compiler in about 45 minutes. A healthy source build can be silent for an hour.
 - The tests run unverified programs, so the README says to run them in a sandbox.
-- Also missing, beyond the four in the video: unwind tables, `static mut`, `union`, `repr(packed)`, `asm!` and `include_bytes!`.
+- Also missing, beyond the four named above: unwind tables, `static mut`, `union`, `repr(packed)`, `asm!` and `include_bytes!`.
 
 ## Try it
 
@@ -31,7 +31,7 @@ Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87
 
 - [ ] Time three things on your machine: the first `bazel run //tests/programs/cat`, a second run with no change, and a `.dev` recheck after a one-line edit.
 
-## Transcript
+## The episode in brief
 
 Let's talk about the day to day. What does it actually feel like to build with Rattle?
 

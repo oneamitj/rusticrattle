@@ -29,14 +29,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html#lesson","name":"Why Rattle exists","url":"https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html","position":1,"learningResourceType":"Lesson","timeRequired":"PT1M19S","description":"Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["Tests check the inputs someone thought of. A proof covers every input, and a machine checks the proof.","Rattle looks like Rust. A function can carry a contract, written in a proof assistant called AnTT.","The compiler turns each contract into proof obligations. A failed proof fails the build. Opting out with --unproved removes every guarantee.","The project states three goals: correctness, fast compilation and fast binaries. Its README bets that smarter models can help write the proofs.","It is a research preview, released on 17 December 2026 under Apache 2.0, for x86-64 Linux only."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/01-why-rattle-exists.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Orient","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Why Rattle exists","item":"https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html#lesson","name":"Why Rattle exists","url":"https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html","position":1,"learningResourceType":"Lesson","timeRequired":"PT2M","description":"Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["Tests check the inputs someone thought of. A proof covers every input, and a machine checks the proof.","Rattle looks like Rust. A function can carry a contract, written in a proof assistant called AnTT.","The compiler turns each contract into proof obligations. A failed proof fails the build. Opting out with --unproved removes every guarantee.","The project states three goals: correctness, fast compilation and fast binaries. Its README bets that smarter models can help write the proofs.","It is a research preview, released on 17 December 2026 under Apache 2.0, for x86-64 Linux only."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/01-why-rattle-exists.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Orient","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Why Rattle exists","item":"https://oneamitj.github.io/rusticrattle/01-why-rattle-exists.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="var(--act)"/><path d="M12.5 10v12M12.5 16h9" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
   <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
-  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>
   <button id="theme" type="button">Dark</button>
 </div></header>
 
@@ -45,13 +45,23 @@
 <article class="view on" id="episode-1" data-title="Episode 1: Why Rattle exists | Rustic Rattle">
 <div class="wrap">
 <header class="ep-head"><a class="back" href="./#path">All episodes</a>
-  <p class="where">Episode 1 of 12, in Orient. 1 min 19 s, narrated with captions.</p>
+  <p class="where">Episode 1 of 12, in Orient. A 2 minute read.</p>
   <h1>Why Rattle exists</h1>
   <p class="one">Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.</p></header>
 <div class="ep-grid">
 <div class="ep-main">
-<div class="film" data-film="https://claude.ai/artifact/LKEcMc4UCbS62rZc7wqbYc" title="Episode 1: Why Rattle exists"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e1-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/LKEcMc4UCbS62rZc7wqbYc">watch it in Claude</a>.</span></div></div>
-<div class="under"><button class="mark" type="button" data-mark="1" aria-pressed="false">Mark as watched</button></div>
+<section class="sec script" id="e1-transcript"><h2>The episode in brief</h2>
+  <p>Models now write code faster than any of us can read it. So who's checking it?</p>
+  <p>We test, of course. But tests only cover the inputs somebody thought of.</p>
+  <p>A proof is different. It covers every input, and a machine can check it for you.</p>
+  <p>That's the idea behind Rattle, a research language from Anthropic. If you know Rust, it will feel familiar.</p>
+  <p>Here's the new part: a function can carry a contract, a promise about its result.</p>
+  <p>The compiler turns that promise into things it has to prove. And if even one proof fails, the build fails. You get no program at all.</p>
+  <p>Better still, the proof follows your program all the way down, to the very bytes the processor runs.</p>
+  <p>The project has 3 goals: correct programs, fast compiling, and fast programs. And its bet is that smarter models can help write the proofs.</p>
+  <p>One thing to keep in mind. Rattle is a research preview. Nobody maintains it, and it isn't ready for production.</p>
+  <p>So here's a question to take with you: when a Rattle build goes green, what exactly has been proved?</p>
+</section>
 
 <section class="sec" id="e1-points"><h2>Key points</h2><ul>
   <li>Tests check the inputs someone thought of. A proof covers every input, and a machine checks the proof.</li>
@@ -70,7 +80,7 @@
 }</code></pre>
 <figcaption>From the Rattle guide. <code>ensures</code> states what holds when the function returns, and <code>#[total]</code> adds that it never panics and terminates.</figcaption></figure></section>
 
-<section class="sec" id="e1-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+<section class="sec" id="e1-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the episode, from the repository's own documents.</p><ul>
   <li>The repository has three parts: <code>rattle/</code> (compiler, program logic and standard library), <code>antt/</code> (the AnTT proof assistant, in which contracts and proofs are written) and <code>x86-model/</code> (a formal model of x86 and Linux).</li>
   <li>Contract clauses never run. <code>requires</code> is not checked at run time; it exists only as something callers must prove.</li>
   <li>In the <code>max</code> example, <code>larger</code> is defined in <code>specs/Lib.antt</code> as a function on natural numbers, and the function has a single goal: its return value meets the <code>ensures</code>.</li>
@@ -88,19 +98,6 @@
   <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
 </section>
 
-<section class="sec script" id="e1-transcript"><h2>Transcript</h2>
-  <p>Models now write code faster than any of us can read it. So who's checking it?</p>
-  <p>We test, of course. But tests only cover the inputs somebody thought of.</p>
-  <p>A proof is different. It covers every input, and a machine can check it for you.</p>
-  <p>That's the idea behind Rattle, a research language from Anthropic. If you know Rust, it will feel familiar.</p>
-  <p>Here's the new part: a function can carry a contract, a promise about its result.</p>
-  <p>The compiler turns that promise into things it has to prove. And if even one proof fails, the build fails. You get no program at all.</p>
-  <p>Better still, the proof follows your program all the way down, to the very bytes the processor runs.</p>
-  <p>The project has 3 goals: correct programs, fast compiling, and fast programs. And its bet is that smarter models can help write the proofs.</p>
-  <p>One thing to keep in mind. Rattle is a research preview. Nobody maintains it, and it isn't ready for production.</p>
-  <p>So here's a question to take with you: when a Rattle build goes green, what exactly has been proved?</p>
-</section>
-
 <section class="sec check" id="e1-checkpoint"><h2>When a Rattle build goes green, what exactly has been proved?</h2>
   <details><summary>Show a model answer</summary>
     <p><strong>Proved:</strong> every obligation the compiler generated from your contracts was checked by AnTT. If the trusted base is sound, no run of the binary has undefined behaviour and <code>main</code>'s contract is met.</p>
@@ -114,9 +111,10 @@
   <li><a href="https://oneamitj.github.io/rusticrattle/episodes/01-why-rattle-exists.md">This episode as Markdown</a></li>
 </ul></section>
 
+<div class="under"><button class="mark" type="button" data-mark="1" aria-pressed="false">Mark as done</button></div>
 <nav class="pager" aria-label="Episodes"><a class="nx" href="02-the-proof-chain.html"><small>Next</small>The proof chain</a></nav>
 </div>
-<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e1-points">Key points</a></li><li><a href="#e1-deeper">Go deeper</a></li><li><a href="#e1-try">Try it</a></li><li><a href="#e1-transcript">Transcript</a></li><li><a href="#e1-checkpoint">Checkpoint</a></li><li><a href="#e1-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a aria-current="page" href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e1-transcript">In brief</a></li><li><a href="#e1-points">Key points</a></li><li><a href="#e1-deeper">Go deeper</a></li><li><a href="#e1-try">Try it</a></li><li><a href="#e1-checkpoint">Checkpoint</a></li><li><a href="#e1-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a aria-current="page" href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
 </div>
 </div>
 </article>

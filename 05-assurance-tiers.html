@@ -30,14 +30,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html#lesson","name":"Assurance tiers","url":"https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html","position":5,"learningResourceType":"Lesson","timeRequired":"PT0M58S","description":"Each function chooses how much it promises, from no contract at all up to #[total].","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["No contract: no undefined behaviour, and no IO except through arguments or a static. It may panic or never return.","requires { P }: every verified caller proves P, and nothing checks it at run time. ensures { Q }: Q holds if the function returns.","#[never_panics]: it does not panic. #[total]: it does not panic and terminates if no thread is starved, so total code does no IO.","#[unconfined] allows exit and any IO, and Rust-dialect crates generally default to it. A crate-wide #![total] or #![never_panics] sets a default, and #[partial] opts one function out.","Rust-dialect code is proved safe with no contracts or handwritten proofs. It can still panic, run forever or print the wrong answer."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/05-assurance-tiers.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Assurance tiers","item":"https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html#lesson","name":"Assurance tiers","url":"https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html","position":5,"learningResourceType":"Lesson","timeRequired":"PT2M","description":"Each function chooses how much it promises, from no contract at all up to #[total].","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["No contract: no undefined behaviour, and no IO except through arguments or a static. It may panic or never return.","requires { P }: every verified caller proves P, and nothing checks it at run time. ensures { Q }: Q holds if the function returns.","#[never_panics]: it does not panic. #[total]: it does not panic and terminates if no thread is starved, so total code does no IO.","#[unconfined] allows exit and any IO, and Rust-dialect crates generally default to it. A crate-wide #![total] or #![never_panics] sets a default, and #[partial] opts one function out.","Rust-dialect code is proved safe with no contracts or handwritten proofs. It can still panic, run forever or print the wrong answer."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/05-assurance-tiers.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Assurance tiers","item":"https://oneamitj.github.io/rusticrattle/05-assurance-tiers.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="var(--act)"/><path d="M12.5 10v12M12.5 16h9" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
   <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
-  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>
   <button id="theme" type="button">Dark</button>
 </div></header>
 
@@ -46,13 +46,20 @@
 <article class="view on" id="episode-5" data-title="Episode 5: Assurance tiers | Rustic Rattle">
 <div class="wrap">
 <header class="ep-head"><a class="back" href="./#path">All episodes</a>
-  <p class="where">Episode 5 of 12, in Design with contracts. 58 s, narrated with captions.</p>
+  <p class="where">Episode 5 of 12, in Design with contracts. A 2 minute read.</p>
   <h1>Assurance tiers</h1>
   <p class="one">Each function chooses how much it promises, from no contract at all up to <code>#[total]</code>.</p></header>
 <div class="ep-grid">
 <div class="ep-main">
-<div class="film" data-film="https://claude.ai/artifact/AEhhgbpWoF3WzV2yJhNAKk" title="Episode 5: Assurance tiers"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e5-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/AEhhgbpWoF3WzV2yJhNAKk">watch it in Claude</a>.</span></div></div>
-<div class="under"><button class="mark" type="button" data-mark="5" aria-pressed="false">Mark as watched</button></div>
+<section class="sec script" id="e5-transcript"><h2>The episode in brief</h2>
+  <p>You don't have to prove everything at once. Rattle lets you choose how much each function promises, one step at a time.</p>
+  <p>With no contract at all, a function still has no undefined behaviour. It may panic, or never return.</p>
+  <p>Add requires, and every caller must prove your condition. Nothing checks it while the program runs.</p>
+  <p>Add ensures, and you promise what is true when the function returns.</p>
+  <p>Never panics is the next step up. And total means it never panics and it finishes, so total code does no input or output.</p>
+  <p>And here's a gentle way in. Code in the Rust dialect is proved safe with no contracts and no proofs by hand. It can still panic, or print the wrong answer.</p>
+  <p>So think about your own system: which parts deserve total, and which are fine with just safe?</p>
+</section>
 
 <section class="sec" id="e5-points"><h2>Key points</h2><ul>
   <li>No contract: no undefined behaviour, and no IO except through arguments or a static. It may panic or never return.</li>
@@ -62,7 +69,7 @@
   <li>Rust-dialect code is proved safe with no contracts or handwritten proofs. It can still panic, run forever or print the wrong answer.</li>
 </ul></section>
 
-<section class="sec" id="e5-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+<section class="sec" id="e5-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the episode, from the repository's own documents.</p><ul>
   <li>A crate-wide <code>#![total]</code> or <code>#![never_panics]</code> sets the default, and <code>#[partial]</code> opts a single function out of a crate-wide total.</li>
   <li>Total code does no IO because a system call may block, which would break the promise to terminate.</li>
   <li>The Rust dialect is chosen with <code>#![dialect(Rust)]</code> or a <code>.rs</code> file. There, overflow and out-of-bounds indexing panic instead of creating proof obligations, floats can be NaN, and every type you declare can be dropped.</li>
@@ -81,16 +88,6 @@
   <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
 </section>
 
-<section class="sec script" id="e5-transcript"><h2>Transcript</h2>
-  <p>You don't have to prove everything at once. Rattle lets you choose how much each function promises, one step at a time.</p>
-  <p>With no contract at all, a function still has no undefined behaviour. It may panic, or never return.</p>
-  <p>Add requires, and every caller must prove your condition. Nothing checks it while the program runs.</p>
-  <p>Add ensures, and you promise what is true when the function returns.</p>
-  <p>Never panics is the next step up. And total means it never panics and it finishes, so total code does no input or output.</p>
-  <p>And here's a gentle way in. Code in the Rust dialect is proved safe with no contracts and no proofs by hand. It can still panic, or print the wrong answer.</p>
-  <p>So think about your own system: which parts deserve total, and which are fine with just safe?</p>
-</section>
-
 <section class="sec check" id="e5-checkpoint"><h2>Which parts of your system deserve <code>#[total]</code>, and which are fine with just safe?</h2>
   <details><summary>Show a model answer</summary>
     <p>One reasonable split: pure core logic such as parsers, codecs, state machines and arithmetic is where total pays off, because total code does no IO anyway. Code that talks to the outside world has to be unconfined, so aim there for memory safety and clear <code>ensures</code> clauses.</p>
@@ -101,9 +98,10 @@
   <li><a href="https://oneamitj.github.io/rusticrattle/episodes/05-assurance-tiers.md">This episode as Markdown</a></li>
 </ul></section>
 
+<div class="under"><button class="mark" type="button" data-mark="5" aria-pressed="false">Mark as done</button></div>
 <nav class="pager" aria-label="Episodes"><a class="pv" href="04-the-trusted-base-and-its-holes.html"><small>Previous</small>The trusted base and its holes</a><a class="nx" href="06-specs-models-and-invariants.html"><small>Next</small>Specs, models and invariants</a></nav>
 </div>
-<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e5-points">Key points</a></li><li><a href="#e5-deeper">Go deeper</a></li><li><a href="#e5-try">Try it</a></li><li><a href="#e5-transcript">Transcript</a></li><li><a href="#e5-checkpoint">Checkpoint</a></li><li><a href="#e5-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a aria-current="page" href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e5-transcript">In brief</a></li><li><a href="#e5-points">Key points</a></li><li><a href="#e5-deeper">Go deeper</a></li><li><a href="#e5-try">Try it</a></li><li><a href="#e5-checkpoint">Checkpoint</a></li><li><a href="#e5-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a aria-current="page" href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
 </div>
 </div>
 </article>

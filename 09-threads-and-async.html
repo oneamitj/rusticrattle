@@ -30,14 +30,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html#lesson","name":"Threads and async","url":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html","position":9,"learningResourceType":"Lesson","timeRequired":"PT0M52S","description":"The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["A plain Mutex needs no proofs but may deadlock.","Mutex<T, Leveled> gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.","Rattle proves deadlock freedom only if main is #[total].","Pinning is part of the language: futures are polled through &pin mut. async fn and async blocks can carry contract clauses; async closures cannot yet.","A program is a single process, and the library cannot start another."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Threads and async","item":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html#lesson","name":"Threads and async","url":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html","position":9,"learningResourceType":"Lesson","timeRequired":"PT1M","description":"The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["A plain Mutex needs no proofs but may deadlock.","Mutex<T, Leveled> gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.","Rattle proves deadlock freedom only if main is #[total].","Pinning is part of the language: futures are polled through &pin mut. async fn and async blocks can carry contract clauses; async closures cannot yet.","A program is a single process, and the library cannot start another."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Threads and async","item":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="var(--act)"/><path d="M12.5 10v12M12.5 16h9" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
   <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
-  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>
+  <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>
   <button id="theme" type="button">Dark</button>
 </div></header>
 
@@ -46,13 +46,19 @@
 <article class="view on" id="episode-9" data-title="Episode 9: Threads and async | Rustic Rattle">
 <div class="wrap">
 <header class="ep-head"><a class="back" href="./#path">All episodes</a>
-  <p class="where">Episode 9 of 12, in Design with contracts. 52 s, narrated with captions.</p>
+  <p class="where">Episode 9 of 12, in Design with contracts. A 1 minute read.</p>
   <h1>Threads and async</h1>
   <p class="one">The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.</p></header>
 <div class="ep-grid">
 <div class="ep-main">
-<div class="film" data-film="https://claude.ai/artifact/VMsVw58Lj2P8egajJfgE4g" title="Episode 9: Threads and async"><div class="nofilm"><strong>This episode's video isn't on this site yet.</strong><span>The full narration is in the <a href="#e9-transcript">transcript</a> below. If you have been given access, you can <a href="https://claude.ai/artifact/VMsVw58Lj2P8egajJfgE4g">watch it in Claude</a>.</span></div></div>
-<div class="under"><button class="mark" type="button" data-mark="9" aria-pressed="false">Mark as watched</button></div>
+<section class="sec script" id="e9-transcript"><h2>The episode in brief</h2>
+  <p>Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.</p>
+  <p>A plain mutex needs no proof at all. But be careful: it can still deadlock.</p>
+  <p>A leveled mutex gives every lock a number. You show that locks are taken from the highest level down, and that every guard is released.</p>
+  <p>Then Rattle proves there is no deadlock. One condition: main has to be total.</p>
+  <p>Async is built in, too. Pinning is part of the language, and async functions carry contracts just like any other.</p>
+  <p>And one limit to keep in mind: a Rattle program is a single process. So where would deadlock freedom matter most in your system?</p>
+</section>
 
 <section class="sec" id="e9-points"><h2>Key points</h2><ul>
   <li>A plain <code>Mutex</code> needs no proofs but may deadlock.</li>
@@ -62,7 +68,7 @@
   <li>A program is a single process, and the library cannot start another.</li>
 </ul></section>
 
-<section class="sec" id="e9-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository's own documents.</p><ul>
+<section class="sec" id="e9-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the episode, from the repository's own documents.</p><ul>
   <li><code>lock()</code> and <code>join()</code> need no <code>unwrap()</code>. Dropping a <code>JoinHandle</code> detaches its thread.</li>
   <li><code>Relaxed</code> atomics behave like acquires or releases.</li>
   <li><code>Pin&lt;&amp;mut T&gt;</code> is an alias for <code>&amp;pin mut T</code>, and a struct field marked <code>pin</code> is pinned too.</li>
@@ -80,15 +86,6 @@
   <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
 </section>
 
-<section class="sec script" id="e9-transcript"><h2>Transcript</h2>
-  <p>Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.</p>
-  <p>A plain mutex needs no proof at all. But be careful: it can still deadlock.</p>
-  <p>A leveled mutex gives every lock a number. You show that locks are taken from the highest level down, and that every guard is released.</p>
-  <p>Then Rattle proves there is no deadlock. One condition: main has to be total.</p>
-  <p>Async is built in, too. Pinning is part of the language, and async functions carry contracts just like any other.</p>
-  <p>And one limit to keep in mind: a Rattle program is a single process. So where would deadlock freedom matter most in your system?</p>
-</section>
-
 <section class="sec check" id="e9-checkpoint"><h2>Where would deadlock freedom matter most in your system?</h2>
   <details><summary>Show a model answer</summary>
     <p>Wherever a hang is worse than a crash: long-running services, control loops, anything that holds several locks at once. Those are the places where leveled locks and a total <code>main</code> earn their cost.</p>
@@ -100,9 +97,10 @@
   <li><a href="https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md">This episode as Markdown</a></li>
 </ul></section>
 
+<div class="under"><button class="mark" type="button" data-mark="9" aria-pressed="false">Mark as done</button></div>
 <nav class="pager" aria-label="Episodes"><a class="pv" href="08-foreign-code-unsafe-and-axioms.html"><small>Previous</small>Foreign code, unsafe and axioms</a><a class="nx" href="10-build-and-the-dev-loop.html"><small>Next</small>Build and the dev loop</a></nav>
 </div>
-<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e9-points">Key points</a></li><li><a href="#e9-deeper">Go deeper</a></li><li><a href="#e9-try">Try it</a></li><li><a href="#e9-transcript">Transcript</a></li><li><a href="#e9-checkpoint">Checkpoint</a></li><li><a href="#e9-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a aria-current="page" href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
+<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul><li><a href="#e9-transcript">In brief</a></li><li><a href="#e9-points">Key points</a></li><li><a href="#e9-deeper">Go deeper</a></li><li><a href="#e9-try">Try it</a></li><li><a href="#e9-checkpoint">Checkpoint</a></li><li><a href="#e9-sources">Sources</a></li></ul><p>Episodes</p><ol class="dots"><li><a href="01-why-rattle-exists.html" data-ep="1" title="Episode 1: Why Rattle exists">1</a></li><li><a href="02-the-proof-chain.html" data-ep="2" title="Episode 2: The proof chain">2</a></li><li><a href="03-the-guarantee-precisely.html" data-ep="3" title="Episode 3: The guarantee, precisely">3</a></li><li><a href="04-the-trusted-base-and-its-holes.html" data-ep="4" title="Episode 4: The trusted base and its holes">4</a></li><li><a href="05-assurance-tiers.html" data-ep="5" title="Episode 5: Assurance tiers">5</a></li><li><a href="06-specs-models-and-invariants.html" data-ep="6" title="Episode 6: Specs, models and invariants">6</a></li><li><a href="07-where-the-proof-work-comes-from.html" data-ep="7" title="Episode 7: Where the proof work comes from">7</a></li><li><a href="08-foreign-code-unsafe-and-axioms.html" data-ep="8" title="Episode 8: Foreign code, unsafe and axioms">8</a></li><li><a aria-current="page" href="09-threads-and-async.html" data-ep="9" title="Episode 9: Threads and async">9</a></li><li><a href="10-build-and-the-dev-loop.html" data-ep="10" title="Episode 10: Build and the dev loop">10</a></li><li><a href="11-agents-and-review.html" data-ep="11" title="Episode 11: Agents and review">11</a></li><li><a href="12-is-rattle-a-fit.html" data-ep="12" title="Episode 12: Is Rattle a fit?">12</a></li></ol></aside>
 </div>
 </div>
 </article>

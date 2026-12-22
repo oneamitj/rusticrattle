@@ -1,6 +1,6 @@
 # Episode 5: Assurance tiers
 
-Stage C, Design with contracts. 58 s. [Watch the video](https://claude.ai/artifact/AEhhgbpWoF3WzV2yJhNAKk) (needs access in Claude).
+Stage C, Design with contracts. A 2 minute read.
 
 > Each function chooses how much it promises, from no contract at all up to `#[total]`.
 
@@ -32,7 +32,7 @@ Stage C, Design with contracts. 58 s. [Watch the video](https://claude.ai/artifa
 - [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](../LAB.md)) and build it.
 - [ ] Add an `ensures` to one function and build again. Read what the build now asks you to prove.
 
-## Transcript
+## The episode in brief
 
 You don't have to prove everything at once. Rattle lets you choose how much each function promises, one step at a time.
 

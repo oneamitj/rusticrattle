@@ -1,6 +1,6 @@
 # Episode 3: The guarantee, precisely
 
-Stage B, Trust. 1 min 10 s. [Watch the video](https://claude.ai/artifact/L5FgxYXqm1gKUCLEeuzyU3) (needs access in Claude).
+Stage B, Trust. A 2 minute read.
 
 > If the trusted base is sound: no undefined behaviour on any input or thread schedule, and `main`'s contract is met.
 
@@ -29,7 +29,7 @@ Stage B, Trust. 1 min 10 s. [Watch the video](https://claude.ai/artifact/L5FgxYX
 
 - [ ] In `tests/programs/cat`, find what `main` promises. Is it marked total? Write down why you think so; episode 5 has the answer.
 
-## Transcript
+## The episode in brief
 
 Last time I asked: if the front end gets your source wrong, what did the proof prove? The answer: the code the front end produced, not the code you wrote.
 
