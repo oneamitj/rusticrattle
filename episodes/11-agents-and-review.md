@@ -1,6 +1,6 @@
 # Episode 11: Agents and review
 
-Part D, Delivery · 0:54 · [watch the video](https://claude.ai/artifact/8ARnLnc6aWhtt88mSz8CQX)
+Stage D, Decide. 54 s. [Watch the video](https://claude.ai/artifact/8ARnLnc6aWhtt88mSz8CQX) (needs access in Claude).
 
 > If models write the code and the proofs, people are left reviewing the contracts.
 

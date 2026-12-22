@@ -1,6 +1,6 @@
 # Episode 4: The trusted base and its holes
 
-Part B, Trust · 1:12 · [watch the video](https://claude.ai/artifact/6iLBSb25jQBGyn2fck8Ugv)
+Stage B, Trust. 1 min 12 s. [Watch the video](https://claude.ai/artifact/6iLBSb25jQBGyn2fck8Ugv) (needs access in Claude).
 
 > The list of things you must trust is short enough to read, and the team documents where it has leaked.
 

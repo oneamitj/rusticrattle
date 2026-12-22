@@ -1,6 +1,6 @@
 # Episode 2: The proof chain
 
-Part A, Orientation · 1:12 · [watch the video](https://claude.ai/artifact/SDqWtRTVY1u36ZDvbxTast)
+Stage A, Orient. 1 min 12 s. [Watch the video](https://claude.ai/artifact/SDqWtRTVY1u36ZDvbxTast) (needs access in Claude).
 
 > A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.
 

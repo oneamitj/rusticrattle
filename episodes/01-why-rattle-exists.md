@@ -1,6 +1,6 @@
 # Episode 1: Why Rattle exists
 
-Part A, Orientation · 1:19 · [watch the video](https://claude.ai/artifact/LKEcMc4UCbS62rZc7wqbYc)
+Stage A, Orient. 1 min 19 s. [Watch the video](https://claude.ai/artifact/LKEcMc4UCbS62rZc7wqbYc) (needs access in Claude).
 
 > Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.
 

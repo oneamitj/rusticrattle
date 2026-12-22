@@ -1,6 +1,6 @@
 # Episode 7: Where the proof work comes from
 
-Part C, Contracts as design · 1:00 · [watch the video](https://claude.ai/artifact/CToW73R6so6h9RbeEdEgxP)
+Stage C, Design with contracts. 1 min. [Watch the video](https://claude.ai/artifact/CToW73R6so6h9RbeEdEgxP) (needs access in Claude).
 
 > Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.
 

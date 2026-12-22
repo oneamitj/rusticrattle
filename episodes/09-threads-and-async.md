@@ -1,6 +1,6 @@
 # Episode 9: Threads and async
 
-Part C, Contracts as design · 0:52 · [watch the video](https://claude.ai/artifact/VMsVw58Lj2P8egajJfgE4g)
+Stage C, Design with contracts. 52 s. [Watch the video](https://claude.ai/artifact/VMsVw58Lj2P8egajJfgE4g) (needs access in Claude).
 
 > The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.
 

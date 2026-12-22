@@ -1,6 +1,6 @@
 # Episode 12: Is Rattle a fit?
 
-Part D, Delivery · 0:58 · [watch the video](https://claude.ai/artifact/APgfSp3Gc1smDBih8RmjCh)
+Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/APgfSp3Gc1smDBih8RmjCh) (needs access in Claude).
 
 > Not for production, narrow for now, and a rich place to learn ideas that will outlast the tool.
 

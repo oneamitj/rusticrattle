@@ -1,6 +1,6 @@
 # Episode 5: Assurance tiers
 
-Part C, Contracts as design · 0:58 · [watch the video](https://claude.ai/artifact/AEhhgbpWoF3WzV2yJhNAKk)
+Stage C, Design with contracts. 58 s. [Watch the video](https://claude.ai/artifact/AEhhgbpWoF3WzV2yJhNAKk) (needs access in Claude).
 
 > Each function chooses how much it promises, from no contract at all up to `#[total]`.
 

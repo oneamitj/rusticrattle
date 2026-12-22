@@ -1,6 +1,6 @@
 # Episode 8: Foreign code, unsafe and axioms
 
-Part C, Contracts as design · 1:01 · [watch the video](https://claude.ai/artifact/NcNtUWYsj4UsNSnBYsikQ1)
+Stage C, Design with contracts. 1 min 1 s. [Watch the video](https://claude.ai/artifact/NcNtUWYsj4UsNSnBYsikQ1) (needs access in Claude).
 
 > The proof stops at every border with code Rattle cannot see. What crosses it is assumed.
 

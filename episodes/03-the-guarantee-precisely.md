@@ -1,6 +1,6 @@
 # Episode 3: The guarantee, precisely
 
-Part B, Trust · 1:10 · [watch the video](https://claude.ai/artifact/L5FgxYXqm1gKUCLEeuzyU3)
+Stage B, Trust. 1 min 10 s. [Watch the video](https://claude.ai/artifact/L5FgxYXqm1gKUCLEeuzyU3) (needs access in Claude).
 
 > If the trusted base is sound: no undefined behaviour on any input or thread schedule, and `main`'s contract is met.
 

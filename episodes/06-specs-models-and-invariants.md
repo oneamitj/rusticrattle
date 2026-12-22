@@ -1,6 +1,6 @@
 # Episode 6: Specs, models and invariants
 
-Part C, Contracts as design · 1:06 · [watch the video](https://claude.ai/artifact/B6kMuPXajxqq1nnVHUYKrL)
+Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://claude.ai/artifact/B6kMuPXajxqq1nnVHUYKrL) (needs access in Claude).
 
 > Contracts are written with definitions kept in `specs/`, and those definitions are what a reviewer ends up trusting.
 

@@ -9,11 +9,12 @@ An unofficial crash course on [Rattle](https://github.com/anthropics/rattle), An
 | Path | What it is |
 |---|---|
 | `index.html` | The course website, one self-contained page: learning path, twelve episode pages, lab setup |
+| `404.html`, `.nojekyll`, `assets/` | What a deployed site wants: a not-found page, plain static serving, the icon and the sharing card |
 | `episodes/` | The same course as Markdown, one file per episode, readable on GitHub |
 | `LAB.md` | How to set up a machine for the hands-on exercises |
 | `media/` | Where the episode videos go (`ep01.mp4` to `ep12.mp4`); empty for now |
-| `src/` | The page template and the narration transcripts the site is built from |
-| `tools/` | The script that builds `index.html` and `episodes/` |
+| `src/` | The narration transcripts the site is built from |
+| `tools/` | The script that builds `index.html`, `404.html` and `episodes/`, and the sharing card's source |
 
 ## The learning path
 
@@ -36,11 +37,15 @@ To add them: export each episode as an MP4, save the files as `media/ep01.mp4` t
 python3 tools/build_site.py
 ```
 
-It needs Python 3 and nothing else. Edit the course text in `tools/build_site.py` (titles, key points, checkpoints) and `tools/site_extra.py` (learning path, notes, exercises, lab page), then run it again.
+It needs Python 3 and nothing else. The design (styles, layout, page script), the learning path and each episode's title, key points and checkpoint are in `tools/build_site.py`. The deeper notes, exercises and lab page are in `tools/site_extra.py`. Edit, then run it again.
+
+The sharing card `assets/og.png` is a 1200 by 630 screenshot of `tools/og_card.html`.
 
 ## Publish with GitHub Pages
 
-In the repository's settings, open Pages, choose "Deploy from a branch", and pick the `main` branch and the root folder. The site is `index.html` at the root, so nothing else is needed.
+In the repository's settings, open Pages, choose "Deploy from a branch", and pick the `main` branch and the root folder. The site is `index.html` at the root, so nothing else is needed. It will be served at https://oneamitj.github.io/rusticrattle/.
+
+That address is written into the page's sharing tags. If you use a custom domain, change `SITE_URL` at the top of `tools/build_site.py` and rebuild.
 
 ## Sources
 

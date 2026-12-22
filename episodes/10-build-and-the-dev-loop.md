@@ -1,6 +1,6 @@
 # Episode 10: Build and the dev loop
 
-Part D, Delivery · 0:58 · [watch the video](https://claude.ai/artifact/5Stef3Wc2C87fzs9hfxnNn)
+Stage D, Decide. 58 s. [Watch the video](https://claude.ai/artifact/5Stef3Wc2C87fzs9hfxnNn) (needs access in Claude).
 
 > Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.
 

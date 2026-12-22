@@ -1,71 +1,11 @@
-"""What the course site adds around the videos: the learning path, a lab page, and for each episode
-'Go deeper' notes and 'Try it' exercises. Facts come from the Rattle repository's README, guide, threat model
+"""What the course adds around the videos: the lab page's content, and for each episode 'Go deeper' notes and
+'Try it' exercises. Facts come from the Rattle repository's README, guide, threat model
 and compiler README (read December 2026). Anything marked 'sketch' is not from the repository."""
 
 REPO = 'https://github.com/anthropics/rattle'
 
-EXTRA_CSS = '''
-.pathbox{margin-top:44px}
-.pathbox h2{font-size:28px;font-weight:800}
-.pathbox>p{color:var(--muted);max-width:64ch;margin:8px 0 0}
-.ways{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:20px}
-.way{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
-.way b{display:block;font:800 19px/1.2 var(--display)} .way small{font:600 12.5px/1.4 var(--mono);color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
-.way p{margin:8px 0 0;font-size:15px;color:var(--muted)}
-.steps{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0}
-.steps li{display:grid;grid-template-columns:44px 1fr;gap:16px;padding:0 0 22px;position:relative}
-.steps li::before{content:"";position:absolute;left:21px;top:40px;bottom:0;width:2px;background:var(--line)}
-.steps li:last-child::before{display:none}
-.steps .dot{width:44px;height:44px;border-radius:50%;border:2px solid var(--accent);display:grid;place-items:center;font:800 17px/1 var(--display);color:var(--accent);background:var(--bg)}
-.steps h3{font-size:19px;font-weight:800;margin-top:8px}
-.steps p{margin:4px 0 0;font-size:15.5px;max-width:64ch} .steps .t{font:400 13px/1.4 var(--mono);color:var(--muted)}
-.can{margin:6px 0 0;font-size:15px;color:var(--muted);max-width:66ch}
-.ep .has{display:block;margin-top:6px;font:400 12.5px/1.3 var(--mono);color:var(--muted)}
-.try{margin-top:44px;padding:22px;border:1.5px solid var(--ok);border-radius:10px;background:var(--surface);max-width:68ch}
-.try h2{font-size:23px;font-weight:800;margin:8px 0 4px}
-.try h3{font:600 13px/1.3 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:20px 0 10px}
-.try .note{font-size:14.5px;color:var(--muted);margin:0}
-.task{display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:start;padding:8px 0;cursor:pointer}
-.task input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--ok)}
-.task input:checked+span{color:var(--muted)}
-.sketch{margin:8px 0 4px 34px} .sketch figcaption{margin-top:6px}
-.lab h2{margin-top:6px} .lab ol{padding-left:22px;display:flex;flex-direction:column;gap:12px;margin:0}
-.lab pre{margin-top:8px}
-.eyebrow.ok{color:var(--ok)}
-'''
-
-PATH_HTML = '''<div class="wrap pathbox" id="path">
-  <p class="eyebrow">Learning path</p>
-  <h2>Three ways through, one path</h2>
-  <p>Every episode page has the video, key points, a deeper set of notes and exercises to try. Pick how far you go; the order stays the same. The times are estimates.</p>
-  <div class="ways">
-    <div class="way"><small>About 13 minutes</small><b>Watch</b><p>The twelve videos in order. Enough to hold a conversation about what Rattle proves and what it assumes.</p></div>
-    <div class="way"><small>About 2 hours</small><b>Study</b><p>Add "Go deeper" and the on-paper exercises on each page. No install needed; a notebook and your own codebase are enough.</p></div>
-    <div class="way"><small>A weekend</small><b>Build</b><p>Add the lab exercises. You need an x86-64 Linux machine. <a href="#lab">Set up the lab</a> first.</p></div>
-  </div>
-  <ol class="steps">
-    <li><span class="dot">A</span><div><h3><a href="#episode-1">Orient</a></h3><p>Episodes 1 and 2. You can say what a green build proves and draw the proof chain from memory.</p><p class="t">Watch 3 min · study 20 min · lab 30 min</p></div></li>
-    <li><span class="dot">B</span><div><h3><a href="#episode-3">Trust</a></h3><p>Episodes 3 and 4. You can state the guarantee precisely and list what it rests on, holes included.</p><p class="t">Watch 3 min · study 25 min · lab 45 min</p></div></li>
-    <li><span class="dot">C</span><div><h3><a href="#episode-5">Design with contracts</a></h3><p>Episodes 5 to 9. You can choose a tier for a function, read a contract and its specs, estimate proof effort, and count the borders where proof stops.</p><p class="t">Watch 5 min · study 60 min · lab half a day</p></div></li>
-    <li><span class="dot">D</span><div><h3><a href="#episode-10">Decide</a></h3><p>Episodes 10 to 12. You can run the build loop, set a review rule for agent-written proofs, and write a one-page fit note.</p><p class="t">Watch 3 min · study 30 min · lab half a day</p></div></li>
-  </ol>
-</div>
-'''
-
-CAN = {
-    'A': 'After this part you can say what a green build proves and draw the proof chain.',
-    'B': 'After this part you can state the guarantee and list what it rests on.',
-    'C': 'After this part you can pick a tier, read a contract, estimate proof effort and count the borders.',
-    'D': 'After this part you can run the loop, set a review rule and write a fit note.',
-}
-
-LAB_HTML = '''<article id="lab" class="view">
-<div class="wrap epv lab">
-  <a class="back" href="#home">← All episodes</a>
-  <h1>Set up the lab</h1>
-  <p class="meta">For the "In the lab" exercises · from the compiler README, December 2026</p>
-
-  <div class="sec"><p class="notice" style="margin:0"><strong>Use a throwaway machine.</strong> Rattle is a research preview that is not security audited, and its test suite runs unverified programs. A spare box, a VM or a container is the right place for it. Nothing here is for production.</p></div>
+# The lab page's sections; the builder puts the page frame around them.
+LAB_BODY = '''  <div class="sec"><p class="notice"><strong>Use a throwaway machine.</strong> Rattle is a research preview that is not security audited, and its test suite runs unverified programs. A spare box, a VM or a container is the right place for it. Nothing here is for production.</p></div>
 
   <div class="sec"><h2>What you need</h2><ul>
     <li>x86-64 Linux with AVX2. There is no other supported platform.</li>
@@ -105,10 +45,6 @@ rattle_binary(
     <li><a href="''' + REPO + '''/blob/main/rattle/README.md">Compiler README</a> (requirements, first commands, tests, examples)</li>
     <li><a href="''' + REPO + '''/blob/main/rattle/docs/GUIDE.md">Rattle guide</a> (setting up a crate, the dev target, open goals)</li>
   </ul></div>
-  <p class="next"><a href="#home">Back to all episodes</a></p>
-</div>
-</article>
-
 '''
 
 SK7 = ('<figure class="sketch"><pre><code>// sketch, not from the repository\n<span class="k">fn</span> add(a: u8, b: u8) -&gt; u8 { a + b }</code></pre>'

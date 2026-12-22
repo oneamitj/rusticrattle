@@ -1,17 +1,15 @@
 #!/usr/bin/env python3
-"""Build index.html (the course site) and episodes/*.md from the course data.
+"""Build the course site (index.html, 404.html) and episodes/*.md from the course data in this file and in
+site_extra.py. Needs Python 3 only.
 
-Reads src/template.html for the page styles, hero and the episode 1 code figure, src/transcripts.json for the
-narration of each video, and tools/site_extra.py for the learning path, notes, exercises and lab page.
-An episode whose video file exists at media/epNN.mp4 gets a normal video player; the others link to the
-video in Claude."""
+An episode whose video exists at media/epNN.mp4 gets a video player. The others show a note that points to the
+transcript, and inside Claude show the episode's film live."""
 import html, json, os, re
-from site_extra import EXTRA, EXTRA_CSS, PATH_HTML, LAB_HTML, CAN
+from site_extra import EXTRA, LAB_BODY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-old = open(os.path.join(ROOT, 'src', 'template.html'), encoding='utf-8').read()
-scripts = json.load(open(os.path.join(ROOT, 'src', 'transcripts.json'), encoding='utf-8'))
-
+SITE_URL = 'https://oneamitj.github.io/rusticrattle/'      # where GitHub Pages serves this repository
+COURSE_REPO = 'https://github.com/oneamitj/rusticrattle'
 REPO = 'https://github.com/anthropics/rattle'
 SRC = {
     'readme': (REPO, 'Rattle repository and README'),
@@ -19,18 +17,28 @@ SRC = {
     'threat': (REPO + '/blob/main/rattle/docs/THREAT_MODEL.md', 'Threat model'),
     'build': (REPO + '/blob/main/rattle/README.md', 'Compiler README (building from source)'),
 }
-PARTS = [('A', 'Orientation', [1, 2]), ('B', 'Trust', [3, 4]), ('C', 'Contracts as design', [5, 6, 7, 8, 9]), ('D', 'Delivery', [10, 11, 12])]
+# The learning path: each stage, what you can do after it, rough times, and its episodes.
+STAGES = [
+    ('A', 'Orient', 'You can say what a green build proves and draw the proof chain from memory.', 'Watch 3 min, study 20 min, lab 30 min', [1, 2]),
+    ('B', 'Trust', 'You can state the guarantee precisely and list what it rests on, holes included.', 'Watch 3 min, study 25 min, lab 45 min', [3, 4]),
+    ('C', 'Design with contracts', 'You can choose a tier for a function, read a contract and its specs, estimate proof effort, and count the borders where proof stops.', 'Watch 5 min, study 1 hour, lab half a day', [5, 6, 7, 8, 9]),
+    ('D', 'Decide', 'You can run the build loop, set a review rule for agent-written proofs, and write a one-page fit note.', 'Watch 3 min, study 30 min, lab half a day', [10, 11, 12]),
+]
+scripts = json.load(open(os.path.join(ROOT, 'src', 'transcripts.json'), encoding='utf-8'))
 
-def cut(a, b, start=0):
-    i = old.index(a, start); j = old.index(b, i)
-    return old[i:j]
-
-FIG1 = cut('<div class="sec"><h2>The contract on screen</h2>', '<div class="sec script">').rstrip()
-FIG6 = '''<div class="sec"><h2>Two lines from the guide</h2>
-    <figure><pre><code><span class="p">ensures</span> { self.new ≡ self.old ++ [ value ] }
+FIG1 = '''<section class="sec"><h2>The contract on screen</h2>
+<figure><pre><code>#[total]
+<span class="k">pub fn</span> max(x: u8, y: u8) -&gt; u8
+    <span class="p">ensures</span> { result ≡ specs.larger x y }
+{
+    <span class="k">if</span> x &lt; y { y } <span class="k">else</span> { x }
+}</code></pre>
+<figcaption>From the Rattle guide. <code>ensures</code> states what holds when the function returns, and <code>#[total]</code> adds that it never panics and terminates.</figcaption></figure></section>'''
+FIG6 = '''<section class="sec"><h2>Two lines from the guide</h2>
+<figure><pre><code><span class="p">ensures</span> { self.new ≡ self.old ++ [ value ] }
 
 <span class="k">ghost</span> even: { n % 2 ≡ 0 },</code></pre>
-    <figcaption>From the Rattle guide. The first ties the value after a call to the value before it. The second is a field that exists only in proofs.</figcaption></figure></div>'''
+<figcaption>From the Rattle guide. The first ties the value after a call to the value before it. The second is a field that exists only in proofs.</figcaption></figure></section>'''
 
 EPS = [
  dict(n=1, title='Why Rattle exists', secs=79, film='https://claude.ai/artifact/LKEcMc4UCbS62rZc7wqbYc',
@@ -163,119 +171,312 @@ EPS = [
 ]
 
 def mmss(s): return '%d:%02d' % (s // 60, s % 60)
+def spoken(s): return '%d s' % s if s < 60 else ('%d min' % (s // 60) if s % 60 == 0 else '%d min %d s' % (s // 60, s % 60))
+def slug(e): return '%02d-%s' % (e['n'], re.sub(r'[^a-z0-9]+', '-', e['title'].lower()).strip('-'))
+def has_video(n): return os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4' % n))
+
 total = sum(e['secs'] for e in EPS)
 mins = round(total / 60)
 WORD = {12: 'twelve', 13: 'thirteen', 14: 'fourteen'}.get(mins, str(mins))
-part_of = {n: (k, name) for k, name, ns in PARTS for n in ns}
+stage_of = {n: (k, name) for k, name, _, _, ns in STAGES for n in ns}
+DESC = ('An unofficial crash course on Rattle, Anthropic\'s research-preview language that proves code correct down to the '
+        'executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.')
 
-head = old[:old.index('<header class="top">')]
-head = head.replace('each published episode has a captioned video, key points, a transcript', 'each episode has a narrated, captioned video, key points, a transcript')
-head = head.replace('It lists twelve episodes for solution architects, and', 'It lays out a learning path of twelve episodes for solution architects, with deeper notes, on-paper and hands-on exercises and a lab setup page;')
-head = head.replace('</style>\n</head>', '.film{width:100%}\n.film.live{height:min(72vh,calc((100vw - 40px)*.5625 + 110px));min-height:340px}\n.film a{display:block;padding:22px;border:1.5px dashed var(--line);border-radius:10px;font-weight:600}' + EXTRA_CSS + '</style>\n</head>')
-header = ('<header class="top"><div class="wrap">\n  <a class="brand" href="#home">Rattle<span>.</span> crash course</a>\n'
-          '  <p>12 episodes · about %d minutes · <span id="count">0 of 12 watched</span> · <span id="done">0 exercises done</span></p>\n</div></header>\n\n<main>\n\n' % mins)
-hero = cut('<!-- ============ HOME ============ -->', '<div class="wrap list">')
-hero = hero.replace('explained in sixteen minutes', 'explained in %s minutes' % WORD)
-epcss = cut('<style>\n.epv', '<div class="wrap epv">')
+CSS = r'''
+:root{--paper:#f3f6f4;--surface:#fff;--ink:#11211d;--soft:#4b5e58;--line:#cbd6d1;--proved:#0a6b4f;--trusted:#955800;--tested:#33568c;--wash:#e2eee8;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--text:'STIX Two Text',Georgia,'Times New Roman',serif;--code:'JetBrains Mono',ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#0d1614;--surface:#14201d;--ink:#e8efec;--soft:#a2b4ad;--line:#2a3a35;--proved:#5bd0a1;--trusted:#eeb052;--tested:#94b5ea;--wash:#16302a}}
+:root[data-theme=dark]{color-scheme:dark;--paper:#0d1614;--surface:#14201d;--ink:#e8efec;--soft:#a2b4ad;--line:#2a3a35;--proved:#5bd0a1;--trusted:#eeb052;--tested:#94b5ea;--wash:#16302a}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.62 var(--text)}
+a{color:var(--proved);text-underline-offset:.16em;text-decoration-thickness:.07em}
+a:hover{text-decoration-thickness:.14em}
+:focus-visible{outline:3px solid var(--tested);outline-offset:3px;border-radius:3px}
+h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.022em;line-height:1.08;margin:0;text-wrap:balance}
+code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
+.one code,h1 code,h2 code{white-space:nowrap}
+.wrap{max-width:1120px;margin:0 auto;padding:0 24px}
+.skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;z-index:9;background:var(--surface);padding:8px 12px}
+.view{display:none}.view.on{display:block}
 
-home = [hero.rstrip() + '\n', PATH_HTML, '<div class="wrap list">\n']
-for k, name, ns in PARTS:
-    home.append('  <div class="part"><h2><span>PART %s</span>%s</h2>\n    <p class="can">%s</p>\n    <ol class="eps">\n' % (k, name, CAN[k]))
+/* top bar */
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--paper) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:8px 22px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px/1 var(--display);letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+.brand svg{width:28px;height:28px;flex:none}
+.bar nav{display:flex;gap:18px;font:500 15.5px/1 var(--display)}
+.bar nav a{color:var(--soft);text-decoration:none;padding:6px 0}
+.bar nav a:hover,.bar nav a[aria-current]{color:var(--ink);box-shadow:0 2px 0 var(--proved)}
+.prog{margin-left:auto;display:flex;align-items:center;gap:10px;font:500 14px/1 var(--display);color:var(--soft)}
+.meter{--p:0%;width:92px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--proved) var(--p),var(--line) var(--p))}
+.bar button{font:500 14px/1 var(--display);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
+@media (max-width:820px){#done,.meter{display:none}}
+@media (max-width:560px){html{scroll-padding-top:108px}.prog{display:none}.bar .wrap{padding-top:8px;padding-bottom:6px}.bar nav{order:3;width:100%}.bar button{margin-left:auto}}
+
+/* home */
+.hero{padding:clamp(40px,7vw,88px) 0 0}
+.hero h1{font-size:clamp(44px,8.4vw,104px);line-height:.94;letter-spacing:-.045em;max-width:11ch}
+.lede{font-size:clamp(19px,2.1vw,23px);line-height:1.5;max-width:60ch;margin:26px 0 0;color:var(--soft)}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
+.btn{display:inline-block;font:600 16.5px/1 var(--display);padding:15px 22px;border-radius:999px;text-decoration:none;background:var(--proved);color:var(--paper);border:2px solid var(--proved)}
+.btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.08)}
+.chain{margin:clamp(40px,6vw,72px) 0 0}
+.chain ol{list-style:none;margin:0;padding:0;display:flex;align-items:stretch}
+.st{flex:0 1 190px;border:2px solid var(--ink);border-radius:6px;padding:14px 16px;background:var(--surface);display:flex;flex-direction:column;gap:4px}
+.st b{font:800 21px/1.1 var(--display);letter-spacing:-.02em}
+.st span,.lk span{font:italic 400 15px/1.3 var(--text);color:var(--soft)}
+.lk{flex:1 1 90px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;padding:0 2px}
+.lk i{display:block;height:0;border-top:3px dashed var(--trusted)}
+.lk.proved i{border-top:7px solid var(--proved)}
+.lk.tested i{border-top:4px dotted var(--tested)}
+.lk.trusted span{color:var(--trusted)}.lk.proved span{color:var(--proved);font-weight:600}.lk.tested span{color:var(--tested)}
+.chain figcaption{margin-top:14px;font-size:16.5px;color:var(--soft)}
+@media (max-width:820px){.chain ol{flex-direction:column}.st{flex:none}.lk{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:0 0 0 28px;height:54px;text-align:left}
+  .lk i{height:100%;border-top:0;border-left:3px dashed var(--trusted)}.lk.proved i{border-top:0;border-left:7px solid var(--proved)}.lk.tested i{border-top:0;border-left:4px dotted var(--tested)}}
+.notice{margin:36px 0 0;padding:14px 18px;border-left:4px solid var(--trusted);background:var(--surface);max-width:70ch;font-size:16.5px}
+.path{padding:clamp(56px,8vw,104px) 0 0}
+.path h2,.sec h2,.lab-h{font-size:clamp(28px,3.6vw,40px)}
+.path>p{max-width:62ch;color:var(--soft);margin:12px 0 0}
+.ways{display:grid;grid-template-columns:repeat(3,1fr);gap:0 32px;margin:30px 0 0}
+.ways div{border-top:2px solid var(--ink);padding:14px 0 0}
+.ways b{display:block;font:800 22px/1.1 var(--display)} .ways i{font-size:16px;color:var(--soft)} .ways p{margin:8px 0 0;font-size:16.5px}
+@media (max-width:720px){.ways{grid-template-columns:1fr;gap:22px}}
+.rail{list-style:none;margin:44px 0 0;padding:0}
+.stage{display:grid;grid-template-columns:minmax(200px,300px) 1fr;gap:0 48px;padding:0 0 8px}
+.stage-h{padding:6px 0 28px}
+.stage-h h3{font-size:26px}
+.stage-h p{margin:8px 0 0;font-size:16.5px;color:var(--soft)} .stage-h .time{font-style:italic;font-size:15px}
+.stops{list-style:none;margin:0;padding:0 0 20px;border-left:3px solid var(--line)}
+.stop a{position:relative;display:grid;grid-template-columns:34px 1fr auto;gap:6px 14px;align-items:baseline;padding:14px 8px 14px 30px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
+.stop:first-child a{border-top:1px solid var(--line)}
+.stop a:hover{background:var(--surface)}
+.node{position:absolute;left:-12.5px;top:19px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:3px solid var(--soft)}
+.stop.done .node{background:var(--proved);border-color:var(--proved);box-shadow:inset 0 0 0 3px var(--paper)}
+.no{font:800 20px/1 var(--display);color:var(--soft)}
+.tt strong{display:block;font:800 21px/1.2 var(--display);letter-spacing:-.015em}
+.tt span{display:block;font-size:16.5px;color:var(--soft);margin-top:2px}
+.len{font:500 15px/1 var(--display);color:var(--soft);font-variant-numeric:tabular-nums}
+.stop.done .len::after{content:" watched";color:var(--proved)}
+@media (max-width:820px){.stage{grid-template-columns:1fr}.stage-h{padding-bottom:16px}.stops{margin-left:11px}}
+
+/* episode and lab pages */
+.ep-head{padding:clamp(28px,4vw,52px) 0 0;max-width:860px}
+.back{font:500 15.5px/1 var(--display);text-decoration:none}
+.back::before{content:"\2190\00a0"}
+.where{margin:22px 0 8px;font:500 15.5px/1.3 var(--display);color:var(--soft)}
+.ep-head h1{font-size:clamp(38px,6.2vw,72px);line-height:.98;letter-spacing:-.04em}
+.one{font-size:clamp(20px,2.3vw,25px);line-height:1.42;margin:18px 0 0;max-width:36em}
+.ep-grid{display:grid;grid-template-columns:minmax(0,1fr) 220px;gap:56px;margin:32px 0 0;align-items:start}
+.ep-main{min-width:0;max-width:760px}
+.ep-side{position:sticky;top:84px;font:500 15.5px/1.3 var(--display)}
+.ep-side p{margin:0 0 8px;color:var(--soft)} .ep-side ul{list-style:none;margin:0 0 28px;padding:0;border-left:2px solid var(--line)}
+.ep-side ul a{display:block;padding:6px 0 6px 14px;color:var(--ink);text-decoration:none;margin-left:-2px;border-left:2px solid transparent}
+.ep-side ul a:hover{border-left-color:var(--proved)}
+.dots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.dots a{display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--line);border-radius:50%;color:var(--soft);text-decoration:none;font-size:14px}
+.dots a.done{background:var(--wash);border-color:var(--proved);color:var(--proved)}
+.dots a[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
+@media (max-width:980px){.ep-grid{grid-template-columns:1fr}.ep-side{display:none}}
+.player{background:#000;border-radius:8px;overflow:hidden}
+.player video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.film{width:100%}.film.live{height:min(72vh,calc((100vw - 48px)*.5625 + 110px));min-height:340px}
+.nofilm{border:2px dashed var(--line);border-radius:8px;padding:22px 24px;display:flex;flex-direction:column;gap:6px}
+.nofilm strong{font:800 20px/1.2 var(--display)} .nofilm span{color:var(--soft);font-size:16.5px}
+.under{display:flex;justify-content:flex-end;margin-top:12px}
+.mark{font:600 15px/1 var(--display);padding:11px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.mark[aria-pressed=true]{border-color:var(--proved);color:var(--proved);background:var(--wash)}
+.mark[aria-pressed=true]::before{content:"\2713\00a0"}
+.sec{margin-top:52px}
+.sec h2{margin-bottom:14px}
+.sec>p.for{margin:-8px 0 14px;font-style:italic;color:var(--soft)}
+.sec ul,.sec ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px}
+.sec li::marker{color:var(--soft)}
+figure{margin:0}
+pre{margin:0;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto;font:400 15px/1.6 var(--code)}
+pre code{font-size:1em} pre .k{color:var(--tested)} pre .p{color:var(--proved);font-weight:600}
+figcaption{font-size:15.5px;color:var(--soft);margin-top:8px}
+.try{background:var(--wash);border-radius:12px;padding:26px 28px}
+.try h3{font-size:19px;margin:22px 0 6px} .try h3:first-of-type{margin-top:6px}
+.try .note{font-size:16px;color:var(--soft);margin:0}
+.task{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:9px 0;cursor:pointer}
+.task input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--proved)}
+.task input:checked+span{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--line)}
+.sketch{margin:6px 0 6px 38px}
+.script p{margin:0 0 12px}
+.check{border:2px solid var(--ink);border-radius:12px;padding:26px 28px}
+.check h2{font-size:clamp(24px,3vw,32px)}
+.check summary{cursor:pointer;font:600 17px/1.3 var(--display);color:var(--proved)}
+.check details p{margin:12px 0 0}
+.src li{font-size:17px}
+.pager{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:22px 0 0;border-top:2px solid var(--ink);font:600 17px/1.3 var(--display)}
+.pager a{text-decoration:none;max-width:48%} .pager small{display:block;font-weight:500;color:var(--soft);font-size:14.5px}
+.pager .nx{text-align:right;margin-left:auto}
+.foot{margin-top:96px;border-top:1px solid var(--line);padding:28px 0 48px;font-size:16px;color:var(--soft)}
+.foot p{margin:0 0 6px;max-width:74ch}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.bar,.ep-side,.under,.pager,.cta,.film,.player{display:none}.view{display:block;break-before:page}body{background:#fff;font-size:11pt}}
+'''
+
+MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>'
+FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0a6b4f"/><path d="M11 8v16M11 16h12" stroke="#f3f6f4" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>\n'
+
+def head(title, extra=''):
+    return '''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%s</title>
+<meta name="description" content="%s">
+<meta name="claude:search" content="A short video course on Rattle, Anthropic's research-preview programming language that proves code correct down to the executable. It lays out a learning path of twelve episodes for solution architects, with deeper notes, on-paper and hands-on exercises and a lab setup page; each episode has a narrated, captioned video, key points, a transcript, a checkpoint question with a model answer, and source links. An unofficial study guide, also describable as a learning site, tutorial series or explainer course on formal verification.">
+<link rel="canonical" href="%s">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Rustic Rattle: a crash course on Rattle">
+<meta property="og:description" content="%s">
+<meta property="og:url" content="%s">
+<meta property="og:image" content="%sassets/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>%s</style>
+%s</head>
+''' % (title, DESC, SITE_URL, DESC, SITE_URL, SITE_URL, CSS, extra)
+
+# ---- home ----
+home = ['''<section class="view on" id="home" data-title="Rustic Rattle: a crash course on Rattle">
+<div class="wrap">
+<div class="hero">
+  <h1>Proofs in the build, in %s minutes.</h1>
+  <p class="lede">Rustic Rattle is an unofficial crash course on Rattle, Anthropic's research language where a function carries a contract and the compiler will not produce a binary until the proof checks. Twelve short episodes for solution architects: what that buys you, what it assumes, and where it could fit.</p>
+  <p class="cta"><a class="btn" id="go" href="#episode-1">Start with episode 1</a><a class="btn ghost" href="#path">See the learning path</a></p>
+  <figure class="chain">
+    <ol>
+      <li class="st"><b>Source</b><span>.rt files</span></li>
+      <li class="lk trusted"><i></i><span>front end, trusted</span></li>
+      <li class="st"><b>MIR</b><span>contracts become goals, checked by AnTT</span></li>
+      <li class="lk proved"><i></i><span>back end, proved</span></li>
+      <li class="st"><b>x86 bytes</b><span>the Linux executable</span></li>
+      <li class="lk tested"><i></i><span>machine model, tested</span></li>
+      <li class="st"><b>Hardware</b><span>processor and kernel</span></li>
+    </ol>
+    <figcaption>A proved middle between two assumed ends. Every episode comes back to this chain.</figcaption>
+  </figure>
+  <p class="notice"><strong>Read this first.</strong> Rattle is a research preview: not maintained, not security audited, not for production. This course was built from the public repository in December 2026. Anthropic did not produce or endorse it.</p>
+</div>
+
+<div class="path" id="path">
+  <h2>The learning path</h2>
+  <p>Twelve episodes in four stages. Every episode page has the video, key points, deeper notes and exercises. Pick how far you go; the order stays the same, and the times are estimates.</p>
+  <div class="ways">
+    <div><b>Watch</b><i>about %d minutes</i><p>The twelve videos in order. Enough to hold a conversation about what Rattle proves and what it assumes.</p></div>
+    <div><b>Study</b><i>about 2 hours</i><p>Add the deeper notes and the on-paper exercises. No install needed: a notebook and your own codebase are enough.</p></div>
+    <div><b>Build</b><i>a weekend</i><p>Add the lab exercises. You need an x86-64 Linux machine, so <a href="#lab">set up the lab</a> first.</p></div>
+  </div>
+  <ol class="rail">
+''' % (WORD, mins)]
+for k, name, can, time, ns in STAGES:
+    home.append('    <li class="stage"><div class="stage-h"><h3>%s</h3><p>%s</p><p class="time">%s</p></div>\n      <ol class="stops">\n' % (name, can, time))
     for n in ns:
         e = EPS[n - 1]
-        home.append('      <li><a class="ep" href="#episode-%d"><span class="n">%02d</span><div><h3>%s</h3><p>%s</p><span class="has">video · notes · %d exercises</span></div><span><span class="stamp ok" data-status="%d">Watch · %s</span></span></a></li>\n'
-                    % (n, n, e['title'], e['blurb'], len(EXTRA[n]['paper']) + len(EXTRA[n]['lab']), n, mmss(e['secs'])))
-    home.append('    </ol></div>\n')
-home.append('</div>\n</section>\n\n')
+        home.append('        <li class="stop" data-ep="%d"><a href="#episode-%d"><span class="node" aria-hidden="true"></span><span class="no">%d</span>'
+                    '<span class="tt"><strong>%s</strong><span>%s</span></span><span class="len">%s</span></a></li>\n' % (n, n, n, e['title'], e['blurb'], mmss(e['secs'])))
+    home.append('      </ol></li>\n')
+home.append('  </ol>\n</div>\n</div>\n</section>\n\n')
 
+# ---- episodes ----
+def tasks(n, kind, items):
+    out = []
+    for i, it in enumerate(items):
+        text, fig = it if isinstance(it, tuple) else (it, '')
+        out.append('  <label class="task"><input type="checkbox" data-task="e%d-%s%d"><span>%s</span></label>%s\n' % (n, kind, i + 1, text, fig))
+    return ''.join(out)
+
+DOTS = ''.join('<li><a href="#episode-%d" data-ep="%d" title="Episode %d: %s">%d</a></li>' % (e['n'], e['n'], e['n'], html.escape(e['title']), e['n']) for e in EPS)
 pages = []
 for e in EPS:
-    n = e['n']; k, pname = part_of[n]
-    p = ['<article id="episode-%d" class="view" data-ep="%d">\n' % (n, n)]
-    if n == 1: p.append(epcss)
-    p.append('<div class="wrap epv">\n  <a class="back" href="#home">← All episodes</a>\n  <h1>%s</h1>\n' % e['title'])
-    p.append('  <p class="meta">Episode %d of 12 · Part %s, %s · %s · narrated, with captions</p>\n' % (n, k, pname, mmss(e['secs'])))
-    if os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4' % n)):
-        p.append('  <div class="player"><video controls preload="metadata" playsinline src="media/ep%02d.mp4"></video></div>\n' % n)
-        note = 'Narrated, with captions on screen.'
+    n = e['n']; k, sname = stage_of[n]; x = EXTRA[n]; pid = 'e%d' % n
+    p = ['<article class="view" id="episode-%d" data-title="Episode %d: %s | Rustic Rattle">\n<div class="wrap">\n' % (n, n, html.escape(e['title']))]
+    p.append('<header class="ep-head"><a class="back" href="#path">All episodes</a>\n  <p class="where">Episode %d of 12, in %s. %s, narrated with captions.</p>\n  <h1>%s</h1>\n  <p class="one">%s</p></header>\n'
+             % (n, sname, spoken(e['secs']), e['title'], e['one']))
+    p.append('<div class="ep-grid">\n<div class="ep-main">\n')
+    if has_video(n):
+        p.append('<div class="player"><video controls preload="metadata" playsinline src="media/ep%02d.mp4"></video></div>\n' % n)
     else:
-        p.append('  <div class="film" data-film="%s" title="Episode %d: %s"><a href="%s">Open episode %d, %s</a></div>\n' % (e['film'], n, html.escape(e['title']), e['film'], n, e['title']))
-        note = 'Press Play in the video. It plays for people who have access to it in Claude; everyone else sees a link.'
-    p.append('  <div class="under"><span>' + note + '</span>\n'
-             '    <button class="mark" type="button" data-mark="%d" aria-pressed="false">Mark as watched</button></div>\n\n' % n)
-    p.append('  <div class="sec"><p class="eyebrow">In one line</p>\n    <p class="one">%s</p></div>\n\n' % e['one'])
-    p.append('  <div class="sec"><h2>Key points</h2><ul>\n%s  </ul></div>\n\n' % ''.join('    <li>%s</li>\n' % x for x in e['points']))
-    if e.get('extra'): p.append('  ' + e['extra'] + '\n\n')
-    x = EXTRA[n]
-    p.append('  <div class="sec"><p class="eyebrow">For detail seekers</p><h2>Go deeper</h2><ul>\n%s  </ul></div>\n\n' % ''.join('    <li>%s</li>\n' % d for d in x['deep']))
-    def tasks(kind, items):
-        out = []
-        for i, it in enumerate(items):
-            text, fig = it if isinstance(it, tuple) else (it, '')
-            out.append('    <label class="task"><input type="checkbox" data-task="e%d-%s%d"><span>%s</span></label>%s\n' % (n, kind, i + 1, text, fig))
-        return ''.join(out)
-    p.append('  <div class="try"><p class="eyebrow ok">Try it</p>\n    <h2>Put episode %d to work</h2>\n    <p class="note">Tick what you finish; the marks stay in this browser.</p>\n'
-             '    <h3>On paper · no install</h3>\n%s    <h3>In the lab · needs the toolchain</h3>\n%s    <p class="note">New to the lab? <a href="#lab">Set it up here</a>.</p>\n  </div>\n\n'
-             % (n, tasks('p', x['paper']), tasks('l', x['lab'])))
-    p.append('  <div class="sec script"><h2>Transcript</h2>\n%s  </div>\n\n' % ''.join('    <p>%s</p>\n' % html.escape(x, quote=False) for x in scripts[n - 1]))
-    p.append('  <div class="check"><p class="eyebrow">%s</p>\n    <h2>%s</h2>\n    <details><summary>Show a model answer</summary>\n%s    </details></div>\n\n'
-             % ('Last checkpoint' if n == 12 else 'Checkpoint', e['q'], ''.join('      <p>%s</p>\n' % x for x in e['a'])))
-    p.append('  <div class="sec src"><h2>Sources</h2><ul>\n%s  </ul></div>\n\n' % ''.join('    <li><a href="%s">%s</a></li>\n' % SRC[s] for s in e['src']))
-    if n < 12:
-        nx = EPS[n]
-        p.append('  <p class="next">Next: <a href="#episode-%d">Episode %d, %s</a></p>\n' % (n + 1, n + 1, nx['title']))
-    else:
-        p.append('  <p class="next">That is the course. <a href="#home">Back to all episodes</a></p>\n')
-    p.append('</div>\n</article>\n\n')
+        p.append('<div class="film" data-film="%s" title="Episode %d: %s"><div class="nofilm"><strong>This episode\'s video isn\'t on this site yet.</strong>'
+                 '<span>The full narration is in the <a href="#%s-transcript">transcript</a> below. If you have been given access, you can <a href="%s">watch it in Claude</a>.</span></div></div>\n'
+                 % (e['film'], n, html.escape(e['title']), pid, e['film']))
+    p.append('<div class="under"><button class="mark" type="button" data-mark="%d" aria-pressed="false">Mark as watched</button></div>\n\n' % n)
+    p.append('<section class="sec" id="%s-points"><h2>Key points</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li>%s</li>\n' % t for t in e['points'])))
+    if e.get('extra'): p.append(e['extra'] + '\n\n')
+    p.append('<section class="sec" id="%s-deeper"><h2>Go deeper</h2><p class="for">For detail seekers: the specifics behind the video, from the repository\'s own documents.</p><ul>\n%s</ul></section>\n\n'
+             % (pid, ''.join('  <li>%s</li>\n' % d for d in x['deep'])))
+    p.append('<section class="sec try" id="%s-try"><h2>Try it</h2>\n  <p class="note">Tick what you finish. The marks stay in this browser.</p>\n  <h3>On paper, no install</h3>\n%s  <h3>In the lab, with the toolchain</h3>\n%s'
+             '  <p class="note">New to the lab? <a href="#lab">Set it up here</a>.</p>\n</section>\n\n' % (pid, tasks(n, 'p', x['paper']), tasks(n, 'l', x['lab'])))
+    p.append('<section class="sec script" id="%s-transcript"><h2>Transcript</h2>\n%s</section>\n\n' % (pid, ''.join('  <p>%s</p>\n' % html.escape(t, quote=False) for t in scripts[n - 1])))
+    p.append('<section class="sec check" id="%s-checkpoint"><h2>%s</h2>\n  <details><summary>Show a model answer</summary>\n%s  </details></section>\n\n' % (pid, e['q'], ''.join('    <p>%s</p>\n' % a for a in e['a'])))
+    p.append('<section class="sec src" id="%s-sources"><h2>Sources</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li><a href="%s">%s</a></li>\n' % SRC[s] for s in e['src'])))
+    prev = '<a class="pv" href="#episode-%d"><small>Previous</small>%s</a>' % (n - 1, EPS[n - 2]['title']) if n > 1 else ''
+    nxt = ('<a class="nx" href="#episode-%d"><small>Next</small>%s</a>' % (n + 1, EPS[n]['title'])) if n < 12 else '<a class="nx" href="#path"><small>That is the course</small>Back to the learning path</a>'
+    p.append('<nav class="pager" aria-label="Episodes">%s%s</nav>\n</div>\n' % (prev, nxt))
+    p.append('<aside class="ep-side" aria-label="On this page"><p>On this page</p><ul>'
+             + ''.join('<li><a href="#%s-%s">%s</a></li>' % (pid, a, b) for a, b in (('points', 'Key points'), ('deeper', 'Go deeper'), ('try', 'Try it'), ('transcript', 'Transcript'), ('checkpoint', 'Checkpoint'), ('sources', 'Sources')))
+             + '</ul><p>Episodes</p><ol class="dots">' + DOTS + '</ol></aside>\n</div>\n</div>\n</article>\n\n')
     pages.append(''.join(p))
 
-script = '''</main>
+lab = ('<article class="view" id="lab" data-title="Set up the lab | Rustic Rattle">\n<div class="wrap">\n'
+       '<header class="ep-head"><a class="back" href="#path">All episodes</a>\n  <p class="where">For the lab exercises. From the compiler README and guide, December 2026.</p>\n  <h1>Set up the lab</h1></header>\n'
+       '<div class="ep-main">\n' + LAB_BODY.replace('<div class="sec">', '<section class="sec">').replace('<div class="sec src">', '<section class="sec src">').replace('</ul></div>', '</ul></section>').replace('</ol></div>', '</ol></section>').replace('</p></div>', '</p></section>')
+       + '\n</div>\n</div>\n</article>\n\n')
 
-<script type="module">
-// Watched marks are a per-browser convenience; the page works without storage.
-const KEY = 'rattle-course-watched';
-let watched = {};
-try { watched = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) {}
+SCRIPT = r'''<script type="module">
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+// Progress is a per-browser convenience; the page works without storage.
+const load = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
+const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
+const watched = load('rattle-course-watched'), done = load('rattle-course-done');
+const boxes = $$('[data-task]');
 function paint() {
-  document.querySelectorAll('[data-mark]').forEach(b => {
-    const on = !!watched[b.dataset.mark];
-    b.setAttribute('aria-pressed', on); b.textContent = on ? 'Watched ✓' : 'Mark as watched';
-  });
-  document.querySelectorAll('[data-status]').forEach(s => {
-    if (!s.dataset.label) s.dataset.label = s.textContent;
-    s.textContent = watched[s.dataset.status] ? 'Watched ✓' : s.dataset.label;
-  });
-  const total = document.querySelectorAll('[data-status]').length;
-  const done = Object.keys(watched).filter(k => watched[k]).length;
-  document.getElementById('count').textContent = done + ' of ' + total + ' watched';
+  $$('[data-mark]').forEach(b => { const on = !!watched[b.dataset.mark]; b.setAttribute('aria-pressed', on); b.textContent = on ? 'Watched' : 'Mark as watched'; });
+  $$('[data-ep]').forEach(el => el.classList.toggle('done', !!watched[el.dataset.ep]));
+  boxes.forEach(b => { b.checked = !!done[b.dataset.task]; });
+  const w = Object.values(watched).filter(Boolean).length;
+  $('#count').textContent = w + ' of 12 watched';
+  $('#done').textContent = boxes.filter(b => b.checked).length + ' of ' + boxes.length + ' exercises';
+  $('#meter').style.setProperty('--p', (w / 12 * 100) + '%');
+  let next = 1; while (next <= 12 && watched[next]) next++;
+  const go = $('#go');
+  if (w && next <= 12) { go.href = '#episode-' + next; go.textContent = 'Continue with episode ' + next; }
+  else if (w) { go.href = '#episode-1'; go.textContent = 'Watch again from episode 1'; }
 }
-function setWatched(n, v) { watched[n] = v; try { localStorage.setItem(KEY, JSON.stringify(watched)); } catch (e) {} paint(); }
-document.querySelectorAll('[data-mark]').forEach(b => b.addEventListener('click', () => setWatched(b.dataset.mark, !watched[b.dataset.mark])));
+$$('[data-mark]').forEach(b => b.addEventListener('click', () => { watched[b.dataset.mark] = !watched[b.dataset.mark]; save('rattle-course-watched', watched); paint(); }));
+boxes.forEach(b => b.addEventListener('change', () => { done[b.dataset.task] = b.checked; save('rattle-course-done', done); paint(); }));
+$$('video').forEach(v => v.addEventListener('ended', () => { watched[v.closest('.view').id.split('-')[1]] = true; save('rattle-course-watched', watched); paint(); }));
 paint();
 
-// Exercise ticks, kept the same way.
-const DKEY = 'rattle-course-done';
-let done = {};
-try { done = JSON.parse(localStorage.getItem(DKEY) || '{}') || {}; } catch (e) {}
-const boxes = [...document.querySelectorAll('[data-task]')];
-function paintDone() {
-  boxes.forEach(b => { b.checked = !!done[b.dataset.task]; });
-  document.getElementById('done').textContent = boxes.filter(b => b.checked).length + ' of ' + boxes.length + ' exercises done';
-}
-boxes.forEach(b => b.addEventListener('change', () => { done[b.dataset.task] = b.checked; try { localStorage.setItem(DKEY, JSON.stringify(done)); } catch (e) {} paintDone(); }));
-paintDone();
+// Light and dark: follows the system until the button is used.
+const root = document.documentElement, themeBtn = $('#theme');
+const isDark = () => root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+const label = () => { themeBtn.textContent = isDark() ? 'Light' : 'Dark'; themeBtn.setAttribute('aria-label', 'Switch to ' + (isDark() ? 'light' : 'dark') + ' theme'); };
+themeBtn.addEventListener('click', () => { root.dataset.theme = isDark() ? 'light' : 'dark'; try { localStorage.setItem('rr-theme', root.dataset.theme); } catch (e) {} label(); });
+label();
 
-// Each episode's film is shown live in its page. Only the open episode holds one, so a film never plays out of sight.
-let embed = null, live = null;
+// One page, several views. The address after # names a view, or a section inside one.
+const views = $$('.view');
+let current = views.find(v => v.classList.contains('on')), live = null, embed = null;
 try { embed = await globalThis.claude?.use?.('embed'); } catch (e) {}
-async function show() {
+async function film(view) {
+  // inside Claude an episode's film plays live in its page; only the open episode holds one
   if (live) { try { live.remove(); } catch (e) {} live = null; }
-  document.querySelectorAll('video').forEach(v => v.pause());
-  document.querySelectorAll('.film.live').forEach(f => f.classList.remove('live'));
-  scrollTo(0, 0);
-  const el = document.querySelector('.view:target .film');
+  $$('.film.live').forEach(f => f.classList.remove('live'));
+  const el = $('.film', view);
   if (!el || !embed?.render) return;
-  // the element takes a player's height only while a film is loading or showing; otherwise it is just its link
   const fit = s => el.classList.toggle('live', s === 'loading' || s === 'live');
   fit('loading');
   try {
@@ -283,17 +484,49 @@ async function show() {
     fit(live?.status); live?.onStatus?.(s => fit(s?.status));
   } catch (e) { fit('fallback'); }
 }
-addEventListener('hashchange', show);
-show();
+function route(first) {
+  const id = location.hash.slice(1) || 'home';
+  const target = document.getElementById(id), view = target?.closest('.view');
+  if (!view) return;
+  const changed = view !== current;
+  if (changed) {
+    views.forEach(v => v.classList.toggle('on', v === view));
+    current = view; document.title = view.dataset.title;
+    $$('video').forEach(v => v.pause());
+    $$('.dots a, .bar nav a').forEach(a => a.getAttribute('href') === '#' + view.id ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  }
+  if (changed || first) film(view);
+  if (target !== view) target.scrollIntoView();
+  else if (changed || first) scrollTo({ top: 0, behavior: 'instant' });
+}
+addEventListener('hashchange', () => route(false));
+route(true);
 </script>
-</body>
-</html>
 '''
-out = head + header + ''.join(home) + ''.join(pages) + LAB_HTML + script
-open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(out)
-print('index.html:', len(out), 'bytes;', sum(os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4' % e['n'])) for e in EPS), 'of 12 episodes have a video file')
 
-# The same course as Markdown, one file per episode, for reading on GitHub.
+body = ('<body>\n<a class="skip" href="#main">Skip to content</a>\n<header class="bar"><div class="wrap">\n'
+        '  <a class="brand" href="#home">' + MARK + 'Rustic Rattle</a>\n'
+        '  <nav aria-label="Site"><a href="#path">Learning path</a><a href="#lab">Lab</a><a href="' + COURSE_REPO + '">GitHub</a></nav>\n'
+        '  <div class="prog"><span id="count">0 of 12 watched</span><span class="meter" id="meter"></span><span id="done"></span></div>\n'
+        '  <button id="theme" type="button">Dark</button>\n</div></header>\n\n<main id="main">\n\n'
+        + ''.join(home) + ''.join(pages) + lab + '</main>\n\n'
+        '<footer class="foot"><div class="wrap">\n  <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>\n'
+        '  <p>Built from the <a href="' + REPO + '">Rattle repository</a> as it stood in December 2026. The course source is on <a href="' + COURSE_REPO + '">GitHub</a>.</p>\n</div></footer>\n\n'
+        + SCRIPT + '</body>\n</html>\n')
+out = head('Rustic Rattle: a crash course on Rattle', '<noscript><style>.view{display:block}</style></noscript>\n') + body
+open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf-8').write(out)
+
+# Small files a deployed site wants.
+os.makedirs(os.path.join(ROOT, 'assets'), exist_ok=True)
+open(os.path.join(ROOT, 'assets', 'favicon.svg'), 'w').write(FAVICON)
+open(os.path.join(ROOT, '.nojekyll'), 'w').write('')
+open(os.path.join(ROOT, '404.html'), 'w', encoding='utf-8').write(
+    head('Page not found | Rustic Rattle').replace('href="assets/', 'href="' + SITE_URL + 'assets/')
+    + '<body>\n<main class="wrap"><div class="hero">\n  <h1>No such page.</h1>\n  <p class="lede">The course lives on one page. Its episodes are sections of it.</p>\n'
+      '  <p class="cta"><a class="btn" href="' + SITE_URL + '">Go to the course</a></p>\n</div></main>\n</body>\n</html>\n')
+print('index.html: %d bytes; %d of 12 episodes have a video file' % (len(out.encode()), sum(has_video(e['n']) for e in EPS)))
+
+# ---- the same course as Markdown, one file per episode, for reading on GitHub ----
 def md(s):
     s = re.sub(r'<figure.*?</figure>', '', s, flags=re.S)
     s = re.sub(r'<code>(.*?)</code>', lambda m: '`' + html.unescape(m.group(1)) + '`', s)
@@ -301,12 +534,12 @@ def md(s):
     s = re.sub(r'<a href="#lab">(.*?)</a>', r'[\1](../LAB.md)', s)
     s = re.sub(r'<a href="(.*?)">(.*?)</a>', r'[\2](\1)', s)
     return html.unescape(re.sub(r'<[^>]+>', '', s))
-def slug(e): return '%02d-%s' % (e['n'], re.sub(r'[^a-z0-9]+', '-', e['title'].lower()).strip('-'))
+os.makedirs(os.path.join(ROOT, 'episodes'), exist_ok=True)
 index = ['# Episodes\n']
 for e in EPS:
-    n = e['n']; k, pname = part_of[n]; x = EXTRA[n]
+    n = e['n']; k, sname = stage_of[n]; x = EXTRA[n]
     t = lambda item: md(item[0] if isinstance(item, tuple) else item)
-    doc = ['# Episode %d: %s\n' % (n, e['title']), 'Part %s, %s · %s · [watch the video](%s)\n' % (k, pname, mmss(e['secs']), e['film']),
+    doc = ['# Episode %d: %s\n' % (n, e['title']), 'Stage %s, %s. %s. [Watch the video](%s) (needs access in Claude).\n' % (k, sname, spoken(e['secs']), e['film']),
            '> ' + md(e['one']) + '\n', '## Key points\n', *['- ' + md(pt) for pt in e['points']], '',
            '## Go deeper\n', *['- ' + md(d) for d in x['deep']], '',
            '## Try it\n', '**On paper (no install)**\n', *['- [ ] ' + t(i) for i in x['paper']], '',
