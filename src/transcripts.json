@@ -1,0 +1,115 @@
+[
+[
+"Models now write code faster than any of us can read it. So who's checking it?",
+"We test, of course. But tests only cover the inputs somebody thought of.",
+"A proof is different. It covers every input, and a machine can check it for you.",
+"That's the idea behind Rattle, a research language from Anthropic. If you know Rust, it will feel familiar.",
+"Here's the new part: a function can carry a contract, a promise about its result.",
+"The compiler turns that promise into things it has to prove. And if even one proof fails, the build fails. You get no program at all.",
+"Better still, the proof follows your program all the way down, to the very bytes the processor runs.",
+"The project has 3 goals: correct programs, fast compiling, and fast programs. And its bet is that smarter models can help write the proofs.",
+"One thing to keep in mind. Rattle is a research preview. Nobody maintains it, and it isn't ready for production.",
+"So here's a question to take with you: when a Rattle build goes green, what exactly has been proved?"
+],
+[
+"Last time, our Rattle build went green. So what did that really prove? Let's follow the code.",
+"It starts with the front end, which turns your source into a simpler form called MIR.",
+"Here's the catch: nobody has proved this first step. We just trust it, because Rattle's source language has no formal meaning yet.",
+"MIR is where the proving happens. Each contract becomes proof goals, and the proof checker works through every one.",
+"Then the back end lowers MIR to machine code. And here's the good news: that step is proved to keep your program's meaning.",
+"So the proof really does reach the bytes of the executable.",
+"One more thing. Those bytes are proved against a model of the processor and Linux. The model is tested against the real thing, but not proved.",
+"Put it together, and you get a proved middle between two assumed ends.",
+"So here's one to think about: if the front end gets your source wrong, what did the proof actually prove?"
+],
+[
+"Last time I asked: if the front end gets your source wrong, what did the proof prove? The answer: the code the front end produced, not the code you wrote.",
+"So what does a verified Rattle program promise you? Three things, on every single run.",
+"One. No undefined behaviour, whatever the input, and whatever order the threads run in.",
+"Two. The contract on main is met. If main says it never panics, it never panics.",
+"Three. If main is marked total, the program finishes, as long as no thread is starved and Linux answers its calls.",
+"Now the honest part. It promises nothing about time, memory use, or side channels.",
+"And it can still stop early if it runs out of stack, heap, or threads.",
+"Here's a surprise: a program that overflows its stack satisfies any contract. So you still run it, and watch it make progress.",
+"And all of this assumes the trusted base is right. So what's in that base?"
+],
+[
+"Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.",
+"First, the proof checker itself. Its core is new, and nobody has read it line by line yet.",
+"Second, the front end, which turns your source into MIR and reads your contracts. It's known to get some programs wrong.",
+"Third, the definitions: what MIR means, what the theorems claim, and the standard library's own contracts.",
+"And fourth, the machine model, the build tools, and the compiler program itself.",
+"The team is refreshingly open about the holes. Stale cache files have let false statements through, so after changing a library you clean everything and rebuild.",
+"And a contract can say less than it seems to.",
+"They also tested it hard. AI agents attacked the code and found no wrong output from the proved back end, but dozens of bugs in the front end and in contracts.",
+"So here's a thought: where would you look first, the proofs or the contracts?"
+],
+[
+"You don't have to prove everything at once. Rattle lets you choose how much each function promises, one step at a time.",
+"With no contract at all, a function still has no undefined behaviour. It may panic, or never return.",
+"Add requires, and every caller must prove your condition. Nothing checks it while the program runs.",
+"Add ensures, and you promise what is true when the function returns.",
+"Never panics is the next step up. And total means it never panics and it finishes, so total code does no input or output.",
+"And here's a gentle way in. Code in the Rust dialect is proved safe with no contracts and no proofs by hand. It can still panic, or print the wrong answer.",
+"So think about your own system: which parts deserve total, and which are fine with just safe?"
+],
+[
+"A contract is only as good as the words it's written in. So let's see where those words live.",
+"A Rattle crate keeps everything in plain sight. Code and contracts live in the source folder.",
+"The definitions those contracts use live in specs. Proofs live in proofs, and proofs that other crates can use live in lemmas.",
+"Contracts talk about change with two small words. Old is the value before the call. New is the value when the borrow ends.",
+"So a push can promise this: the new list is the old list, plus one value.",
+"A model says what a type looks like to a contract: a simple mathematical value in place of its fields.",
+"And a ghost field carries an invariant that exists only in proofs. Whoever changes the value proves it. Whoever holds the value can rely on it.",
+"Contracts and specs are what you end up trusting. So here's my question: who on your team would read them?"
+],
+[
+"So where does the proof work actually come from? Mostly from ordinary code, one small operator at a time.",
+"Every plus must not overflow. Every division needs a divisor that isn't zero. Every index must be in bounds.",
+"The good news is that you don't do it all. The compiler takes care of memory and borrowing, and hands you only the goals that remain.",
+"You can switch on a default tactic to try those goals for you. And prove adds a stepping stone: a named fact that later goals can use.",
+"Loops ask for two things: an invariant that holds on every pass, and a measure that always goes down.",
+"The hard corner is raw pointers. Those need a separation logic proof, written by hand.",
+"So before you start, ask yourself: how much of your code is arithmetic and loops, and how much is pointers?"
+],
+[
+"Sooner or later, your proved program has to call code that Rattle can't see. So what happens to the proof at that border?",
+"A foreign function's contract is taken as an axiom. It's assumed, never proved. And one false axiom is enough to undo every guarantee.",
+"So Rattle keeps the list honest. Every axiom a build relies on is written out, by name, for you to review.",
+"Unsafe marks the places where the borrow checker isn't enough, and you owe a proof by hand. Assembly functions are different: their machine code is verified against the contract.",
+"Even in logic, axioms are opt-in. Want excluded middle, or choice? You list them in the build rule, and every crate that depends on yours must list them too.",
+"So the proof stops at the border, and your trust begins. How many borders does your system have?"
+],
+[
+"Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.",
+"A plain mutex needs no proof at all. But be careful: it can still deadlock.",
+"A leveled mutex gives every lock a number. You show that locks are taken from the highest level down, and that every guard is released.",
+"Then Rattle proves there is no deadlock. One condition: main has to be total.",
+"Async is built in, too. Pinning is part of the language, and async functions carry contracts just like any other.",
+"And one limit to keep in mind: a Rattle program is a single process. So where would deadlock freedom matter most in your system?"
+],
+[
+"Let's talk about the day to day. What does it actually feel like to build with Rattle?",
+"The README gives two ways in. Getting started with Bazel, a first build takes about five minutes on twelve cores. A full bootstrap from source is the patient one: four to six hours, with thirty-two gigabytes of memory.",
+"After that, Bazel runs the show. A normal build verifies the whole crate, and it fails unless every proof checks.",
+"For quick turns there's a dev target that rechecks only what changed. And an unproved build skips the proofs entirely, with no guarantees at all.",
+"And be ready for gaps. No package manager, no procedural macros, no build scripts, and no debug line information yet.",
+"So here's the practical question: could your team work inside that loop today?"
+],
+[
+"Here's the bet behind Rattle. If models are going to write most of our code, something has to check that it's correct.",
+"So the repo ships two skills, in the Agent Skills format. Copy them into your tool's skills folder, and your model learns to work with Rattle.",
+"The division of labour is a nice one. The agent writes the code and the proofs. The checker decides whether they hold.",
+"But notice what's left for you. A proof only shows that the code meets its contract. If the contract says too little, the proof still passes.",
+"And reading contracts isn't easy yet. The README itself lists contract legibility as an open question.",
+"So ask yourself: when an agent writes the proof, who reviews the contract?"
+],
+[
+"So, twelve episodes later: is Rattle a fit for you? Let's be honest about it together.",
+"Not for production. It's a research preview: not maintained, not security audited, and not accepting contributions.",
+"And it's narrow for now. One platform, x86-64 Linux. One process. No package manager.",
+"But as a place to learn, it's rich. Try a small, self-contained piece, the kind the team built themselves: a decompressor, a ray tracer.",
+"And the ideas travel, whatever happens to the tool. Contracts as the interface. A trusted base short enough to read. Proofs that go all the way down to the bytes.",
+"So here's your last checkpoint: what is the smallest thing you could prove this month? Thank you for learning with me."
+]
+]
