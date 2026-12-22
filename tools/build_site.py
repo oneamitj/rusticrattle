@@ -309,7 +309,7 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .yt a::before{content:"";border:solid transparent;border-width:22px 0 22px 36px;border-left-color:#e8834a}
 .soon p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:16/9;margin:0;max-width:none;padding:20px;text-align:center;background:#18120c;color:#f0e5c9;font:700 22px/1.25 var(--display)}
 .soon small{font:400 14px/1.4 var(--display);color:#b6a383}
-[data-theme=dark] .soon{outline:1px solid var(--line)}
+.soon p,.yt a{border-radius:8px;box-shadow:inset 0 0 0 1px #4d3d2b}
 .yt a:hover::before{border-left-color:#f0e5c9} .yt small{font:400 14px/1.4 var(--display);color:#b6a383}
 .film{width:100%}.film.live{height:min(72vh,calc((100vw - 48px)*.5625 + 110px));min-height:340px}
 .under{display:flex;justify-content:flex-end;margin-top:40px}
