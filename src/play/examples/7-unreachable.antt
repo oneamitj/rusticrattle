@@ -1,0 +1,21 @@
+-- An unreachable branch. Rattle shows that a panic cannot
+-- happen by proving that the facts on the way to it clash.
+from Prim.Native.Nat use ℕ, ◌-◌, ◌<◌, ◌≤◌
+
+-- Two facts that cannot both hold give anything at all,
+-- here a number. `absurd` asks for a proof of falsehood,
+-- and `omega` finds one among the hypotheses.
+never : (i n : ℕ) → i < n → n ≤ i → ℕ
+never i n below above = absurd omega
+
+-- So a function may demand a proof in place of a check at
+-- run time. This one cannot be called with n = 0.
+abbrev before : (n : ℕ) → 0 < n → ℕ
+before n positive = n - 1
+
+before_is_less : (n : ℕ) (positive : 0 < n)
+  → before n positive < n
+before_is_less n positive = omega
+
+-- Try it: change `i < n` to `i ≤ n`. The facts no longer
+-- clash, and omega says where both hold.

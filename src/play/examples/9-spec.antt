@@ -1,0 +1,30 @@
+-- Code against its specification. `double` is the code,
+-- written to be fast. "n plus n" is what it should compute.
+from std.Path use ap, refl, sym, ◌∙◌, ◌≡◌
+
+data Nat : Type 0 where
+  zero : Nat
+  suc : Nat → Nat
+
+abbrev plus : Nat → Nat → Nat
+plus zero m = m
+plus (suc n) m = suc (plus n m)
+
+abbrev double : Nat → Nat
+double zero = zero
+double (suc n) = suc (suc (double n))
+
+-- A lemma: suc moves out of the second argument.
+plus_suc : (n m : Nat) → plus n (suc m) ≡ suc (plus n m)
+plus_suc zero m = refl
+plus_suc (suc n) m = ap suc (plus_suc n m)
+
+-- The theorem: the code meets the specification, for every n.
+-- `p ∙ q` joins two equations, and `sym` turns one around.
+double_is_plus : (n : Nat) → double n ≡ plus n n
+double_is_plus zero = refl
+double_is_plus (suc n) =
+  ap suc (ap suc (double_is_plus n) ∙ sym (plus_suc n n))
+
+-- Try it: break `double`, say with one `suc` in its last
+-- clause, and see which proof step stops fitting.

@@ -661,7 +661,9 @@ write('lab.html', page(lab, 'Set up the lab | Rustic Rattle, a Rattle crash cour
 # the playground: Rattle's proof checker as WebAssembly. tools/build_play.sh makes the three large files beside this page.
 PLAY = os.path.join(ROOT, 'src', 'play')
 PLAY_EXAMPLES = [('1-first-proof', 'A first proof'), ('2-bounds', 'Index bounds, by arithmetic'), ('3-off-by-one', 'A contract that is off by one'),
-                 ('4-holes', 'A hole: ask what is left to prove'), ('5-induction', 'Induction')]
+                 ('4-holes', 'A hole: ask what is left to prove'), ('5-induction', 'Induction'), ('6-clamp', 'A contract with two parts'),
+                 ('7-unreachable', 'A branch that cannot be reached'), ('8-vectors', 'A length in the type'), ('9-spec', 'Code against its specification'),
+                 ('10-chain', 'A proof as a chain of equations'), ('11-lists', 'Lists')]
 PLAY_KEYS = [('→', 'arrow'), ('λ', 'lambda'), ('≡', 'equals'), ('◌', 'operator place'), ('ℕ', 'natural numbers'), ('≤', 'at most'), ('≢', 'not equal'),
              ('×', 'pair'), ('↦', 'case arrow'), ('∙', 'then'), ('¬', 'not'), ('⊎', 'either')]
 PLAY_DESC = "Try Rattle's proof checker in your browser: write a claim and a proof in AnTT, the language of Rattle's contracts, and see whether it holds. Nothing to install."

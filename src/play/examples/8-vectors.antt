@@ -1,0 +1,22 @@
+-- A length in the type. `first` takes only a vector with at
+-- least one element, so it needs no check and no error case.
+from std.Nat use suc, zero, ℕ
+from std.Path use refl, ◌≡◌
+
+data Vec (A : Type 0) : ℕ → Type 0 where
+  nil : Vec A zero
+  cons : {n : ℕ} → A → Vec A n → Vec A (suc n)
+
+-- There is no clause for nil: its length is not `suc n`.
+abbrev first : {A : Type 0} {n : ℕ} → Vec A (suc n) → A
+first (cons a rest) = a
+
+abbrev two : Vec ℕ (suc (suc zero))
+two = cons (suc zero) (cons zero nil)
+
+first_of_two : first two ≡ suc zero
+first_of_two = refl
+
+-- Try it: add these two lines, and read why they are refused.
+--   wrong : ℕ
+--   wrong = first nil

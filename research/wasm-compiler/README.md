@@ -62,7 +62,7 @@ Verdicts matched the native build again, and the wrong proof and the holes behav
 - **Threads did not help.** `-j 4` took as long as `-j 1` on the third workload (9.4 s against 9.5 s). I did not look into why.
 - **Browsers.** I tested Chromium only, not Firefox or Safari.
 
-**It is now a page on the site.** [`site/play/`](../../site/play/) is option B below, built: an editor, five examples and the checker in a worker. The top-level README says how it is put together. Two things came up while building it:
+**It is now a page on the site.** [`site/play/`](../../site/play/) is option B below, built: an editor, eleven examples and the checker in a worker. The top-level README says how it is put together. Two things came up while building it:
 
 - **Do not strip the module.** Linked with `--strip-all`, it crashed Node 22 with a segmentation fault on 12 of 16 runs of one small file. The unstripped module passed 16 of 16. Chromium ran the stripped one without trouble, but the site ships the unstripped one, which is 19 MB compressed against 17.
 - **Lowering the memory the checker is told it has saved little.** At half the figure, the module still held about 830 MiB. The reservations would have to be made lazy in the shim to do better.
