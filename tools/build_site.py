@@ -187,6 +187,10 @@ YT_FILE = os.path.join(ROOT, 'src', 'youtube.json')
 YT = {int(k): v for k, v in json.load(open(YT_FILE, encoding='utf-8')).items()} if os.path.exists(YT_FILE) else {}
 def has_file(n): return os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4' % n))
 def has_video(n): return n in YT or has_file(n)
+def soon(n):
+    """Holds the player's place on an episode still waiting for its video, once other episodes have theirs."""
+    if not YT: return ''
+    return '<div class="player soon"><p>The video for episode %d is coming soon<small>The full narration is below, so you can read the episode now.</small></p></div>\n\n' % n
 
 total = sum(e['secs'] for e in EPS)
 mins = round(total / 60)
@@ -303,6 +307,9 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .player video,.player iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
 .yt a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:16/9;padding:20px;text-align:center;background:#18120c;color:#f0e5c9;text-decoration:none;font:700 22px/1.25 var(--display)}
 .yt a::before{content:"";border:solid transparent;border-width:22px 0 22px 36px;border-left-color:#e8834a}
+.soon p{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:16/9;margin:0;max-width:none;padding:20px;text-align:center;background:#18120c;color:#f0e5c9;font:700 22px/1.25 var(--display)}
+.soon small{font:400 14px/1.4 var(--display);color:#b6a383}
+[data-theme=dark] .soon{outline:1px solid var(--line)}
 .yt a:hover::before{border-left-color:#f0e5c9} .yt small{font:400 14px/1.4 var(--display);color:#b6a383}
 .film{width:100%}.film.live{height:min(72vh,calc((100vw - 48px)*.5625 + 110px));min-height:340px}
 .under{display:flex;justify-content:flex-end;margin-top:40px}
@@ -604,7 +611,7 @@ write('index.html', page(''.join(home), HOME_TITLE, HOME_DESC, '', home_ld))
 # one page per episode
 for e, view in zip(EPS, pages):
     n = e['n']
-    view = view.replace('@@FILM%d@@' % n, '').replace('<li><a href="#episode-%d" data-ep="%d"' % (n, n), '<li><a aria-current="page" href="#episode-%d" data-ep="%d"' % (n, n))
+    view = view.replace('@@FILM%d@@' % n, soon(n)).replace('<li><a href="#episode-%d" data-ep="%d"' % (n, n), '<li><a aria-current="page" href="#episode-%d" data-ep="%d"' % (n, n))
     ld = [lesson(e, full=True),
           {'@type': 'BreadcrumbList', 'itemListElement': [
               {'@type': 'ListItem', 'position': 1, 'name': 'Rustic Rattle', 'item': SITE_URL},
