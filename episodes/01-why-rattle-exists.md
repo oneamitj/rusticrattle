@@ -1,6 +1,6 @@
 # Episode 1: Why Rattle exists
 
-Stage A, Orient. A 2 minute read.
+Stage A, Orient. 1 min 19 s. [Watch the video](https://www.youtube.com/watch?v=QjQ4bp_ciVU).
 
 > Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.
 
@@ -31,7 +31,7 @@ Stage A, Orient. A 2 minute read.
 
 - [ ] [Set up the lab](../LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
 
-## The episode in brief
+## Transcript
 
 Models now write code faster than any of us can read it. So who's checking it?
 

@@ -1,6 +1,6 @@
 # Episode 7: Where the proof work comes from
 
-Stage C, Design with contracts. A 2 minute read.
+Stage C, Design with contracts. 1 min. [Watch the video](https://www.youtube.com/watch?v=zmrmlL0Ih9U).
 
 > Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.
 
@@ -32,7 +32,7 @@ Stage C, Design with contracts. A 2 minute read.
 - [ ] In your crate, write a function that adds two `u8` values, build, and read the open goal.
 - [ ] Close that goal three ways: a `requires`, `wrapping_add`, or a wider return type. Which contract would your callers prefer?
 
-## The episode in brief
+## Transcript
 
 So where does the proof work actually come from? Mostly from ordinary code, one small operator at a time.
 

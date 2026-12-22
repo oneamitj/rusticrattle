@@ -41,7 +41,7 @@ It needs Python 3 and nothing else. The design, the learning path and each episo
 
 ## Videos
 
-Videos are optional. Save an episode's video as `media/ep01.mp4` to `media/ep12.mp4` and rebuild: that episode gets a video player, a transcript and video metadata for search engines. With all twelve in place the site words itself as a video course.
+Videos are optional. Put an episode's YouTube id in `src/youtube.json` (`{"1": "VIDEO_ID"}`), or save the file as `media/ep01.mp4` to `media/ep12.mp4`, and rebuild: that episode gets a video player, a transcript and video metadata for search engines. With all twelve in place the site words itself as a video course.
 
 ## Deployment
 

@@ -182,7 +182,11 @@ EPS = [
 def mmss(s): return '%d:%02d' % (s // 60, s % 60)
 def spoken(s): return '%d s' % s if s < 60 else ('%d min' % (s // 60) if s % 60 == 0 else '%d min %d s' % (s // 60, s % 60))
 def slug(e): return '%02d-%s' % (e['n'], re.sub(r'[^a-z0-9]+', '-', e['title'].lower()).strip('-'))
-def has_video(n): return os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4' % n))
+# YouTube video ids by episode number, from src/youtube.json: {"1": "VIDEO_ID", ...}
+YT_FILE = os.path.join(ROOT, 'src', 'youtube.json')
+YT = {int(k): v for k, v in json.load(open(YT_FILE, encoding='utf-8')).items()} if os.path.exists(YT_FILE) else {}
+def has_file(n): return os.path.exists(os.path.join(ROOT, 'media', 'ep%02d.mp4' % n))
+def has_video(n): return n in YT or has_file(n)
 
 total = sum(e['secs'] for e in EPS)
 mins = round(total / 60)
@@ -296,7 +300,10 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .dots a[aria-current]{border-color:var(--ink);color:var(--ink);font-weight:800}
 @media (max-width:980px){.ep-grid{grid-template-columns:1fr}.ep-side{display:none}}
 .player{background:#000;border-radius:8px;overflow:hidden}
-.player video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.player video,.player iframe{display:block;width:100%;height:auto;aspect-ratio:16/9;border:0}
+.yt a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;aspect-ratio:16/9;padding:20px;text-align:center;background:#18120c;color:#f0e5c9;text-decoration:none;font:700 22px/1.25 var(--display)}
+.yt a::before{content:"";border:solid transparent;border-width:22px 0 22px 36px;border-left-color:#e8834a}
+.yt a:hover::before{border-left-color:#f0e5c9} .yt small{font:400 14px/1.4 var(--display);color:#b6a383}
 .film{width:100%}.film.live{height:min(72vh,calc((100vw - 48px)*.5625 + 110px));min-height:340px}
 .under{display:flex;justify-content:flex-end;margin-top:40px}
 .mark{font:600 15px/1 var(--display);padding:11px 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
@@ -430,7 +437,8 @@ for e in EPS:
     p.append('<div class="ep-grid">\n<div class="ep-main">\n')
     tx = '<section class="sec script" id="%s-transcript"><h2>%s</h2>\n%s</section>\n\n' % (pid, 'Transcript' if has_video(n) else 'The episode in brief', ''.join('  <p>%s</p>\n' % html.escape(t, quote=False) for t in scripts[n - 1]))
     if has_video(n):
-        p.append('<div class="player"><video controls preload="metadata" playsinline src="media/ep%02d.mp4"></video></div>\n\n' % n)
+        p.append('<div class="player yt" data-yt="%s"><a href="https://www.youtube.com/watch?v=%s">Play episode %d: %s<small>%s. The player loads from YouTube when you press play.</small></a></div>\n\n' % (YT[n], YT[n], n, e['title'], spoken(e['secs'])) if n in YT else
+                 '<div class="player"><video controls preload="metadata" playsinline src="media/ep%02d.mp4"></video></div>\n\n' % n)
     else:
         p.append('@@FILM%d@@' % n + tx)   # no video file: the narration leads the page as text
     p.append('<section class="sec" id="%s-points"><h2>Key points</h2><ul>\n%s</ul></section>\n\n' % (pid, ''.join('  <li>%s</li>\n' % t for t in e['points'])))
@@ -481,6 +489,16 @@ $$('[data-mark]').forEach(b => b.addEventListener('click', () => { watched[b.dat
 boxes.forEach(b => b.addEventListener('change', () => { done[b.dataset.task] = b.checked; save('rattle-course-done', done); paint(); }));
 $$('video').forEach(v => v.addEventListener('ended', () => { watched[v.closest('.view').id.split('-')[1]] = true; save('rattle-course-watched', watched); paint(); }));
 paint();
+// YouTube loads only when the reader presses play; without scripts the link opens the video on YouTube.
+$$('.yt a').forEach(a => a.addEventListener('click', ev => {
+  if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+  ev.preventDefault();
+  const f = document.createElement('iframe'), box = a.parentElement;
+  f.src = 'https://www.youtube-nocookie.com/embed/' + box.dataset.yt + '?autoplay=1&rel=0';
+  f.title = a.firstChild.textContent; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  a.replaceWith(f); f.focus();
+}));
 
 // Light and dark: follows the system until the button is used.
 const root = document.documentElement, themeBtn = $('#theme');
@@ -594,7 +612,7 @@ for e, view in zip(EPS, pages):
               {'@type': 'ListItem', 'position': 3, 'name': e['title'], 'item': ep_url(e)}]}]
     if has_video(n):
         ld.append({'@type': 'VideoObject', 'name': 'Episode %d: %s' % (n, e['title']), 'description': plain(e['one']), 'duration': iso(e['secs']), 'uploadDate': '2026-12-22',
-                   'contentUrl': SITE_URL + 'media/ep%02d.mp4' % n, 'thumbnailUrl': SITE_URL + 'assets/og.png', 'transcript': ' '.join(scripts[n - 1])})
+                   **({'embedUrl': 'https://www.youtube.com/embed/' + YT[n], 'url': 'https://www.youtube.com/watch?v=' + YT[n], 'thumbnailUrl': 'https://i.ytimg.com/vi/%s/hqdefault.jpg' % YT[n]} if n in YT else {'contentUrl': SITE_URL + 'media/ep%02d.mp4' % n, 'thumbnailUrl': SITE_URL + 'assets/og.png'}), 'transcript': ' '.join(scripts[n - 1])})
     extra = '<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="%sepisodes/%s.md">\n' % (SITE_URL, slug(e))
     if n > 1: extra += '<link rel="prev" href="%s">\n' % ep_url(EPS[n - 2])
     if n < 12: extra += '<link rel="next" href="%s">\n' % ep_url(EPS[n])
@@ -615,12 +633,12 @@ write('404.html', (head('Page not found | Rustic Rattle', 'This page does not ex
                    + '<body>\n<main class="wrap"><div class="hero">\n  <h1>No such page.</h1>\n  <p class="lede">The course has a home page, twelve episodes and a lab page.</p>\n'
                      '  <p class="cta"><a class="btn" href="' + SITE_URL + '">Go to the course</a></p>\n</div></main>\n</body>\n</html>\n'))
 html_pages = [''] + [slug(e) + '.html' for e in EPS] + ['lab.html']
-print('site: %d pages; %d of 12 episodes have a video file' % (len(html_pages), sum(has_video(e['n']) for e in EPS)))
+print('site: %d pages; %d of 12 episodes have a video' % (len(html_pages), sum(has_video(e['n']) for e in EPS)))
 
 # the whole site as one self-contained page, where views are switched by the address after #
 if '--single' in sys.argv:
     dest = sys.argv[sys.argv.index('--single') + 1]
-    films = ''.join(re.sub(r'@@FILM(\d+)@@', lambda m: '<div class="film" data-film="%s" title="Episode %s"></div>\n\n' % (EPS[int(m.group(1)) - 1]['film'], m.group(1)), v) for v in pages)
+    films = ''.join(re.sub(r'@@FILM(\d+)@@', lambda m: '<div class="film" data-film="%s" title="Episode %s"></div>\n\n' % (EPS[int(m.group(1)) - 1]['film'], m.group(1)), re.sub(r'<div class="player yt" data-yt=.*?</div>\n\n', '@@FILM%d@@' % k, v)) for k, v in enumerate(pages, 1))
     one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar() + '<main id="main">\n\n' + ''.join(home) + films + lab + '</main>\n\n'
            + FOOT + '<script>\n(async () => {\n' + SCRIPT + '})();\n</script>\n</body>\n</html>\n')
     open(dest, 'w', encoding='utf-8').write(one)
@@ -629,7 +647,7 @@ if '--single' in sys.argv:
 # ---- the same course as Markdown, one file per episode, for reading on GitHub ----
 def md(s):
     s = re.sub(r'<figure.*?</figure>', '', s, flags=re.S)
-    s = re.sub(r'<code>(.*?)</code>', lambda m: '`' + html.unescape(m.group(1)) + '`', s)
+    s = re.sub(r'<code>(.*?)</code>', r'`\1`', s)
     s = re.sub(r'</?strong>', '**', s)
     s = re.sub(r'<a href="#lab">(.*?)</a>', r'[\1](../LAB.md)', s)
     s = re.sub(r'<a href="(.*?)">(.*?)</a>', r'[\2](\1)', s)
@@ -639,7 +657,7 @@ index = ['# Episodes\n']
 for e in EPS:
     n = e['n']; k, sname = stage_of[n]; x = EXTRA[n]
     t = lambda item: md(item[0] if isinstance(item, tuple) else item)
-    doc = ['# Episode %d: %s\n' % (n, e['title']), 'Stage %s, %s. %s\n' % (k, sname, '%s. [Watch the video](%s).' % (spoken(e['secs']), ep_url(e)) if has_video(n) else 'A %d minute read.' % read_min(e)),
+    doc = ['# Episode %d: %s\n' % (n, e['title']), 'Stage %s, %s. %s\n' % (k, sname, '%s. [Watch the video](%s).' % (spoken(e['secs']), 'https://www.youtube.com/watch?v=' + YT[n] if n in YT else ep_url(e)) if has_video(n) else 'A %d minute read.' % read_min(e)),
            '> ' + md(e['one']) + '\n', '## Key points\n', *['- ' + md(pt) for pt in e['points']], '',
            '## Go deeper\n', *['- ' + md(d) for d in x['deep']], '',
            '## Try it\n', '**On paper (no install)**\n', *['- [ ] ' + t(i) for i in x['paper']], '',
@@ -687,7 +705,7 @@ write('course.json', json.dumps({
     'about': {'name': 'Rattle', 'url': REPO}, 'reading_minutes': READ_TOTAL,
     'stages': [{'id': k, 'name': name, 'outcome': can, 'time': stage_time(time, ns), 'episodes': ns} for k, name, can, time, ns in STAGES],
     'episodes': [{'number': e['n'], 'title': e['title'], 'stage': stage_of[e['n']][1], 'reading_minutes': read_min(e), **({'video_seconds': e['secs']} if has_video(e['n']) else {}), 'summary': plain(e['one']),
-                  'url': ep_url(e), 'markdown': SITE_URL + 'episodes/' + slug(e) + '.md', 'has_video_file': has_video(e['n']),
+                  'url': ep_url(e), 'markdown': SITE_URL + 'episodes/' + slug(e) + '.md', 'has_video': has_video(e['n']), **({'youtube': 'https://www.youtube.com/watch?v=' + YT[e['n']]} if e['n'] in YT else {}),
                   'key_points': [md(t) for t in e['points']], 'checkpoint': {'question': md(e['q']), 'answer': ' '.join(md(a) for a in e['a'])},
                   'exercises': {'on_paper': len(EXTRA[e['n']]['paper']), 'in_the_lab': len(EXTRA[e['n']]['lab'])},
                   'sources': [SRC[x][0] for x in e['src']]} for e in EPS],

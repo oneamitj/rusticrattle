@@ -1,6 +1,6 @@
 # Episode 4: The trusted base and its holes
 
-Stage B, Trust. A 2 minute read.
+Stage B, Trust. 1 min 12 s. [Watch the video](https://www.youtube.com/watch?v=CYXC7nk75Xc).
 
 > The list of things you must trust is short enough to read, and the team documents where it has leaked.
 
@@ -30,7 +30,7 @@ Stage B, Trust. A 2 minute read.
 
 - [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole this episode did not mention.
 
-## The episode in brief
+## Transcript
 
 Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.
 

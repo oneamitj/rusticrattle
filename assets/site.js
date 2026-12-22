@@ -23,6 +23,16 @@ $$('[data-mark]').forEach(b => b.addEventListener('click', () => { watched[b.dat
 boxes.forEach(b => b.addEventListener('change', () => { done[b.dataset.task] = b.checked; save('rattle-course-done', done); paint(); }));
 $$('video').forEach(v => v.addEventListener('ended', () => { watched[v.closest('.view').id.split('-')[1]] = true; save('rattle-course-watched', watched); paint(); }));
 paint();
+// YouTube loads only when the reader presses play; without scripts the link opens the video on YouTube.
+$$('.yt a').forEach(a => a.addEventListener('click', ev => {
+  if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return;
+  ev.preventDefault();
+  const f = document.createElement('iframe'), box = a.parentElement;
+  f.src = 'https://www.youtube-nocookie.com/embed/' + box.dataset.yt + '?autoplay=1&rel=0';
+  f.title = a.firstChild.textContent; f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true;
+  f.referrerPolicy = 'strict-origin-when-cross-origin';
+  a.replaceWith(f); f.focus();
+}));
 
 // Light and dark: follows the system until the button is used.
 const root = document.documentElement, themeBtn = $('#theme');

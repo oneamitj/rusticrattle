@@ -1,6 +1,6 @@
 # Episode 10: Build and the dev loop
 
-Stage D, Decide. A 2 minute read.
+Stage D, Decide. 58 s. [Watch the video](https://www.youtube.com/watch?v=nSG-JuO9cv0).
 
 > Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.
 
@@ -31,7 +31,7 @@ Stage D, Decide. A 2 minute read.
 
 - [ ] Time three things on your machine: the first `bazel run //tests/programs/cat`, a second run with no change, and a `.dev` recheck after a one-line edit.
 
-## The episode in brief
+## Transcript
 
 Let's talk about the day to day. What does it actually feel like to build with Rattle?
 

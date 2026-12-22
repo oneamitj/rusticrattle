@@ -1,6 +1,6 @@
 # Episode 8: Foreign code, unsafe and axioms
 
-Stage C, Design with contracts. A 2 minute read.
+Stage C, Design with contracts. 1 min 1 s. [Watch the video](https://www.youtube.com/watch?v=eef5TIjM3IM).
 
 > The proof stops at every border with code Rattle cannot see. What crosses it is assumed.
 
@@ -31,7 +31,7 @@ Stage C, Design with contracts. A 2 minute read.
 
 - [ ] Build a program from the repository and look at the axioms the build reports. Is the list empty for `tests/programs/cat`?
 
-## The episode in brief
+## Transcript
 
 Sooner or later, your proved program has to call code that Rattle can't see. So what happens to the proof at that border?
 

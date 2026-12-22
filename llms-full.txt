@@ -10,7 +10,7 @@ Site: https://amitj.me/rusticrattle/
 
 ## Episode 1: Why Rattle exists
 
-Stage A, Orient. A 2 minute read.
+Stage A, Orient. 1 min 19 s. [Watch the video](https://www.youtube.com/watch?v=QjQ4bp_ciVU).
 
 > Rattle puts the proof inside the build, so code that cannot be proved against its contract does not ship.
 
@@ -41,7 +41,7 @@ Stage A, Orient. A 2 minute read.
 
 - [ ] [Set up the lab](https://amitj.me/rusticrattle/LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
 
-### The episode in brief
+### Transcript
 
 Models now write code faster than any of us can read it. So who's checking it?
 
@@ -85,7 +85,7 @@ So here's a question to take with you: when a Rattle build goes green, what exac
 
 ## Episode 2: The proof chain
 
-Stage A, Orient. A 2 minute read.
+Stage A, Orient. 1 min 12 s. [Watch the video](https://www.youtube.com/watch?v=PcFNlm7UUnA).
 
 > A proved middle sits between two assumed ends: the front end is trusted, and the machine model is tested.
 
@@ -116,7 +116,7 @@ Stage A, Orient. A 2 minute read.
 - [ ] Run `bazel test //tests/runner/stack:stack_test` and read what it reports.
 - [ ] Open `tests/programs/cat` and find three things: its source, its contract, and its `BUILD.bazel`.
 
-### The episode in brief
+### Transcript
 
 Last time, our Rattle build went green. So what did that really prove? Let's follow the code.
 
@@ -155,7 +155,7 @@ It proved a property of the MIR the front end produced, not of the source you wr
 
 ## Episode 3: The guarantee, precisely
 
-Stage B, Trust. A 2 minute read.
+Stage B, Trust. 1 min 10 s. [Watch the video](https://www.youtube.com/watch?v=rsSzMTjmQxk).
 
 > If the trusted base is sound: no undefined behaviour on any input or thread schedule, and `main`'s contract is met.
 
@@ -184,7 +184,7 @@ Stage B, Trust. A 2 minute read.
 
 - [ ] In `tests/programs/cat`, find what `main` promises. Is it marked total? Write down why you think so; episode 5 has the answer.
 
-### The episode in brief
+### Transcript
 
 Last time I asked: if the front end gets your source wrong, what did the proof prove? The answer: the code the front end produced, not the code you wrote.
 
@@ -225,7 +225,7 @@ The borrow checker and the proof generator are not on the list: their output is 
 
 ## Episode 4: The trusted base and its holes
 
-Stage B, Trust. A 2 minute read.
+Stage B, Trust. 1 min 12 s. [Watch the video](https://www.youtube.com/watch?v=CYXC7nk75Xc).
 
 > The list of things you must trust is short enough to read, and the team documents where it has leaked.
 
@@ -255,7 +255,7 @@ Stage B, Trust. A 2 minute read.
 
 - [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole this episode did not mention.
 
-### The episode in brief
+### Transcript
 
 Every proof rests on a few things you simply have to trust. With Rattle that list is short enough to read, so let's read it.
 
@@ -293,7 +293,7 @@ The contracts. A machine checks the proofs; nothing checks that a contract says 
 
 ## Episode 5: Assurance tiers
 
-Stage C, Design with contracts. A 2 minute read.
+Stage C, Design with contracts. 58 s. [Watch the video](https://www.youtube.com/watch?v=s5oM4g-SN1M).
 
 > Each function chooses how much it promises, from no contract at all up to `#[total]`.
 
@@ -325,7 +325,7 @@ Stage C, Design with contracts. A 2 minute read.
 - [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](https://amitj.me/rusticrattle/LAB.md)) and build it.
 - [ ] Add an `ensures` to one function and build again. Read what the build now asks you to prove.
 
-### The episode in brief
+### Transcript
 
 You don't have to prove everything at once. Rattle lets you choose how much each function promises, one step at a time.
 
@@ -359,7 +359,7 @@ One reasonable split: pure core logic such as parsers, codecs, state machines an
 
 ## Episode 6: Specs, models and invariants
 
-Stage C, Design with contracts. A 2 minute read.
+Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://www.youtube.com/watch?v=jDrE6fnNVZc).
 
 > Contracts are written with definitions kept in `specs/`, and those definitions are what a reviewer ends up trusting.
 
@@ -389,7 +389,7 @@ Stage C, Design with contracts. A 2 minute read.
 
 - [ ] The guide points to `tests/programs/vec/app` for a worked crate. Find one definition in its `specs/` that a contract in `src/` uses, and follow it in both directions.
 
-### The episode in brief
+### Transcript
 
 A contract is only as good as the words it's written in. So let's see where those words live.
 
@@ -426,7 +426,7 @@ Someone has to: they are the part no machine validates. Plan for a reviewer who 
 
 ## Episode 7: Where the proof work comes from
 
-Stage C, Design with contracts. A 2 minute read.
+Stage C, Design with contracts. 1 min. [Watch the video](https://www.youtube.com/watch?v=zmrmlL0Ih9U).
 
 > Ordinary operators create proof obligations; the compiler takes memory and borrow reasoning and leaves you the rest.
 
@@ -458,7 +458,7 @@ Stage C, Design with contracts. A 2 minute read.
 - [ ] In your crate, write a function that adds two `u8` values, build, and read the open goal.
 - [ ] Close that goal three ways: a `requires`, `wrapping_add`, or a wider return type. Which contract would your callers prefer?
 
-### The episode in brief
+### Transcript
 
 So where does the proof work actually come from? Mostly from ordinary code, one small operator at a time.
 
@@ -492,7 +492,7 @@ Treat it as a rough cost estimate. Arithmetic, indexing and loops produce many s
 
 ## Episode 8: Foreign code, unsafe and axioms
 
-Stage C, Design with contracts. A 2 minute read.
+Stage C, Design with contracts. 1 min 1 s. [Watch the video](https://www.youtube.com/watch?v=eef5TIjM3IM).
 
 > The proof stops at every border with code Rattle cannot see. What crosses it is assumed.
 
@@ -523,7 +523,7 @@ Stage C, Design with contracts. A 2 minute read.
 
 - [ ] Build a program from the repository and look at the axioms the build reports. Is the list empty for `tests/programs/cat`?
 
-### The episode in brief
+### Transcript
 
 Sooner or later, your proved program has to call code that Rattle can't see. So what happens to the proof at that border?
 
@@ -556,14 +556,14 @@ Count every foreign call, every unsafe block and every axiom. Each is a place wh
 
 ## Episode 9: Threads and async
 
-Stage C, Design with contracts. A 1 minute read.
+Stage C, Design with contracts. 52 s. [Watch the video](https://www.youtube.com/watch?v=xKvoUfg-2-M).
 
 > The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.
 
 ### Key points
 
 - A plain `Mutex` needs no proofs but may deadlock.
-- `Mutex` gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.
+- `Mutex<T, Leveled>` gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.
 - Rattle proves deadlock freedom only if `main` is `#[total]`.
 - Pinning is part of the language: futures are polled through `&pin mut`. `async fn` and `async` blocks can carry contract clauses; `async` closures cannot yet.
 - A program is a single process, and the library cannot start another.
@@ -572,7 +572,7 @@ Stage C, Design with contracts. A 1 minute read.
 
 - `lock()` and `join()` need no `unwrap()`. Dropping a `JoinHandle` detaches its thread.
 - `Relaxed` atomics behave like acquires or releases.
-- `Pin` is an alias for `&pin mut T`, and a struct field marked `pin` is pinned too.
+- `Pin<&mut T>` is an alias for `&pin mut T`, and a struct field marked `pin` is pinned too.
 - `async` closures cannot yet carry clauses or lend out what they capture.
 - A crate that uses `thread_local!`, or a static that calls into the library, needs `const_eval = True` in its Bazel rule.
 
@@ -587,7 +587,7 @@ Stage C, Design with contracts. A 1 minute read.
 
 - [ ] Find a threaded program under `tests/` and check which kind of mutex it uses, plain or leveled.
 
-### The episode in brief
+### Transcript
 
 Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.
 
@@ -620,7 +620,7 @@ Wherever a hang is worse than a crash: long-running services, control loops, any
 
 ## Episode 10: Build and the dev loop
 
-Stage D, Decide. A 2 minute read.
+Stage D, Decide. 58 s. [Watch the video](https://www.youtube.com/watch?v=nSG-JuO9cv0).
 
 > Bazel drives everything: a normal build verifies the whole crate, and the faster loops trade away guarantees.
 
@@ -651,7 +651,7 @@ Stage D, Decide. A 2 minute read.
 
 - [ ] Time three things on your machine: the first `bazel run //tests/programs/cat`, a second run with no change, and a `.dev` recheck after a one-line edit.
 
-### The episode in brief
+### Transcript
 
 Let's talk about the day to day. What does it actually feel like to build with Rattle?
 

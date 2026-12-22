@@ -1,6 +1,6 @@
 # Episode 6: Specs, models and invariants
 
-Stage C, Design with contracts. A 2 minute read.
+Stage C, Design with contracts. 1 min 6 s. [Watch the video](https://www.youtube.com/watch?v=jDrE6fnNVZc).
 
 > Contracts are written with definitions kept in `specs/`, and those definitions are what a reviewer ends up trusting.
 
@@ -30,7 +30,7 @@ Stage C, Design with contracts. A 2 minute read.
 
 - [ ] The guide points to `tests/programs/vec/app` for a worked crate. Find one definition in its `specs/` that a contract in `src/` uses, and follow it in both directions.
 
-## The episode in brief
+## Transcript
 
 A contract is only as good as the words it's written in. So let's see where those words live.
 

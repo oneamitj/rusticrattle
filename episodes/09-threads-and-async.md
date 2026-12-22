@@ -1,13 +1,13 @@
 # Episode 9: Threads and async
 
-Stage C, Design with contracts. A 1 minute read.
+Stage C, Design with contracts. 52 s. [Watch the video](https://www.youtube.com/watch?v=xKvoUfg-2-M).
 
 > The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.
 
 ## Key points
 
 - A plain `Mutex` needs no proofs but may deadlock.
-- `Mutex` gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.
+- `Mutex<T, Leveled>` gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.
 - Rattle proves deadlock freedom only if `main` is `#[total]`.
 - Pinning is part of the language: futures are polled through `&pin mut`. `async fn` and `async` blocks can carry contract clauses; `async` closures cannot yet.
 - A program is a single process, and the library cannot start another.
@@ -16,7 +16,7 @@ Stage C, Design with contracts. A 1 minute read.
 
 - `lock()` and `join()` need no `unwrap()`. Dropping a `JoinHandle` detaches its thread.
 - `Relaxed` atomics behave like acquires or releases.
-- `Pin` is an alias for `&pin mut T`, and a struct field marked `pin` is pinned too.
+- `Pin<&mut T>` is an alias for `&pin mut T`, and a struct field marked `pin` is pinned too.
 - `async` closures cannot yet carry clauses or lend out what they capture.
 - A crate that uses `thread_local!`, or a static that calls into the library, needs `const_eval = True` in its Bazel rule.
 
@@ -31,7 +31,7 @@ Stage C, Design with contracts. A 1 minute read.
 
 - [ ] Find a threaded program under `tests/` and check which kind of mutex it uses, plain or leveled.
 
-## The episode in brief
+## Transcript
 
 Threads are where careful code goes wrong. In Rattle, the guarantee holds for every order the threads could run in.
 
