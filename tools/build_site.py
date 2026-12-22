@@ -402,7 +402,7 @@ home = ['''<section class="view on" id="home" data-title="Rustic Rattle: a crash
     </ol>
     <figcaption>A proved middle between two assumed ends. Every episode comes back to this chain.</figcaption>
   </figure>
-  <p class="notice"><strong>Read this first.</strong> Rattle is a research preview: not maintained, not security audited, not for production. This course was built from the public repository in December 2026. Anthropic did not produce or endorse it.</p>
+  <p class="notice">Rattle is a research preview: not maintained, not security audited, not for production. This course was built from the public repository in December 2026. Anthropic did not produce or endorse it.</p>
 </div>
 
 <div class="path" id="path">

@@ -4,7 +4,7 @@ An unofficial crash course on [Rattle](https://github.com/anthropics/rattle), An
 
 **Site:** https://amitj.me/rusticrattle/
 
-> **Read this first.** Rattle is a research preview: not maintained, not security audited, not for production. This course was built from the public repository in December 2026. Anthropic did not produce or endorse it.
+> Rattle is a research preview: not maintained, not security audited, not for production. This course was built from the public repository in December 2026. Anthropic did not produce or endorse it.
 
 ## The learning path
 
