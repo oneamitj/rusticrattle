@@ -2,7 +2,7 @@
 
 An unofficial crash course on [Rattle](https://github.com/anthropics/rattle), Anthropic's research-preview programming language that proves code correct down to the bytes of the executable. Twelve short episodes for solution architects, with a learning path, deeper notes and exercises.
 
-**Site:** https://oneamitj.github.io/rusticrattle/
+**Site:** https://amitj.me/rusticrattle/
 
 > **Read this first.** Rattle is a research preview: not maintained, not security audited, not for production. This course was built from the public repository in December 2026. Anthropic did not produce or endorse it.
 
@@ -45,16 +45,22 @@ Videos are optional. Save an episode's video as `media/ep01.mp4` to `media/ep12.
 
 ## Deployment
 
-GitHub Pages serves the `main` branch from its root folder, so a push to `main` updates the site.
+GitHub Pages serves the `gh-pages` branch from its root folder. To publish what is on `main`:
 
-The address `https://oneamitj.github.io/rusticrattle/` is written into every page's canonical link, sharing tags, sitemap and `llms.txt`. For a custom domain, change `SITE_URL` at the top of `tools/build_site.py` and rebuild.
+```
+git push origin main:gh-pages
+```
+
+To publish on every push to `main` instead, set the source to `main` under Settings, Pages; the `gh-pages` branch can then be deleted.
+
+The address `https://amitj.me/rusticrattle/` is written into every page's canonical link, sharing tags, sitemap and `llms.txt` (`oneamitj.github.io/rusticrattle/` redirects there). If the address changes, change `SITE_URL` at the top of `tools/build_site.py` and rebuild.
 
 ## Being found
 
 Each page has its own title, description, canonical address, sharing tags and schema.org data (a `Course` on the home page, a `LearningResource` per episode). Three things are outside this repository:
 
-- **Submit the sitemap.** Add the site to Google Search Console and Bing Webmaster Tools and submit `https://oneamitj.github.io/rusticrattle/sitemap.xml`.
-- **Mind where `robots.txt` lives.** Crawlers read `robots.txt` only at the root of a host, so the one in this repository takes effect only with a custom domain. Under `oneamitj.github.io` the file that counts is the one in the `oneamitj.github.io` repository; a `Sitemap:` line there pointing to this sitemap helps.
+- **Submit the sitemap.** Add the site to Google Search Console and Bing Webmaster Tools and submit `https://amitj.me/rusticrattle/sitemap.xml`.
+- **Mind where `robots.txt` lives.** Crawlers read `robots.txt` only at the root of a host, so the file that counts is `https://amitj.me/robots.txt`, served from the `oneamitj.github.io` repository; a `Sitemap:` line there pointing to this sitemap helps. The same goes for `llms.txt` at the root of the host.
 - **Link to it.** A link from your own site or profile is what gets a new site crawled soonest.
 
 ## Sources

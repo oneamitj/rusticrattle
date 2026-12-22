@@ -7,30 +7,30 @@
 <meta name="description" content="The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks. Episode 9 of 12 in the Rustic Rattle crash course.">
 <meta name="author" content="oneamitj">
 <meta name="robots" content="index, follow, max-snippet:-1, max-image-preview:large">
-<link rel="canonical" href="https://oneamitj.github.io/rusticrattle/09-threads-and-async.html">
+<link rel="canonical" href="https://amitj.me/rusticrattle/09-threads-and-async.html">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Rustic Rattle">
 <meta property="og:title" content="Threads and async (episode 9) | Rustic Rattle, a Rattle crash course">
 <meta property="og:description" content="The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks. Episode 9 of 12 in the Rustic Rattle crash course.">
-<meta property="og:url" content="https://oneamitj.github.io/rusticrattle/09-threads-and-async.html">
-<meta property="og:image" content="https://oneamitj.github.io/rusticrattle/assets/og.png">
+<meta property="og:url" content="https://amitj.me/rusticrattle/09-threads-and-async.html">
+<meta property="og:image" content="https://amitj.me/rusticrattle/assets/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#e6d8b8" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#18120c" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
-<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://oneamitj.github.io/rusticrattle/llms-full.txt">
-<link rel="alternate" type="application/json" title="Course outline" href="https://oneamitj.github.io/rusticrattle/course.json">
-<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md">
-<link rel="prev" href="https://oneamitj.github.io/rusticrattle/08-foreign-code-unsafe-and-axioms.html">
-<link rel="next" href="https://oneamitj.github.io/rusticrattle/10-build-and-the-dev-loop.html">
+<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="https://amitj.me/rusticrattle/llms-full.txt">
+<link rel="alternate" type="application/json" title="Course outline" href="https://amitj.me/rusticrattle/course.json">
+<link rel="alternate" type="text/markdown" title="This episode as Markdown" href="https://amitj.me/rusticrattle/episodes/09-threads-and-async.md">
+<link rel="prev" href="https://amitj.me/rusticrattle/08-foreign-code-unsafe-and-axioms.html">
+<link rel="next" href="https://amitj.me/rusticrattle/10-build-and-the-dev-loop.html">
 <script>try{var t=localStorage.getItem('rr-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=JetBrains+Mono:wght@400;600&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/site.css">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html#lesson","name":"Threads and async","url":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html","position":9,"learningResourceType":"Lesson","timeRequired":"PT1M","description":"The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.","isPartOf":{"@id":"https://oneamitj.github.io/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["A plain Mutex needs no proofs but may deadlock.","Mutex<T, Leveled> gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.","Rattle proves deadlock freedom only if main is #[total].","Pinning is part of the language: futures are polled through &pin mut. async fn and async blocks can carry contract clauses; async closures cannot yet.","A program is a single process, and the library cannot start another."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://oneamitj.github.io/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://oneamitj.github.io/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Threads and async","item":"https://oneamitj.github.io/rusticrattle/09-threads-and-async.html"}]}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"LearningResource","@id":"https://amitj.me/rusticrattle/09-threads-and-async.html#lesson","name":"Threads and async","url":"https://amitj.me/rusticrattle/09-threads-and-async.html","position":9,"learningResourceType":"Lesson","timeRequired":"PT1M","description":"The guarantee covers every thread schedule, and deadlock freedom can be proved with leveled locks.","isPartOf":{"@id":"https://amitj.me/rusticrattle/#course"},"inLanguage":"en","isAccessibleForFree":true,"author":{"@type":"Person","name":"oneamitj","url":"https://github.com/oneamitj"},"datePublished":"2026-12-22","dateModified":"2026-12-22","teaches":["A plain Mutex needs no proofs but may deadlock.","Mutex<T, Leveled> gives each lock a numeric level. You show that locks are taken from the highest level down and that every guard is released.","Rattle proves deadlock freedom only if main is #[total].","Pinning is part of the language: futures are polled through &pin mut. async fn and async blocks can carry contract clauses; async closures cannot yet.","A program is a single process, and the library cannot start another."],"educationalLevel":"Intermediate","about":[{"@type":"ComputerLanguage","name":"Rattle","url":"https://github.com/anthropics/rattle"},"Formal verification"],"encoding":{"@type":"MediaObject","encodingFormat":"text/markdown","contentUrl":"https://amitj.me/rusticrattle/episodes/09-threads-and-async.md"}},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Rustic Rattle","item":"https://amitj.me/rusticrattle/"},{"@type":"ListItem","position":2,"name":"Design with contracts","item":"https://amitj.me/rusticrattle/#path"},{"@type":"ListItem","position":3,"name":"Threads and async","item":"https://amitj.me/rusticrattle/09-threads-and-async.html"}]}]}</script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -94,7 +94,7 @@
 <section class="sec src" id="e9-sources"><h2>Sources</h2><ul>
   <li><a href="https://github.com/anthropics/rattle/blob/main/rattle/docs/GUIDE.md">Rattle guide</a></li>
   <li><a href="https://github.com/anthropics/rattle">Rattle repository and README</a></li>
-  <li><a href="https://oneamitj.github.io/rusticrattle/episodes/09-threads-and-async.md">This episode as Markdown</a></li>
+  <li><a href="https://amitj.me/rusticrattle/episodes/09-threads-and-async.md">This episode as Markdown</a></li>
 </ul></section>
 
 <div class="under"><button class="mark" type="button" data-mark="9" aria-pressed="false">Mark as done</button></div>
@@ -110,7 +110,7 @@
 <footer class="foot"><div class="wrap">
   <p>Rustic Rattle is an unofficial study guide. Rattle is a research preview: not maintained, not security audited, not for production. Anthropic did not produce or endorse this course.</p>
   <p>Built from the <a href="https://github.com/anthropics/rattle">Rattle repository</a> as it stood in December 2026. The course source is on <a href="https://github.com/oneamitj/rusticrattle">GitHub</a>.</p>
-  <p>For AI agents and other readers of plain text: <a href="https://oneamitj.github.io/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://oneamitj.github.io/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://oneamitj.github.io/rusticrattle/course.json">outline as JSON</a>.</p>
+  <p>For AI agents and other readers of plain text: <a href="https://amitj.me/rusticrattle/llms.txt">llms.txt</a>, the <a href="https://amitj.me/rusticrattle/llms-full.txt">whole course as Markdown</a>, and the <a href="https://amitj.me/rusticrattle/course.json">outline as JSON</a>.</p>
 </div></footer>
 
 <script defer src="assets/site.js"></script>

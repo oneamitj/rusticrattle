@@ -15,7 +15,7 @@ import datetime, html, json, os, re, sys
 from site_extra import EXTRA, LAB_BODY
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-SITE_URL = 'https://oneamitj.github.io/rusticrattle/'      # where GitHub Pages serves this repository
+SITE_URL = 'https://amitj.me/rusticrattle/'      # where GitHub Pages serves this repository (oneamitj.github.io redirects here)
 COURSE_REPO = 'https://github.com/oneamitj/rusticrattle'
 AUTHOR = {'@type': 'Person', 'name': 'oneamitj', 'url': 'https://github.com/oneamitj'}
 TODAY = datetime.date.today().isoformat()
@@ -655,7 +655,7 @@ print('episodes/: 12 files')
 # ---- for crawlers ----
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
       + ''.join('  <url><loc>%s%s</loc><lastmod>%s</lastmod></url>\n' % (SITE_URL, p, TODAY) for p in html_pages) + '</urlset>\n')
-write('robots.txt', '# Crawlers read robots.txt only at the root of a host. Under %s they read the\n# robots.txt of the host itself, so this file takes effect once the site has a domain of its own.\n'
+write('robots.txt', '# Crawlers read robots.txt only at the root of a host. For %s that is the\n# robots.txt at the root of the host, which is served from another repository. This copy records what this site asks for.\n'
       'User-agent: *\nAllow: /\n\nSitemap: %ssitemap.xml\n' % (SITE_URL, SITE_URL))
 
 # ---- for AI agents: llms.txt (an index), llms-full.txt (everything), course.json (the outline as data) ----

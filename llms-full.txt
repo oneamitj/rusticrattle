@@ -4,7 +4,7 @@
 
 Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.
 
-Site: https://oneamitj.github.io/rusticrattle/
+Site: https://amitj.me/rusticrattle/
 
 ---
 
@@ -37,9 +37,9 @@ Stage A, Orient. A 2 minute read.
 - [ ] Pick a function you wrote this month. In one sentence each, write what must be true before it is called and what is true when it returns. That pair is its contract.
 - [ ] List three inputs that your tests for that function never tried.
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
-- [ ] [Set up the lab](https://oneamitj.github.io/rusticrattle/LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
+- [ ] [Set up the lab](https://amitj.me/rusticrattle/LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
 
 ### The episode in brief
 
@@ -111,7 +111,7 @@ Stage A, Orient. A 2 minute read.
 - [ ] Draw the chain from memory: source, MIR, x86 bytes, hardware. Label each link trusted, proved or tested, then check it against the diagram on the home page.
 - [ ] Do the same for the toolchain you ship with today: compiler, linker, operating system, processor. Which links carry a proof?
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Run `bazel test //tests/runner/stack:stack_test` and read what it reports.
 - [ ] Open `tests/programs/cat` and find three things: its source, its contract, and its `BUILD.bazel`.
@@ -180,7 +180,7 @@ Stage B, Trust. A 2 minute read.
 - [ ] Take one service you run and its last five production incidents. Sort them: would this guarantee have prevented it (undefined behaviour, a broken contract) or not (slow, out of memory, wrong requirement, a dependency)?
 - [ ] Write, in one sentence, the contract you would want on that service's `main`.
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] In `tests/programs/cat`, find what `main` promises. Is it marked total? Write down why you think so; episode 5 has the answer.
 
@@ -251,7 +251,7 @@ Stage B, Trust. A 2 minute read.
 - [ ] Write the trusted base of one system you ship: compiler, libraries, CI, cloud. Mark the items anyone on your team has actually read.
 - [ ] From the known holes, pick the two your build process is most exposed to. Write the habit that closes each, such as clean builds in CI.
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Read `rattle/docs/THREAT_MODEL.md` end to end; it is the primary source for this episode. Note one hole this episode did not mention.
 
@@ -320,9 +320,9 @@ Stage C, Design with contracts. A 2 minute read.
 - [ ] Take five functions from one module. Give each a tier (no contract, requires and ensures, never panics, total, unconfined) and a one-line reason.
 - [ ] For one of them, write the `requires` in plain English. Which callers would now have to prove it, and could they?
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
-- [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](https://oneamitj.github.io/rusticrattle/LAB.md)) and build it.
+- [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](https://amitj.me/rusticrattle/LAB.md)) and build it.
 - [ ] Add an `ensures` to one function and build again. Read what the build now asks you to prove.
 
 ### The episode in brief
@@ -385,7 +385,7 @@ Stage C, Design with contracts. A 2 minute read.
 - [ ] For a stack or queue type you know well, write two things in English: its model (what a contract should see it as) and one invariant its fields always keep.
 - [ ] Write the contract of its push in English using "old" and "new". Compare it with the guide's line above.
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] The guide points to `tests/programs/vec/app` for a worked crate. Find one definition in its `specs/` that a contract in `src/` uses, and follow it in both directions.
 
@@ -453,7 +453,7 @@ Stage C, Design with contracts. A 2 minute read.
 - [ ] Take a 20-line function with arithmetic and indexing. Circle every operator that would create a proof obligation, and count them.
 - [ ] For one loop in it, state the invariant and the measure in plain English.
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] In your crate, write a function that adds two `u8` values, build, and read the open goal.
 - [ ] Close that goal three ways: a `requires`, `wrapping_add`, or a wider return type. Which contract would your callers prefer?
@@ -519,7 +519,7 @@ Stage C, Design with contracts. A 2 minute read.
 - [ ] List every foreign dependency of one service: C libraries, system-call wrappers, crypto. For each, write the one-sentence contract you are assuming today without proof.
 - [ ] Which of those would you least like to see in a list of axioms with your name on the review?
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Build a program from the repository and look at the axioms the build reports. Is the list empty for `tests/programs/cat`?
 
@@ -583,7 +583,7 @@ Stage C, Design with contracts. A 1 minute read.
 - [ ] Draw the locks of one service you know. Give each a level so that every code path takes them from the highest down. Wherever you cannot, you have found a possible deadlock.
 - [ ] Would that service's `main` be total? If not, what does that cost you here?
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Find a threaded program under `tests/` and check which kind of mutex it uses, plain or leveled.
 
@@ -634,7 +634,7 @@ Stage D, Decide. A 2 minute read.
 
 ### Go deeper
 
-- The first commands, from the `rattle/` folder, are on [the lab page](https://oneamitj.github.io/rusticrattle/LAB.md).
+- The first commands, from the `rattle/` folder, are on [the lab page](https://amitj.me/rusticrattle/LAB.md).
 - Useful rule attributes: `proved = False` to skip a crate's proofs, and `o3 = True` for an optimised executable.
 - `rattle build --unproved` works without Bazel and supports `--incremental` and `--watch`.
 - After editing the compiler or the logic, `./bootstrap.sh build/rattle` rebuilds from your existing compiler in about 45 minutes. A healthy source build can be silent for an hour.
@@ -647,7 +647,7 @@ Stage D, Decide. A 2 minute read.
 
 - [ ] Write your team's inner loop today, from edit to feedback, with a time for each step. Which Rattle loop would replace each step, and what does each one give up?
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Time three things on your machine: the first `bazel run //tests/programs/cat`, a second run with no change, and a `.dev` recheck after a one-line edit.
 
@@ -709,7 +709,7 @@ Stage D, Decide. A 1 minute read.
 - [ ] Write a two-line review rule for your team: what an agent may change without review, and what always needs a person.
 - [ ] Take the contract of `max` from episode 1 and weaken it in English so that a wrong implementation would still pass. That is what a reviewer has to catch.
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Copy the two skills from `skills/` into your coding tool and ask the model to add a contract to a small function. Review only the contract. Did it say enough?
 
@@ -770,7 +770,7 @@ Stage D, Decide. A 1 minute read.
 
 - [ ] Write a one-page fit note for one component: why correctness matters there, whether the platform fits, how many borders it has, who would read its contracts, and what you would stop doing if this worked.
 
-**In the lab (needs the toolchain, see [LAB.md](https://oneamitj.github.io/rusticrattle/LAB.md))**
+**In the lab (needs the toolchain, see [LAB.md](https://amitj.me/rusticrattle/LAB.md))**
 
 - [ ] Read `examples/zlib/README.md` and find the example's top-level contract. Can you explain it to a colleague in two sentences?
 - [ ] The capstone: prove one small pure function of your own from end to end, such as a checksum or a bounds calculation. Write the contract first.
