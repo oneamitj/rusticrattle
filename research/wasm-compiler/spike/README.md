@@ -70,7 +70,7 @@ node web/server.js
 node web/drive.js '["check","-j","1","--no-cache","/work/antt/lib/src"]' 90
 ```
 
-In the browser's in-memory file system a mount path with `..` in a project file did not resolve, so rewrite those to absolute paths in `bundle.json`.
+The browser's in-memory file system does not resolve `..` in a project file's mounts, so `bundle.py` rewrites them to absolute paths. Node's sandbox does not follow symbolic links that the clone has, such as `rattle/antt/lib`, so copy the sources with `cp -rL` first.
 
 ## License
 

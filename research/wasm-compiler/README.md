@@ -7,7 +7,7 @@ Research note, 22 December 2026. Based on [anthropics/rattle](https://github.com
 **The whole compiler: not today. Its proof checker: yes, and I ran it.**
 
 - The Rattle compiler cannot be compiled to WebAssembly with anything that exists. It is written in Rattle, and Rattle's only target is x86-64 Linux.
-- AnTT, the proof checker that does the verifying, is written in Rust and does port. A patched build checked real proofs in Chromium, with the same verdicts as the native build, at 2 to 3 times the native run time.
+- AnTT, the proof checker that does the verifying, is written in Rust and does port. A patched build checked real proofs in Chromium, with the same verdicts as the native build, at 2 to 4 times the native run time.
 - Running the real x86-64 compiler inside an emulator in the page is the only way to get all of Rattle client-side. It is unmeasured and looks poor: the compiler needs an AVX2 processor and is documented as needing 16 GiB of memory.
 
 So an in-browser **proof playground** is practical, and an in-browser **Rattle compiler** is not. The last section says what I would do for the course.
@@ -45,6 +45,15 @@ Three more checks passed, on Node:
 - **A wrong proof is rejected.** `bad : true ≡ false`, `bad = refl` gives the same `TypeMismatch` message as the native build, and exit status 1.
 - **Holes work.** A file with `?` holes prints each goal with its context, which is the interaction a playground needs.
 - **Panics unwind.** AnTT relies on unwinding to report limits, and that works with WebAssembly exceptions.
+
+**A second pass, from the committed files alone.** I applied `spike/antt-wasm.patch` to a fresh copy of `antt/`, rebuilt, and ran larger parts of Rattle's own logic. The native runs here use `-j 2` where the WebAssembly ones do.
+
+| Workload | Native | WebAssembly, Node 22 | WebAssembly, Chromium 159 |
+|---|---|---|---|
+| MIR's machine semantics, 177 declarations | 5.3 s | 8.7 s | not run |
+| Rattle's separation logic, 190 modules plus 273 they import, 3,783 declarations | 8.9 s, 259 MiB | 33.0 s, 1,458 MiB | 36.8 s |
+
+Verdicts matched the native build again, and the wrong proof and the holes behaved as before. A program's own proofs could not be tried: they import modules that the compiler generates.
 
 **What is rough.**
 
