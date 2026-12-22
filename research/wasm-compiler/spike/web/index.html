@@ -1,0 +1,9 @@
+<!doctype html><meta charset=utf-8><title>antt in the browser</title><pre id=out></pre>
+<script>
+const out = document.getElementById('out'); window.done = null;
+const args = JSON.parse(decodeURIComponent(location.hash.slice(1) || '["--version"]'));
+const w = new Worker('main-worker.js');
+w.onmessage = e => { if (e.data.line !== undefined) out.textContent += e.data.line + '\n'; if (e.data.done) window.done = e.data.done; };
+w.onerror = e => { out.textContent += 'WORKER ERROR ' + e.message + '\n'; window.done = { code: -1 }; };
+w.postMessage({ args, isolated: crossOriginIsolated });
+</script>
