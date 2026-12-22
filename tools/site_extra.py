@@ -50,7 +50,8 @@ rattle_binary(
 SK7 = ('<figure class="sketch"><pre><code>// sketch, not from the repository\n<span class="k">fn</span> add(a: u8, b: u8) -&gt; u8 { a + b }</code></pre>'
        '<figcaption>A sketch to start from. The addition can overflow, so the build should ask you for a proof.</figcaption></figure>')
 
-# n -> deep (notes), paper (exercises without an install), lab (exercises with the toolchain); a tuple adds a figure after the text
+# n -> deep (notes), paper (exercises without an install), lab (exercises with the toolchain); a tuple adds a figure after the text.
+# PLAY, below, adds exercises for the playground to some episodes.
 EXTRA = {
  1: dict(deep=[
     'The repository has three parts: <code>rattle/</code> (compiler, program logic and standard library), <code>antt/</code> (the AnTT proof assistant, in which contracts and proofs are written) and <code>x86-model/</code> (a formal model of x86 and Linux).',
@@ -161,4 +162,19 @@ EXTRA = {
   paper=['Write a one-page fit note for one component: why correctness matters there, whether the platform fits, how many borders it has, who would read its contracts, and what you would stop doing if this worked.'],
   lab=['Read <code>examples/zlib/README.md</code> and find the example\'s top-level contract. Can you explain it to a colleague in two sentences?',
        'The capstone: prove one small pure function of your own from end to end, such as a checksum or a bounds calculation. Write the contract first.']),
+}
+
+# n -> exercises in the playground (site/play/), which checks AnTT, the language of contracts and proofs, in the browser.
+# A link's address is play/# and then an example's file name in src/play/examples/, without its number.
+PLAY = {
+ 1: ['Open <a href="play/#first-proof">a first proof</a> and press Check. Then change <code>false</code> to <code>true</code> in <code>flip_true</code> and check again. A refusal like that one is what fails a Rattle build.',
+     'Open <a href="play/#off-by-one">a contract that is off by one</a> and check it. Nobody wrote a test, and the checker still names an input at which the claim fails.'],
+ 3: ['Open <a href="play/#unreachable">a branch that cannot be reached</a>. This is the shape of a proof that code does not panic: the facts on the way to the branch clash. Weaken one as the example suggests, and read the answer.'],
+ 5: ['Open <a href="play/#bounds">index bounds</a>. Each claim has the shape of a contract: what stands before the last arrow is a <code>requires</code>, and what stands after it is an <code>ensures</code>. Nothing in the file runs.',
+     'Open <a href="play/#spec">code against its specification</a>. It proves what the code computes, which is more than proving it safe. Break <code>double</code> as the example suggests, and see what the checker says.'],
+ 6: ['Open <a href="play/#clamp">a contract with two parts</a>. <code>InRange</code> is a definition of the kind that a crate keeps in <code>specs/</code>, and the two proofs are of the kind that it keeps in <code>proofs/</code>.',
+     'Open <a href="play/#vectors">a length in the type</a>. Find why <code>first</code> needs no check, then add the two lines that the example suggests.'],
+ 7: ['Open <a href="play/#bounds">index bounds</a>. One tactic, <code>omega</code>, settles each goal. Then open <a href="play/#induction">induction</a>, where someone had to write the proof. Which of your own functions would be of which kind?',
+     'Open <a href="play/#chain">a proof as a chain of equations</a> and replace one reason with <code>?</code>. The goal that the checker prints is the proof work that is left.'],
+ 10: ['Open <a href="play/#holes">a hole</a> and check it. The guide says that a build prints what it needs at a <code>?</code>. Here you can see that, then fill the hole.'],
 }

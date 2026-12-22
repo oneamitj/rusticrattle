@@ -82,6 +82,10 @@
   <h3>On paper, no install</h3>
   <label class="task"><input type="checkbox" data-task="e1-p1"><span>Pick a function you wrote this month. In one sentence each, write what must be true before it is called and what is true when it returns. That pair is its contract.</span></label>
   <label class="task"><input type="checkbox" data-task="e1-p2"><span>List three inputs that your tests for that function never tried.</span></label>
+  <h3>In your browser, with the playground</h3>
+  <label class="task"><input type="checkbox" data-task="e1-b1"><span>Open <a href="play/#first-proof">a first proof</a> and press Check. Then change <code>false</code> to <code>true</code> in <code>flip_true</code> and check again. A refusal like that one is what fails a Rattle build.</span></label>
+  <label class="task"><input type="checkbox" data-task="e1-b2"><span>Open <a href="play/#off-by-one">a contract that is off by one</a> and check it. Nobody wrote a test, and the checker still names an input at which the claim fails.</span></label>
+  <p class="note">The <a href="play/">playground</a> checks proofs written in AnTT, the language of Rattle's contracts. It does not run Rattle code.</p>
   <h3>In the lab, with the toolchain</h3>
   <label class="task"><input type="checkbox" data-task="e1-l1"><span><a href="lab.html">Set up the lab</a> and run <code>echo hello | bazel run //tests/programs/cat</code>. You have now proved a program and run it. Note how long the first build took.</span></label>
   <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>

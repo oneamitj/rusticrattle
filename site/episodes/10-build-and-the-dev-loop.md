@@ -27,6 +27,10 @@ Stage D, Decide. 58 s. [Watch the video](https://www.youtube.com/watch?v=nSG-JuO
 
 - [ ] Write your team's inner loop today, from edit to feedback, with a time for each step. Which Rattle loop would replace each step, and what does each one give up?
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a hole](https://amitj.me/rusticrattle/play/#holes) and check it. The guide says that a build prints what it needs at a `?`. Here you can see that, then fill the hole.
+
 **In the lab (needs the toolchain, see [LAB.md](../LAB.md))**
 
 - [ ] Time three things on your machine: the first `bazel run //tests/programs/cat`, a second run with no change, and a `.dev` recheck after a one-line edit.

@@ -27,6 +27,11 @@ Stage A, Orient. 1 min 19 s. [Watch the video](https://www.youtube.com/watch?v=Q
 - [ ] Pick a function you wrote this month. In one sentence each, write what must be true before it is called and what is true when it returns. That pair is its contract.
 - [ ] List three inputs that your tests for that function never tried.
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [a first proof](https://amitj.me/rusticrattle/play/#first-proof) and press Check. Then change `false` to `true` in `flip_true` and check again. A refusal like that one is what fails a Rattle build.
+- [ ] Open [a contract that is off by one](https://amitj.me/rusticrattle/play/#off-by-one) and check it. Nobody wrote a test, and the checker still names an input at which the claim fails.
+
 **In the lab (needs the toolchain, see [LAB.md](../LAB.md))**
 
 - [ ] [Set up the lab](../LAB.md) and run `echo hello | bazel run //tests/programs/cat`. You have now proved a program and run it. Note how long the first build took.
