@@ -1,3 +1,4 @@
+(async () => {
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 // Progress is a per-browser convenience; the page works without storage.
 const load = k => { try { return JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { return {}; } };
@@ -64,3 +65,4 @@ function route(first) {
 }
 addEventListener('hashchange', () => route(false));
 route(true);
+})();

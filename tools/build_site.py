@@ -191,14 +191,15 @@ DESC = ('An unofficial crash course on Rattle, Anthropic\'s research-preview lan
         'executable. Twelve short narrated episodes for solution architects, with a learning path, deeper notes and exercises.')
 
 CSS = r'''
-:root{--paper:#f3f6f4;--surface:#fff;--ink:#11211d;--soft:#4b5e58;--line:#cbd6d1;--proved:#0a6b4f;--trusted:#955800;--tested:#33568c;--wash:#e2eee8;
-  --display:'Bricolage Grotesque',system-ui,sans-serif;--text:'STIX Two Text',Georgia,'Times New Roman',serif;--code:'JetBrains Mono',ui-monospace,Menlo,monospace}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#0d1614;--surface:#14201d;--ink:#e8efec;--soft:#a2b4ad;--line:#2a3a35;--proved:#5bd0a1;--trusted:#eeb052;--tested:#94b5ea;--wash:#16302a}}
-:root[data-theme=dark]{color-scheme:dark;--paper:#0d1614;--surface:#14201d;--ink:#e8efec;--soft:#a2b4ad;--line:#2a3a35;--proved:#5bd0a1;--trusted:#eeb052;--tested:#94b5ea;--wash:#16302a}
+:root{--paper:#e6d8b8;--surface:#f5ecd6;--ink:#261b10;--soft:#6b5a43;--line:#c9b68f;--act:#9d3a10;--proved:#4a2c14;--trusted:#7d5103;--tested:#2f5279;--wash:#dac9a2;
+  --display:'Bricolage Grotesque',system-ui,sans-serif;--text:'STIX Two Text',Georgia,'Times New Roman',serif;--code:'JetBrains Mono',ui-monospace,Menlo,monospace;
+  --diamond:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M7 0l7 7-7 7-7-7z'/%3E%3C/svg%3E")}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--paper:#18120c;--surface:#231a11;--ink:#f0e5c9;--soft:#b6a383;--line:#3d3022;--act:#e8834a;--proved:#ead9ab;--trusted:#e3b458;--tested:#96b6e0;--wash:#2b2014}}
+:root[data-theme=dark]{color-scheme:dark;--paper:#18120c;--surface:#231a11;--ink:#f0e5c9;--soft:#b6a383;--line:#3d3022;--act:#e8834a;--proved:#ead9ab;--trusted:#e3b458;--tested:#96b6e0;--wash:#2b2014}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.62 var(--text)}
-a{color:var(--proved);text-underline-offset:.16em;text-decoration-thickness:.07em}
+a{color:var(--act);text-underline-offset:.16em;text-decoration-thickness:.07em}
 a:hover{text-decoration-thickness:.14em}
 :focus-visible{outline:3px solid var(--tested);outline-offset:3px;border-radius:3px}
 h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.022em;line-height:1.08;margin:0;text-wrap:balance}
@@ -215,9 +216,9 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .brand svg{width:28px;height:28px;flex:none}
 .bar nav{display:flex;gap:18px;font:500 15.5px/1 var(--display)}
 .bar nav a{color:var(--soft);text-decoration:none;padding:6px 0}
-.bar nav a:hover,.bar nav a[aria-current]{color:var(--ink);box-shadow:0 2px 0 var(--proved)}
+.bar nav a:hover,.bar nav a[aria-current]{color:var(--ink);box-shadow:0 2px 0 var(--act)}
 .prog{margin-left:auto;display:flex;align-items:center;gap:10px;font:500 14px/1 var(--display);color:var(--soft)}
-.meter{--p:0%;width:92px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--proved) var(--p),var(--line) var(--p))}
+.meter{--p:0%;width:118px;height:11px;background:linear-gradient(90deg,var(--act) var(--p),var(--line) var(--p));-webkit-mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px);mask:repeating-linear-gradient(90deg,#000 0 8px,transparent 8px 10px)}
 .bar button{font:500 14px/1 var(--display);color:var(--ink);background:none;border:1px solid var(--line);border-radius:999px;padding:7px 12px;cursor:pointer}
 @media (max-width:820px){#done,.meter{display:none}}
 @media (max-width:560px){html{scroll-padding-top:108px}.prog{display:none}.bar .wrap{padding-top:8px;padding-bottom:6px}.bar nav{order:3;width:100%}.bar button{margin-left:auto}}
@@ -227,7 +228,7 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .hero h1{font-size:clamp(44px,8.4vw,104px);line-height:.94;letter-spacing:-.045em;max-width:11ch}
 .lede{font-size:clamp(19px,2.1vw,23px);line-height:1.5;max-width:60ch;margin:26px 0 0;color:var(--soft)}
 .cta{display:flex;flex-wrap:wrap;gap:12px;margin:30px 0 0}
-.btn{display:inline-block;font:600 16.5px/1 var(--display);padding:15px 22px;border-radius:999px;text-decoration:none;background:var(--proved);color:var(--paper);border:2px solid var(--proved)}
+.btn{display:inline-block;font:600 16.5px/1 var(--display);padding:15px 22px;border-radius:999px;text-decoration:none;background:var(--act);color:var(--surface);border:2px solid var(--act)}
 .btn.ghost{background:none;color:var(--ink);border-color:var(--line)}
 .btn:hover{filter:brightness(1.08)}
 .chain{margin:clamp(40px,6vw,72px) 0 0}
@@ -237,12 +238,12 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .st span,.lk span{font:italic 400 15px/1.3 var(--text);color:var(--soft)}
 .lk{flex:1 1 90px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;padding:0 2px}
 .lk i{display:block;height:0;border-top:3px dashed var(--trusted)}
-.lk.proved i{border-top:7px solid var(--proved)}
+.lk.proved i{height:14px;border:0;background:var(--proved);-webkit-mask:var(--diamond) 0 50%/14px 14px repeat-x;mask:var(--diamond) 0 50%/14px 14px repeat-x}
 .lk.tested i{border-top:4px dotted var(--tested)}
 .lk.trusted span{color:var(--trusted)}.lk.proved span{color:var(--proved);font-weight:600}.lk.tested span{color:var(--tested)}
 .chain figcaption{margin-top:14px;font-size:16.5px;color:var(--soft)}
 @media (max-width:820px){.chain ol{flex-direction:column}.st{flex:none}.lk{flex:none;flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:0 0 0 28px;height:54px;text-align:left}
-  .lk i{height:100%;border-top:0;border-left:3px dashed var(--trusted)}.lk.proved i{border-top:0;border-left:7px solid var(--proved)}.lk.tested i{border-top:0;border-left:4px dotted var(--tested)}}
+  .lk i{height:100%;border-top:0;border-left:3px dashed var(--trusted)}.lk.proved i{width:14px;height:100%;border:0;-webkit-mask-repeat:repeat-y;mask-repeat:repeat-y}.lk.tested i{border-top:0;border-left:4px dotted var(--tested)}}
 .notice{margin:36px 0 0;padding:14px 18px;border-left:4px solid var(--trusted);background:var(--surface);max-width:70ch;font-size:16.5px}
 .path{padding:clamp(56px,8vw,104px) 0 0}
 .path h2,.sec h2,.lab-h{font-size:clamp(28px,3.6vw,40px)}
@@ -260,7 +261,7 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .stop a{position:relative;display:grid;grid-template-columns:34px 1fr auto;gap:6px 14px;align-items:baseline;padding:14px 8px 14px 30px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}
 .stop:first-child a{border-top:1px solid var(--line)}
 .stop a:hover{background:var(--surface)}
-.node{position:absolute;left:-12.5px;top:19px;width:22px;height:22px;border-radius:50%;background:var(--paper);border:3px solid var(--soft)}
+.node{position:absolute;left:-11px;top:21px;width:19px;height:19px;border-radius:2px;transform:rotate(45deg);background:var(--paper);border:3px solid var(--soft)}
 .stop.done .node{background:var(--proved);border-color:var(--proved);box-shadow:inset 0 0 0 3px var(--paper)}
 .no{font:800 20px/1 var(--display);color:var(--soft)}
 .tt strong{display:block;font:800 21px/1.2 var(--display);letter-spacing:-.015em}
@@ -281,7 +282,7 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .ep-side{position:sticky;top:84px;font:500 15.5px/1.3 var(--display)}
 .ep-side p{margin:0 0 8px;color:var(--soft)} .ep-side ul{list-style:none;margin:0 0 28px;padding:0;border-left:2px solid var(--line)}
 .ep-side ul a{display:block;padding:6px 0 6px 14px;color:var(--ink);text-decoration:none;margin-left:-2px;border-left:2px solid transparent}
-.ep-side ul a:hover{border-left-color:var(--proved)}
+.ep-side ul a:hover{border-left-color:var(--act)}
 .dots{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
 .dots a{display:grid;place-items:center;aspect-ratio:1;border:2px solid var(--line);border-radius:50%;color:var(--soft);text-decoration:none;font-size:14px}
 .dots a.done{background:var(--wash);border-color:var(--proved);color:var(--proved)}
@@ -303,19 +304,19 @@ code{font:400 .86em/1.4 var(--code);overflow-wrap:anywhere}
 .sec li::marker{color:var(--soft)}
 figure{margin:0}
 pre{margin:0;padding:18px 20px;background:var(--surface);border:1px solid var(--line);border-radius:8px;overflow-x:auto;font:400 15px/1.6 var(--code)}
-pre code{font-size:1em} pre .k{color:var(--tested)} pre .p{color:var(--proved);font-weight:600}
+pre code{font-size:1em} pre .k{color:var(--tested)} pre .p{color:var(--act);font-weight:600}
 figcaption{font-size:15.5px;color:var(--soft);margin-top:8px}
 .try{background:var(--wash);border-radius:12px;padding:26px 28px}
 .try h3{font-size:19px;margin:22px 0 6px} .try h3:first-of-type{margin-top:6px}
 .try .note{font-size:16px;color:var(--soft);margin:0}
 .task{display:grid;grid-template-columns:26px 1fr;gap:12px;align-items:start;padding:9px 0;cursor:pointer}
-.task input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--proved)}
+.task input{width:22px;height:22px;margin:3px 0 0;accent-color:var(--act)}
 .task input:checked+span{color:var(--soft);text-decoration:line-through;text-decoration-color:var(--line)}
 .sketch{margin:6px 0 6px 38px}
 .script p{margin:0 0 12px}
 .check{border:2px solid var(--ink);border-radius:12px;padding:26px 28px}
 .check h2{font-size:clamp(24px,3vw,32px)}
-.check summary{cursor:pointer;font:600 17px/1.3 var(--display);color:var(--proved)}
+.check summary{cursor:pointer;font:600 17px/1.3 var(--display);color:var(--act)}
 .check details p{margin:12px 0 0}
 .src li{font-size:17px}
 .pager{display:flex;justify-content:space-between;gap:16px;margin:56px 0 0;padding:22px 0 0;border-top:2px solid var(--ink);font:600 17px/1.3 var(--display)}
@@ -327,8 +328,8 @@ figcaption{font-size:15.5px;color:var(--soft);margin-top:8px}
 @media print{.bar,.ep-side,.under,.pager,.cta,.film,.player{display:none}.view{display:block;break-before:page}body{background:#fff;font-size:11pt}}
 '''
 
-MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="var(--proved)"/><path d="M11 8v16M11 16h12" stroke="var(--paper)" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>'
-FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="7" fill="#0a6b4f"/><path d="M11 8v16M11 16h12" stroke="#f3f6f4" stroke-width="3.6" stroke-linecap="round" fill="none"/></svg>\n'
+MARK = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="var(--act)"/><path d="M12.5 10v12M12.5 16h9" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>'
+FAVICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="#9d3a10"/><path d="M12.5 10v12M12.5 16h9" stroke="#f5ecd6" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>\n'
 
 def plain(s): return html.unescape(re.sub(r'<[^>]+>', '', s))
 def attr(s): return html.escape(plain(s), quote=True)
@@ -344,7 +345,7 @@ def head(title, desc, path='', jsonld=None, single=False, extra=''):
          '<meta property="og:title" content="%s">\n<meta property="og:description" content="%s">\n<meta property="og:url" content="%s">\n' % (attr(title), attr(desc), url),
          '<meta property="og:image" content="%sassets/og.png">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' % SITE_URL,
          '<meta name="twitter:card" content="summary_large_image">\n',
-         '<meta name="theme-color" content="#f3f6f4" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#0d1614" media="(prefers-color-scheme: dark)">\n',
+         '<meta name="theme-color" content="#e6d8b8" media="(prefers-color-scheme: light)">\n<meta name="theme-color" content="#18120c" media="(prefers-color-scheme: dark)">\n',
          '<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">\n',
          # machine-readable twins of the course, for agents
          '<link rel="alternate" type="text/markdown" title="The whole course as Markdown" href="%sllms-full.txt">\n' % SITE_URL,
@@ -535,7 +536,7 @@ def fix_links(block, home=False):
     return block if home else block.replace('href="#path"', 'href="./#path"')
 
 def page(view, title, desc, path, jsonld, here='', extra=''):
-    body = '<body>\n' + bar(here) + '<main id="main">\n\n' + view.replace('class="view"', 'class="view on"', 1) + '</main>\n\n' + FOOT + '<script type="module" src="assets/site.js"></script>\n</body>\n</html>\n'
+    body = '<body>\n' + bar(here) + '<main id="main">\n\n' + view.replace('class="view"', 'class="view on"', 1) + '</main>\n\n' + FOOT + '<script defer src="assets/site.js"></script>\n</body>\n</html>\n'
     return head(title, desc, path, jsonld, extra=extra) + fix_links(body, home=not path)
 
 def iso(secs): return 'PT%dM%dS' % (secs // 60, secs % 60)
@@ -599,7 +600,7 @@ write('lab.html', page(lab, 'Set up the lab | Rustic Rattle, a Rattle crash cour
                        extra='<link rel="alternate" type="text/markdown" title="This page as Markdown" href="%sLAB.md">\n' % SITE_URL))
 
 write('assets/site.css', CSS.lstrip())
-write('assets/site.js', SCRIPT)
+write('assets/site.js', '(async () => {\n' + SCRIPT + '})();\n')   # a plain script, so the pages also work when opened from disk
 write('assets/favicon.svg', FAVICON)
 write('.nojekyll', '')
 write('404.html', (head('Page not found | Rustic Rattle', 'This page does not exist. The course starts on the home page.', '404.html')
@@ -613,7 +614,7 @@ print('site: %d pages; %d of 12 episodes have a video file' % (len(html_pages), 
 if '--single' in sys.argv:
     dest = sys.argv[sys.argv.index('--single') + 1]
     one = (head(HOME_TITLE, HOME_DESC, '', home_ld, single=True) + '<body>\n' + bar() + '<main id="main">\n\n' + ''.join(home) + ''.join(pages) + lab + '</main>\n\n'
-           + FOOT + '<script type="module">\n' + SCRIPT + '</script>\n</body>\n</html>\n')
+           + FOOT + '<script>\n(async () => {\n' + SCRIPT + '})();\n</script>\n</body>\n</html>\n')
     open(dest, 'w', encoding='utf-8').write(one)
     print('single page:', dest, len(one.encode()), 'bytes')
 
