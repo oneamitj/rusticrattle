@@ -27,6 +27,11 @@ Stage C, Design with contracts. 58 s. [Watch the video](https://www.youtube.com/
 - [ ] Take five functions from one module. Give each a tier (no contract, requires and ensures, never panics, total, unconfined) and a one-line reason.
 - [ ] For one of them, write the `requires` in plain English. Which callers would now have to prove it, and could they?
 
+**In your browser (the [playground](https://amitj.me/rusticrattle/play/) checks AnTT, the language of Rattle's contracts)**
+
+- [ ] Open [index bounds](https://amitj.me/rusticrattle/play/#bounds). Each claim has the shape of a contract: what stands before the last arrow is a `requires`, and what stands after it is an `ensures`. Nothing in the file runs.
+- [ ] Open [code against its specification](https://amitj.me/rusticrattle/play/#spec). It proves what the code computes, which is more than proving it safe. Break `double` as the example suggests, and see what the checker says.
+
 **In the lab (needs the toolchain, see [LAB.md](../LAB.md))**
 
 - [ ] Make a crate of your own in the Rust dialect with no contracts (see [the lab page](../LAB.md)) and build it.

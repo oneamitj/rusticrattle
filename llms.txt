@@ -30,6 +30,7 @@ The course has four stages: Orient (episodes 1 and 2); Trust (episodes 3 and 4);
 ## Hands-on
 
 - [Lab setup](https://amitj.me/rusticrattle/LAB.md): requirements, first commands and how to start a crate of your own
+- [Proof playground](https://amitj.me/rusticrattle/play/): AnTT, the proof checker of Rattle, running in the browser; it checks proofs, not Rattle programs
 
 ## Optional
 

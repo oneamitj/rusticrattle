@@ -36,7 +36,7 @@
 <a class="skip" href="#main">Skip to content</a>
 <header class="bar"><div class="wrap">
   <a class="brand" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 1.5 30.5 16 16 30.5 1.5 16Z" fill="var(--act)"/><path d="M12.5 10v12M12.5 16h9" stroke="var(--surface)" stroke-width="3.2" stroke-linecap="round" fill="none"/></svg>Rustic Rattle</a>
-  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
+  <nav aria-label="Site"><a href="./#path">Learning path</a><a href="lab.html">Lab</a><a href="play/">Playground</a><a href="https://github.com/oneamitj/rusticrattle">GitHub</a></nav>
   <div class="prog"><span id="count">0 of 12 done</span><span class="meter" id="meter"></span><span id="done"></span></div>
   <button id="theme" type="button">Dark</button>
 </div></header>
@@ -72,6 +72,9 @@
   <h3>On paper, no install</h3>
   <label class="task"><input type="checkbox" data-task="e3-p1"><span>Take one service you run and its last five production incidents. Sort them: would this guarantee have prevented it (undefined behaviour, a broken contract) or not (slow, out of memory, wrong requirement, a dependency)?</span></label>
   <label class="task"><input type="checkbox" data-task="e3-p2"><span>Write, in one sentence, the contract you would want on that service's <code>main</code>.</span></label>
+  <h3>In your browser, with the playground</h3>
+  <label class="task"><input type="checkbox" data-task="e3-b1"><span>Open <a href="play/#unreachable">a branch that cannot be reached</a>. This is the shape of a proof that code does not panic: the facts on the way to the branch clash. Weaken one as the example suggests, and read the answer.</span></label>
+  <p class="note">The <a href="play/">playground</a> checks proofs written in AnTT, the language of Rattle's contracts. It does not run Rattle code.</p>
   <h3>In the lab, with the toolchain</h3>
   <label class="task"><input type="checkbox" data-task="e3-l1"><span>In <code>tests/programs/cat</code>, find what <code>main</code> promises. Is it marked total? Write down why you think so; episode 5 has the answer.</span></label>
   <p class="note">New to the lab? <a href="lab.html">Set it up here</a>.</p>
