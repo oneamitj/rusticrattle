@@ -10,5 +10,5 @@
 8. [Foreign code, unsafe and axioms](08-foreign-code-unsafe-and-axioms.md) (1:01): Where verified code meets code that is only assumed correct.
 9. [Threads and async](09-threads-and-async.md) (0:52): What "any thread schedule" covers, and how deadlock freedom is earned.
 10. [Build and the dev loop](10-build-and-the-dev-loop.md) (0:58): Bazel, the bootstrap cost, quick loops and what is missing.
-11. [Agents and review](11-agents-and-review.md) (1 min): Who reviews what when a model writes the code and the proofs.
-12. [Is Rattle a fit?](12-is-rattle-a-fit.md) (1 min): Research status, platform limits, and what is worth learning anyway.
+11. [Agents and review](11-agents-and-review.md) (0:54): Who reviews what when a model writes the code and the proofs.
+12. [Is Rattle a fit?](12-is-rattle-a-fit.md) (0:58): Research status, platform limits, and what is worth learning anyway.

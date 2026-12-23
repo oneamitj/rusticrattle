@@ -1,6 +1,6 @@
 # Episode 11: Agents and review
 
-Stage D, Decide. A 1 minute read.
+Stage D, Decide. 54 s. [Watch the video](https://www.youtube.com/watch?v=UZK3aNH7S2c).
 
 > If models write the code and the proofs, people are left reviewing the contracts.
 
@@ -29,7 +29,7 @@ Stage D, Decide. A 1 minute read.
 
 - [ ] Copy the two skills from `skills/` into your coding tool and ask the model to add a contract to a small function. Review only the contract. Did it say enough?
 
-## The episode in brief
+## Transcript
 
 Here's the bet behind Rattle. If models are going to write most of our code, something has to check that it's correct.
 
