@@ -1,17 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://amitj.me/rusticrattle/</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/01-why-rattle-exists.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/02-the-proof-chain.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/03-the-guarantee-precisely.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/04-the-trusted-base-and-its-holes.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/05-assurance-tiers.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/06-specs-models-and-invariants.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/07-where-the-proof-work-comes-from.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/08-foreign-code-unsafe-and-axioms.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/09-threads-and-async.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/10-build-and-the-dev-loop.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/11-agents-and-review.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/12-is-rattle-a-fit.html</loc><lastmod>2026-12-22</lastmod></url>
-  <url><loc>https://amitj.me/rusticrattle/lab.html</loc><lastmod>2026-12-22</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/01-why-rattle-exists.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/02-the-proof-chain.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/03-the-guarantee-precisely.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/04-the-trusted-base-and-its-holes.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/05-assurance-tiers.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/06-specs-models-and-invariants.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/07-where-the-proof-work-comes-from.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/08-foreign-code-unsafe-and-axioms.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/09-threads-and-async.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/10-build-and-the-dev-loop.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/11-agents-and-review.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/12-is-rattle-a-fit.html</loc><lastmod>2026-12-23</lastmod></url>
+  <url><loc>https://amitj.me/rusticrattle/lab.html</loc><lastmod>2026-12-23</lastmod></url>
 </urlset>

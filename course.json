@@ -3,7 +3,7 @@
  "description": "An unofficial crash course on Rattle, Anthropic's research-preview language that proves code correct down to the executable. Twelve short episodes for solution architects, with a learning path, deeper notes and exercises.",
  "url": "https://amitj.me/rusticrattle/",
  "language": "en",
- "updated": "2026-12-22",
+ "updated": "2026-12-23",
  "note": "Rattle is a research preview: not maintained, not security audited, not for production. This course is unofficial; Anthropic did not produce or endorse it. Its facts come from the public Rattle repository as it stood in December 2026, so check the repository before relying on a detail.",
  "source": "https://github.com/oneamitj/rusticrattle",
  "about": {
@@ -16,7 +16,7 @@
    "id": "A",
    "name": "Orient",
    "outcome": "You can say what a green build proves and draw the proof chain from memory.",
-   "time": "Read 2 min, study 20 min, lab 30 min",
+   "time": "Watch 3 min, study 20 min, lab 30 min",
    "episodes": [
     1,
     2
@@ -26,7 +26,7 @@
    "id": "B",
    "name": "Trust",
    "outcome": "You can state the guarantee precisely and list what it rests on, holes included.",
-   "time": "Read 2 min, study 25 min, lab 45 min",
+   "time": "Watch 3 min, study 25 min, lab 45 min",
    "episodes": [
     3,
     4
@@ -36,7 +36,7 @@
    "id": "C",
    "name": "Design with contracts",
    "outcome": "You can choose a tier for a function, read a contract and its specs, estimate proof effort, and count the borders where proof stops.",
-   "time": "Read 5 min, study 1 hour, lab half a day",
+   "time": "Watch 5 min, study 1 hour, lab half a day",
    "episodes": [
     5,
     6,
@@ -49,7 +49,7 @@
    "id": "D",
    "name": "Decide",
    "outcome": "You can run the build loop, set a review rule for agent-written proofs, and write a one-page fit note.",
-   "time": "Read 3 min, study 30 min, lab half a day",
+   "time": "Watch 3 min, study 30 min, lab half a day",
    "episodes": [
     10,
     11,
@@ -366,10 +366,12 @@
    "title": "Agents and review",
    "stage": "Decide",
    "reading_minutes": 1,
+   "video_seconds": 54,
    "summary": "If models write the code and the proofs, people are left reviewing the contracts.",
    "url": "https://amitj.me/rusticrattle/11-agents-and-review.html",
    "markdown": "https://amitj.me/rusticrattle/episodes/11-agents-and-review.md",
-   "has_video": false,
+   "has_video": true,
+   "youtube": "https://www.youtube.com/watch?v=UZK3aNH7S2c",
    "key_points": [
     "The README's premise: LLMs will write most code, so formal verification is needed to make it correct and secure, and smarter models can help mechanise the proofs.",
     "The repository ships two skills in the Agent Skills format, to copy into a tool's skills folder.",
@@ -394,10 +396,12 @@
    "title": "Is Rattle a fit?",
    "stage": "Decide",
    "reading_minutes": 1,
+   "video_seconds": 58,
    "summary": "Not for production, narrow for now, and a rich place to learn ideas that will outlast the tool.",
    "url": "https://amitj.me/rusticrattle/12-is-rattle-a-fit.html",
    "markdown": "https://amitj.me/rusticrattle/episodes/12-is-rattle-a-fit.md",
-   "has_video": false,
+   "has_video": true,
+   "youtube": "https://www.youtube.com/watch?v=Putb4SUSqo8",
    "key_points": [
     "Research preview: not maintained, not security audited, not accepting contributions, not for production.",
     "Narrow: x86-64 Linux only, a single process, no package manager.",
