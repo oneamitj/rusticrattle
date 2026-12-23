@@ -347,7 +347,24 @@ figcaption{font-size:15.5px;color:var(--soft);margin-top:8px}
 .pg{margin-top:36px}
 .pg-bar{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
 .pg-bar label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:500 15.5px/1 var(--display);color:var(--soft)}
-.pg-bar select{font:500 15.5px/1.2 var(--display);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;max-width:100%}
+.pg-bar select{appearance:none;font:600 15.5px/1.2 var(--display);color:var(--ink);background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23b8743a' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 14px center/12px 8px;border:1px solid var(--line);border-radius:8px;padding:11px 40px 11px 14px;width:300px;max-width:100%;cursor:pointer}
+.pg-bar select:hover{border-color:var(--act)}
+/* The open list, in browsers that let a page style it; others show their own list. */
+@supports (appearance:base-select){
+.pg-bar select,.pg-bar select::picker(select){appearance:base-select}
+.pg-bar select{display:inline-flex;align-items:center;justify-content:space-between;gap:14px;background-image:none;padding-right:14px}
+.pg-bar select:open{border-color:var(--act)}
+.pg-bar select::picker-icon{content:"";flex:none;width:7px;height:7px;margin:-4px 3px 0 0;border:solid var(--act);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.pg-bar select:open::picker-icon{margin-top:4px;transform:rotate(225deg)}
+.pg-bar select::picker(select){margin-block:6px;min-width:anchor-size(width);max-height:min(354px,50vh);position-try-order:normal;overflow:auto;padding:6px;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:0 14px 34px rgba(24,18,12,.32);scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+.pg-bar option{display:flex;align-items:center;gap:12px;min-height:36px;padding:6px 14px 6px 12px;border-radius:5px;font:500 15.5px/1.3 var(--display);cursor:pointer}
+.pg-bar option[hidden]{display:none}
+.pg-bar option:hover,.pg-bar option:focus-visible{background:color-mix(in srgb,var(--act) 20%,var(--surface));outline:0}
+.pg-bar option:checked{color:var(--act);font-weight:700}
+.pg-bar option::checkmark{content:"";flex:none;visibility:visible;width:8px;height:8px;border:2px solid var(--line);transform:rotate(45deg)}
+.pg-bar option:hover::checkmark,.pg-bar option:focus-visible::checkmark{border-color:var(--act)}
+.pg-bar option:checked::checkmark{background:var(--act);border-color:var(--act)}
+}
 .pg-bar .btn{cursor:pointer;padding:12px 24px} .pg-bar .btn[disabled]{opacity:.55;cursor:default}
 .pg-bar .mark{padding:11px 18px} .pg-bar kbd{font:400 13.5px/1 var(--code);color:var(--soft)}
 .pg-keys{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 8px}
